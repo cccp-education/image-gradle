@@ -1,4 +1,4 @@
-= SESSION_CHECKLIST — image-gradle (Dakar)
+= SESSION_CHECKLIST — image-gradle
 
 == Ouverture
 

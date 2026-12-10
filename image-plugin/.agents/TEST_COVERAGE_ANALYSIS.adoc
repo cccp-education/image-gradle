@@ -1,4 +1,4 @@
-= TEST_COVERAGE_ANALYSIS — image-gradle (Dakar)
+= TEST_COVERAGE_ANALYSIS — image-gradle
 
 == État (S-002)
 

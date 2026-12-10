@@ -1,4 +1,4 @@
-= PROMPT_REPRISE — image-gradle (Dakar) — Session 002 (close) — Topo de l'existant
+= PROMPT_REPRISE — image-gradle — Session 002 (close) — Topo de l'existant
 :session: 002
 :date: 2026-12-10
 :etat: TERMINÉE
@@ -34,5 +34,5 @@
 - Architecture 0124 : le root **consomme**, `image-plugin/` **se build**.
 - Licence Apache 2.0, English only dans le code.
 - Local = Build, Tests = CI ; zéro secret.
-- Extraction à 2 consommateurs (doctrine S-195) — bakery + Dakar (puis
+- Extraction à 2 consommateurs (doctrine S-195) — bakery + image-gradle (puis
   slider/capsule/document).

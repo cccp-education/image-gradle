@@ -1,6 +1,6 @@
 # image-gradle
 
-Image borough of the CCCP workspace — image generation and derivatives
+Image generation plugin for the CCCP workspace — image generation and derivatives
 (article illustrations, Open Graph cards, thumbnails) behind a provider pool
 (Cloudflare FLUX, HuggingFace, Gemini, Qwen-Image, Pollinations).
 

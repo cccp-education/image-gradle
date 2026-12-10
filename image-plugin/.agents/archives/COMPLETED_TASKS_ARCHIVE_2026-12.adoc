@@ -1,10 +1,10 @@
-== Session 000 — 2026-12-10 — Bootstrap gouvernance Dakar (image)
+== Session 000 — 2026-12-10 — Bootstrap gouvernance image-gradle (image)
 
-* Borough public OSS **Apache 2.0** créé : `foundry/public/image-gradle/`, DAG N2.
+* Plugin public OSS **Apache 2.0** créé : `foundry/public/image-gradle/`, DAG N2.
 * `LICENSE` Apache 2.0, `README.md`, `.gitignore`, `AGENT`, `BACKLOG`,
   `PROMPT_REPRISE`, `.agents/` (INDEX, CHECKLIST, PROCEDURE, HISTORY,
   TEST_COVERAGE). Rapport `.agents/sessions/000-bootstrap-gouvernance.adoc`.
-* Racine : table AGENTS (37 boroughs), checklist, chaîne de valeur, historique,
+* Racine : table des projets du workspace, checklist, chaîne de valeur, historique,
   `GBL-015`.
 
 == Session 001 — 2026-12-10 — Architecture 0124 + squelette Gradle

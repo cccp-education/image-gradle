@@ -1,4 +1,4 @@
-= SESSION_PROCEDURE — image-gradle (Dakar)
+= SESSION_PROCEDURE — image-gradle
 
 == Procédure standard (architecture 0124)
 

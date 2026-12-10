@@ -1,4 +1,4 @@
-= SESSIONS_HISTORY — image-gradle (Dakar)
+= SESSIONS_HISTORY — image-gradle
 
 [cols="1,2,4", options="header"]
 |===
@@ -6,9 +6,9 @@
 
 | 000
 | 2026-12-10
-| Bootstrap gouvernance du borough **Dakar** (image) — public OSS **Apache 2.0**,
+| Bootstrap gouvernance du plugin **image-gradle** (image) — public OSS **Apache 2.0**,
   DAG N2. Gouvernance `.agents/` + `LICENSE` + `README`. Enregistrement racine :
-  table AGENTS (37 boroughs), table SESSION_CHECKLIST, chaîne de valeur,
+  table des projets du workspace, table SESSION_CHECKLIST, chaîne de valeur,
   historique, `GBL-015`. Zéro code, zéro publication.
 
 | 001

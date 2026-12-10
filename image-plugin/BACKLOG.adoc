@@ -1,4 +1,4 @@
-= BACKLOG — image-gradle (Dakar)
+= BACKLOG — image-gradle
 :last_update: 2026-12-10 (S-002 — topo de l'existant « génération d'image »)
 
 == EPICs
@@ -8,7 +8,7 @@
 | EPIC | Sujet | Pts | Statut
 
 | IMG-0
-| Bootstrap gouvernance du borough (AGENT, INDEX, BACKLOG, PROMPT_REPRISE,
+| Bootstrap gouvernance du plugin (AGENT, INDEX, BACKLOG, PROMPT_REPRISE,
   SESSION_CHECKLIST, SESSION_PROCEDURE, SESSIONS_HISTORY, TEST_COVERAGE_ANALYSIS)
   + licence Apache 2.0 + README
 | 1
@@ -55,11 +55,10 @@
 
 == Constat d'ouverture (S-000)
 
-* Le borough n'existait pas ; l'image est **enfermée dans bakery** :
+* Le plugin n'existait pas ; l'image est **enfermée dans bakery** :
   `bakery.image.provider.{PollinationsImageProvider,HuggingFaceImageProvider,QwenImageProvider}`,
   `ImageProviderResolver`, EPIC `BKY-ARTICLE-IMAGES` (5/5, S-286/S-287).
-* **Dakar est libre** — seule occurrence workspace : `office/pilotage/edster/STRATEGIE.md`
-  (ville cible Orange, pas un borough).
+* Le nom `image-gradle` est retenu pour ce plugin public.
 * Périmètre proposé : génération + dérivés. Le traitement lourd (matting, upscale)
   reste hors scope initial.
 

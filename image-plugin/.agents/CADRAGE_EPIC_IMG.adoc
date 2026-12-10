@@ -1,4 +1,4 @@
-= Cadrage — EPIC IMG (Dakar / image-gradle)
+= Cadrage — EPIC IMG (image-gradle)
 :toc: left
 :toclevels: 3
 :icons: font
@@ -8,7 +8,7 @@
 
 == 1. Objet
 
-Le borough **Dakar** (`foundry/public/image-gradle/`, plugin `education.cccp.image`)
+Le plugin **image-gradle** (`foundry/public/image-gradle/`, plugin `education.cccp.image`)
 doit porter la **génération d'images** et ses **dérivés** (cartes Open Graph,
 miniatures, illustrations) pour le workspace.
 
@@ -168,7 +168,7 @@ le placeholder.
 
 [cols="2,3,2"]
 |===
-| Borough | Ce qui existe | Rapport à Dakar
+| Plugin | Ce qui existe | Rapport à image-gradle
 
 | `capsule` | `capsule.viral.ViralThumbnailBuilder`/`Planner` : cover **HTML**
   capturée par Playwright (`renderViralThumbnails`), 1080×1920
@@ -186,14 +186,14 @@ le placeholder.
 | Sans rapport (prétraitement)
 |===
 
-Aucun autre borough ne contient de **générateur d'image IA** : la recherche
+Aucun autre plugin ne contient de **générateur d'image IA** : la recherche
 `Pollinations` / `HuggingFace` / `Qwen-Image` / `ImageGenerationProvider` ne
-remonte que `bakery.image.*` (et le squelette Dakar).
+remonte que `bakery.image.*` (et le squelette `image-gradle`).
 
 == 3. Constats et écarts cadrage ↔ code (à trancher)
 
 . **Extraction justifiée par le seuil 2** : le port vit en N2 bakery (D3 :
-  « promotion N1 si 2ᵉ consommateur »). Le borough Dakar **est** ce 2ᵉ
+  « promotion N1 si 2ᵉ consommateur »). Le plugin image-gradle **est** ce 2ᵉ
   consommateur ; décider N2 partagé (`image-gradle`) vs N1.
 . **5 providers implémentés**, pas 3 (Cloudflare, HuggingFace, Gemini,
   Qwen-Image, Pollinations) — corriger le résumé de la table AGENTS.
@@ -219,7 +219,7 @@ remonte que `bakery.image.*` (et le squelette Dakar).
 
 == 4. Questions à trancher (S-003)
 
-. **Périmètre Dakar** : extraire le moteur `bakery.image.*` tel quel
+. **Périmètre image-gradle** : extraire le moteur `bakery.image.*` tel quel
   (port + providers + tâche) ou repartir d'un domaine générique ?
 . **Boundary** : bakery devient-il un consommateur mince
   (`generateArticleImages` délègue) ? Qui garde le scan/planner

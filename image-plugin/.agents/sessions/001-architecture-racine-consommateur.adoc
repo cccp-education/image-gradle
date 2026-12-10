@@ -5,7 +5,7 @@
 
 == Demande pilote
 
-Faire suivre à Dakar (`image-gradle`) l'architecture décrite dans
+Faire suivre à `image-gradle` l'architecture décrite dans
 `office/sites/cheroliv.com/jbake/content/blog/2026/0124_architecture_plugin_gradle_racine_consommateur_independant_post.adoc`,
 comme les autres plugins de `foundry/public/`.
 

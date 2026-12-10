@@ -1,17 +1,16 @@
-= Session 000 — Bootstrap gouvernance du borough Dakar (image)
+= Session 000 — Bootstrap gouvernance image-gradle (image)
 
 :date: 2026-12-10
 :statut: TERMINÉE
 
 == Mission
 
-Créer le **borough image** manquant, lui attribuer la ville **Dakar** (libre),
-et l'enregistrer comme projet **public OSS Apache 2.0**.
+Créer le **plugin image** manquant (`image-gradle`) et l'enregistrer comme
+projet **public OSS Apache 2.0**.
 
 == Décision pilote
 
-* Ville : **Dakar** (vérifiée libre — seule occurrence workspace :
-  `office/pilotage/edster/STRATEGIE.md`, ville cible Orange, pas un borough).
+* Nom : `image-gradle` (vérifié non utilisé dans le workspace).
 * Repo : `foundry/public/image-gradle/`.
 * Licence : **Apache 2.0** (OSS public, cohérent avec `foundry/public/**`).
 * DAG : **N2** — plugin métier image (génération + dérivés).
@@ -26,7 +25,7 @@ et l'enregistrer comme projet **public OSS Apache 2.0**.
 * `PROMPT_REPRISE.adoc` (session 000 close → mission 001).
 * `.agents/INDEX.adoc`, `SESSION_CHECKLIST.adoc`, `SESSION_PROCEDURE.adoc`,
   `SESSIONS_HISTORY.adoc`, `TEST_COVERAGE_ANALYSIS.adoc`.
-* Racine workspace : table AGENTS (37 boroughs), table SESSION_CHECKLIST,
+* Racine workspace : table des projets, table SESSION_CHECKLIST,
   chaîne de valeur, historique, `GBL-015` dans `BACKLOG.adoc`.
 
 == Non livré (assumé)

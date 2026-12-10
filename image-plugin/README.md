@@ -1,7 +1,7 @@
 # image-plugin
 
 Independent Gradle build for the `education.cccp.image` plugin — the image
-borough of the CCCP workspace (Dakar, N2).
+generation plugin of the CCCP workspace (N2).
 
 ## Build
 
