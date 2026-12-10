@@ -1,0 +1,38 @@
+= PROMPT_REPRISE — image-gradle (Dakar) — Session 002 (close) — Topo de l'existant
+:session: 002
+:date: 2026-12-10
+:etat: TERMINÉE
+:epic_actif: IMG-1b (topo de l'existant)
+:epic_suivant: IMG-1b décisions (cadrage) — session 003
+
+== Session 002 terminée — topo « génération d'image » ajouté au cadrage
+
+* Recherche workspace complète (code, tests, rapports, assets, sites, datasets).
+* **Travail existant identifié** :
+  - bakery `BKY-ARTICLE-IMAGES` (S-284→S-287, 5/5 + option Qwen) : **5
+    providers** (Cloudflare FLUX, HuggingFace, Gemini, Qwen-Image, Pollinations),
+    pipeline `generateArticleImages`, cache/manifeste, tests (31 unit + 2 FT +
+    4 BDD), dogfooding Pollinations 2/2 ;
+  - cheroliv.com : **217 cards OG Pillow 1200×630** (script hors dépôt) sur le
+    **même chemin** `assets/og-images/…` que bakery (collision) ;
+  - ComfyUI Docker CPU exploré (S-292, non intégré) ; révisions abandonnées
+    (Gemini-first, renderer Java2D, SVG par LLM).
+* `.agents/CADRAGE_EPIC_IMG.adoc` créé : inventaire, écarts cadrage ↔ code,
+  9 questions à trancher.
+* `BACKLOG.adoc` / `.agents/INDEX.adoc` / `.agents/SESSIONS_HISTORY.adoc` mis à jour.
+* Zéro code, zéro test, zéro publication, zéro secret.
+
+== Prochaine mission (session 003)
+
+. Trancher le §4 du cadrage : périmètre (extraction vs re-domaine), boundary
+   bakery → image, contrat `ImageRequest`/`ImageAsset` + purposes, providers +
+   budget, dimensions/migration des 217 cards, prompt LLM, tests, publication.
+. Puis démarrer IMG-2 (domaine pur) en baby-step DDD/TDD/BDD.
+
+== Rappels
+
+- Architecture 0124 : le root **consomme**, `image-plugin/` **se build**.
+- Licence Apache 2.0, English only dans le code.
+- Local = Build, Tests = CI ; zéro secret.
+- Extraction à 2 consommateurs (doctrine S-195) — bakery + Dakar (puis
+  slider/capsule/document).

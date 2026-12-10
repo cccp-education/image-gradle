@@ -1,0 +1,60 @@
+= Session 002 — Topo de l'existant « génération d'image » (avant cadrage IMG)
+
+:date: 2026-12-10
+:statut: TERMINÉE
+:type: recherche / gouvernance pure (zéro code)
+
+== Demande pilote
+
+« Cherche dans le workspace : il y a déjà eu un travail sur la génération
+d'image. Fais un topo que tu ajouteras au cadrage. »
+
+== Recherche effectuée
+
+* Recherche plein-texte (hors `build/`, `.git/`, `node_modules/`, snapshots) :
+  `Pollinations`, `HuggingFace` + image, `Qwen-Image`, `ImageGenerationProvider`,
+  `gemini-2.5-flash-image`, `og:image`, `og-images`, `thumbnail`, `illustration`,
+  `ComfyUI`, `text-to-image`, `ImageIO`/`BufferedImage`.
+* Lecture du code `bakery.image.*` (19 fichiers prod), des tests (5 fichiers
+  unit + FT + BDD) et des rapports S-284→S-287 + note S-292.
+* Vérification des assets réels `office/sites/cheroliv.com/jbake/assets/og-images`
+  (217 PNG, échantillon 1200×630) et du rapport SEO 2026-08-03.
+
+== Constats principaux
+
+1. **Un seul moteur de génération d'image IA en code** : bakery
+   `BKY-ARTICLE-IMAGES` (S-284→S-287, 5/5 + option Qwen), **5 providers**
+   (Cloudflare FLUX, HuggingFace, Gemini, Qwen-Image, Pollinations), pipeline
+   scanner → prompt → cache → provider → crop 16:9 → PNG, manifeste,
+   `generateArticleImages`, tests et dogfooding Pollinations 2/2.
+2. **Un pipeline OG antérieur non versionné** : 217 cards 1200×630 générées
+   avec **Pillow** pour cheroliv.com (script absent du dépôt), sur le **même
+   chemin** `assets/og-images/{lang}/…` que bakery — collision de pipelines.
+3. **Explorations** : ComfyUI Docker CPU local (non intégré), révisions
+   abandonnées (Gemini-first, renderer Java2D, SVG par LLM), aucun modèle Ollama
+   Cloud générateur d'image, Qwen-Image absent d'Ollama.
+4. **Écarts cadrage ↔ code** : `dailyImageBudget` absent, `fallback=true` non
+   écrit au manifeste, `promptLlm` non implémenté, cache key basée sur
+   `provider="auto"` (pas le modèle), drift DSL/config, contradiction Gemini.
+5. **Adjacents** (pas de génération IA) : capsule (cover HTML/Playwright),
+   document (scans), plantuml (rendu), codebase (vision OCR), hyperframes
+   (assets).
+
+== Livrable
+
+* `.agents/CADRAGE_EPIC_IMG.adoc` — topo complet (inventaire code/providers/
+  pipeline/tests/dogfooding, pipelines concurrents, écarts, questions à trancher).
+* `BACKLOG.adoc` / `.agents/INDEX.adoc` / `PROMPT_REPRISE.adoc` mis à jour :
+  **IMG-1b topo fait**, décisions de cadrage à trancher (S-003).
+
+== Non livré (assumé)
+
+* Aucune décision de cadrage tranchée (volontairement : S-003).
+* Aucun code modifié, aucun test, aucune publication.
+* Aucun déplacement de `bakery.image.*`.
+
+== Prochain
+
+Session 003 : trancher les questions du §4 du cadrage (périmètre, boundary
+bakery → image, contrat, providers, sorties/dimensions, migration des 217
+cards), puis domaine pur IMG-2.

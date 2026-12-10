@@ -1,0 +1,252 @@
+= Cadrage — EPIC IMG (Dakar / image-gradle)
+:toc: left
+:toclevels: 3
+:icons: font
+:session: 002
+:date: 2026-12-10
+:statut: 🟡 CADRAGE EN COURS — topo d'ouverture (S-002) ; décisions à trancher (S-003)
+
+== 1. Objet
+
+Le borough **Dakar** (`foundry/public/image-gradle/`, plugin `education.cccp.image`)
+doit porter la **génération d'images** et ses **dérivés** (cartes Open Graph,
+miniatures, illustrations) pour le workspace.
+
+Avant de décider quoi extraire, ce document établit le **topo de l'existant** :
+tout travail de génération d'image déjà présent dans le workspace, son état,
+ses contrats, ses écarts et les questions à trancher.
+
+Périmètre visé (à confirmer) : génération IA + dérivés. Hors scope initial
+probable : matting, upscale, édition d'image, génération par langue.
+
+== 2. Topo — l'existant dans le workspace
+
+=== 2.1 Le seul moteur de génération d'image en code : bakery `BKY-ARTICLE-IMAGES`
+
+*Source* : bakery-gradle, EPIC cadré S-284, livré S-285→S-287 (**5/5 US + option
+Qwen**), releases `bakery-plugin 0.0.41` puis `0.0.42` (Central + Portal, DAG
+MEMPHIS `0.0.141`/`0.0.142`).
+
+*Code* : `bakery-plugin/src/main/kotlin/bakery/image/**` — **19 fichiers**
+(12 domaine/tâche/config + 7 providers/HTTP) :
+
+[cols="2,4"]
+|===
+| Domaine / tâche | Rôle
+
+| `ImageTypes.kt` | `ArticleImage`, `ImageGenerationRequest`, `GeneratedImage`,
+  `ImageGenerationProvider` (port), `ImageGenerationException`,
+  `GeneratedImageAsset`
+| `ArticleScanner.kt` | scanne les `.adoc` (titre/summary/tags, préfixe `:jbake-:`),
+  exclut index/about/contact/archive/tags/404/search
+| `ArticleImagePlanner.kt` | `scope=homepage` (3) / `all`, plafonné par `maxPerRun`
+| `ImagePromptBuilder.kt` | prompt déterministe (titre + tags + résumé + style,
+  « No text », 16:9), `TEMPLATE_VERSION=1`
+| `ImageCacheKey.kt` | SHA-256(templateVersion, prompt, provider, width, height, seed)
+| `ImageManifest.kt` | manifeste JSON `build/bakery/article-images/manifest.json`
+| `ImageGenerator.kt` | essaie les providers dans l'ordre, premier succès
+| `ImagesConfig.kt` | config (enabled, provider, providerOrder, modèles, URLs,
+  width/height, style, scope, maxPerRun, force, dryRun, timeout)
+| `ImagesConfigResolver.kt` | cascade CLI > gradle.properties > DSL > site.yml > défauts
+| `ImagesDsl.kt` | DSL `bakery { images { … } }`
+| `GenerateArticleImagesTask.kt` | scan → plan → cache → génération → crop 16:9
+  → PNG ; `skip`/`force`/`dryRun` ; fallback = placeholder conservé
+| `ImageTaskRegistrar.kt` | tâche `generateArticleImages` ; `bake.dependsOn` si `enabled`
+|===
+
+*Providers* (`bakery/image/provider/`) :
+
+[cols="2,2,3,2,2"]
+|===
+| `id` | Modèle | Auth (env) / coût | État code | Dogfood réel
+
+| `cloudflare-flux`
+| FLUX.1 schnell (`@cf/black-forest-labs/flux-1-schnell`)
+| `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` ; free 10 000 neurons/j ≈170 img/j
+| ✅ `CloudflareFluxProvider` (base64)
+| ❌ pas de token
+
+| `huggingface`
+| `black-forest-labs/FLUX.1-schnell`
+| `HF_TOKEN` ; crédits gratuits limités
+| ✅ `HfInferenceImageProvider` (binaire)
+| ❌ pas de token
+
+| `gemini`
+| `gemini-2.5-flash-image`
+| `GEMINI_API_KEY` (header `x-goog-api-key`) ; free tier rate-limited
+| ✅ `GeminiImageProvider` (`inlineData`)
+| ❌ **HTTP 429** (quota free tier à 0)
+
+| `qwen-image`
+| `Qwen/Qwen-Image` (20B, Apache 2.0) via HF Inference
+| `QWEN_API_KEY` ; payant
+| ✅ `QwenImageProvider` (S-287, partage `HfInferenceImageProvider`)
+| ❌ aucune clé (fake HTTP seulement)
+
+| `pollinations`
+| `flux`
+| aucune clé ; gratuit rate-limited
+| ✅ `PollinationsImageProvider` (GET encodé)
+| ✅ **2/2 images PNG 1024×576**
+|===
+
+*Seam HTTP* : `ImageHttp` / `JavaImageHttp` (JDK `HttpClient`, GET + POST JSON,
+timeout). `ImageProviderResolver` (`provider=auto`, saute un provider sans
+credentials ; ordre par défaut `cloudflare-flux → huggingface → gemini →
+qwen-image → pollinations`).
+
+*Pipeline* :
+
+[source,text]
+----
+articles .adoc
+  → ArticleScanner → ArticleImagePlanner
+  → ImagePromptBuilder → ImageCacheKey + manifest
+  → ImageProviderResolver(auto) → ImageGenerator (premier succès)
+  → crop 16:9 + ré-encodage PNG (ImageIO)
+  → <site>/assets/og-images/{lang}/{uri}.png
+  → cards blog_section.thyme / blog.thyme + og:image (SeoPageMeta.ogImage)
+----
+
+*Sortie* : `assets/og-images/{lang}/{uri sans .html}.png` (**1024×576**),
+manifeste `build/bakery/article-images/manifest.json`, une image par article
+(langue par défaut ; les variantes réutilisent via `OgImageLanguage.resolve`).
+
+*Config* : `enabled=false` par défaut (opt-in), `provider=auto`,
+`scope=homepage` (3), `maxPerRun=25`, `width=height=1024`, `timeout=60`,
+`style="editorial illustration, flat, clean"`.
+
+*Tests* : **31 unit** (5 fichiers : domaine 11, providers 10, config/scanner 6,
+boundary 3, template guard 1) + **2 FT TestKit** (stub HTTP loopback, skip 2ᵉ
+run, `force`) + **BDD `article_images.feature` 4 scénarios**. Gardes : HTTP
+confiné aux adaptateurs, zéro `ProcessBuilder`, zéro secret en config.
+
+*Dogfooding S-286* : Pollinations 2/2 `og-images/fr/blog/*.png`, PNG 1024×576,
+`skipped=2` au 2ᵉ run (Économie d'encre), fallback 402 transitoire = build vert,
+bake réel → `<img src>` résout le fichier, `alt`=titre, `og:image` même fichier.
+
+*Bugs réels corrigés* : (1) frontmatter `:jbake-tags:`/`:jbake-summary:`/
+`:jbake-description:` ignoré (sites réels) ; (2) chemin carte
+`og-images/fr`+`post.uri` (slash manquant) → toutes les cartes retombaient sur
+le placeholder.
+
+=== 2.2 Production existante d'OG cards : cheroliv.com (Pillow, hors dépôt)
+
+* `office/sites/cheroliv.com/SEO_REPORT_2026-08-03.md` documente **217 cards OG
+  1200×630** (gradient sombre + titre + bandeau `cheroliv.com`), 1 par article
+  FR/EN + 2 defaults, générées avec **Pillow**.
+* Les **217 PNG existent réellement** sous
+  `office/sites/cheroliv.com/jbake/assets/og-images/{fr,en}/blog/…` (vérifié :
+  217 fichiers ; échantillon 1200×630).
+* Le **script Pillow n'est pas dans le dépôt** (génération ad hoc, non
+  reproductible en l'état).
+* `header.thyme` lit `og-images/{lang}/{uri}.png` (fallback
+  `cheroliv-default.png`).
+* **Collision** : c'est le **même chemin** que `generateArticleImages` ; deux
+  pipelines concurrents (Pillow 1200×630 vs bakery IA 1024×576) se
+  chevauchent sur les mêmes fichiers.
+
+=== 2.3 Explorations et tentatives antérieures
+
+* **ComfyUI en Docker (CPU)** : exploré localement (bakery S-292, note « hors
+  périmètre ») ; **non intégré**, aucun fichier bakery modifié ; décision de
+  rester local, Colab abandonné.
+* **Rév. 1 — Gemini-first** (`GoogleAiGeminiImageModel`) : **abandonnée**
+  (abonnement insuffisant).
+* **Rév. 2 — renderer procédural Java2D + direction artistique LLM** :
+  **abandonnée** (trop d'affinement).
+* **Option « SVG par LLM »** : **abandonnée** (cadrage §1bis).
+* **Aucun modèle Ollama Cloud ne génère d'image** (vérifié S-284 : sortie texte,
+  vision en entrée) ; **Qwen-Image n'est pas sur Ollama** (`/library/qwen-image`
+  = 404).
+* **Contradiction historique à lever** : le cadrage dit à la fois « Gemini
+  interdit » (§1/§11, rév. 3) et « Gemini ✅ opt-in » (§1bis, rév. 4) ; le code
+  implémente Gemini.
+
+=== 2.4 Adjacents (pas de la génération IA — consommateurs ou analogues)
+
+[cols="2,3,2"]
+|===
+| Borough | Ce qui existe | Rapport à Dakar
+
+| `capsule` | `capsule.viral.ViralThumbnailBuilder`/`Planner` : cover **HTML**
+  capturée par Playwright (`renderViralThumbnails`), 1080×1920
+| Producteur d'image **non IA** — futur consommateur possible (miniatures)
+| `document` | `BookImageResolver`/`BookImageRewriter`/`BookImageMaterializer` :
+  scans/OCR embarqués dans EPUB
+| Consommateur d'images (pas de génération)
+| `plantuml` | `DiagramProcessor` : rendu de diagrammes via le moteur PlantUML
+| Rendu déterministe (pas IA)
+| `codebase` | `GeminiVisionProvider`/`OcrTask` : **image → texte**
+| Capacité vision N1 (entrée), pas génération
+| `hyperframes` | `hyperframes.media.BackgroundImage` : copie d'assets existants
+| Consommateur d'images
+| `workspace-engine` (dataset) | « génération d'images OCRisées » = overlay OCR
+| Sans rapport (prétraitement)
+|===
+
+Aucun autre borough ne contient de **générateur d'image IA** : la recherche
+`Pollinations` / `HuggingFace` / `Qwen-Image` / `ImageGenerationProvider` ne
+remonte que `bakery.image.*` (et le squelette Dakar).
+
+== 3. Constats et écarts cadrage ↔ code (à trancher)
+
+. **Extraction justifiée par le seuil 2** : le port vit en N2 bakery (D3 :
+  « promotion N1 si 2ᵉ consommateur »). Le borough Dakar **est** ce 2ᵉ
+  consommateur ; décider N2 partagé (`image-gradle`) vs N1.
+. **5 providers implémentés**, pas 3 (Cloudflare, HuggingFace, Gemini,
+  Qwen-Image, Pollinations) — corriger le résumé de la table AGENTS.
+. **`dailyImageBudget`** (cadrage D9/config) **absent du code**.
+. **`fallback=true` au manifeste** documenté mais **jamais écrit** : sur échec,
+  aucune entrée n'est créée (le champ `GeneratedImageAsset.fallback` reste
+  inutilisé).
+. **`promptLlm`** (enrichissement LLM optionnel) documenté, **non implémenté**.
+. **`seed`** non configurable : dérivé de `sha256(uri, prompt)`.
+. **Cache key** : utilise `config.provider` (souvent `"auto"`) au lieu du
+  **modèle/provider réel** → invalidation sous-évaluée si l'ordre/le provider
+  change.
+. **Config drift** : les défauts non-null du DSL peuvent masquer `site.yml` ;
+  `ImagesConfigResolver` ne résout qu'un sous-ensemble (pas les modèles, steps,
+  noms d'env).
+. **`providerOrder` DSL** (sans `qwen-image`) ≠ `ImagesConfig` (avec
+  `qwen-image`) — incohérence de défauts.
+. **Deux pipelines OG concurrents** sur le même chemin (Pillow 1200×630 vs
+  bakery IA 1024×576) ; aucune garde d'overwrite/migration.
+. **Gemini** : contradiction historique (interdit vs opt-in) à clarifier.
+. **Couverture** : pas de test de collision avec les 217 cards existantes ;
+  Qwen-Image validé par fake HTTP uniquement.
+
+== 4. Questions à trancher (S-003)
+
+. **Périmètre Dakar** : extraire le moteur `bakery.image.*` tel quel
+  (port + providers + tâche) ou repartir d'un domaine générique ?
+. **Boundary** : bakery devient-il un consommateur mince
+  (`generateArticleImages` délègue) ? Qui garde le scan/planner
+  article-spécifique vs le générique ?
+. **Contrat cible** : `ImageRequest` générique (prompt, dimensions, seed,
+  `purpose`) + `ImageAsset` ; purposes `ARTICLE`/`OG_CARD`/`THUMBNAIL` ;
+  dérivés (crop/scale) ?
+. **Providers** : ordre free-first, pool de clés (`_1.._9`), budget
+  (`dailyImageBudget`), fallback, cache.
+. **Sorties** : dimensions (1200×630 vs 1024×576), un artefact multi-usages,
+  migration des 217 cards existantes.
+. **Prompt** : enrichissement LLM via `codebase` N1 (option) ou prompt
+  déterministe seul ?
+. **Tests** : parité bakery (unit + FT TestKit + BDD), fake HTTP, zéro réseau.
+. **Publication** : `image-plugin 0.0.1` (Central + Portal), DAG MEMPHIS,
+  adoption bakery/slider/capsule/document.
+. **ComfyUI local** : reprendre ou enterrer définitivement ?
+
+== 5. Sources
+
+* Code : `foundry/public/bakery-gradle/bakery-plugin/src/main/kotlin/bakery/image/**`,
+  `src/main/kotlin/bakery/seo/{SeoPageMeta,LocalizeSeoHeadTask,OgImageLanguage}.kt`,
+  `src/main/resources/site/templates/{blog_section,blog}.thyme`.
+* Tests : `src/test/kotlin/bakery/image/**`, `src/functionalTest/kotlin/bakery/GenerateArticleImagesFunctionalTest.kt`,
+  `src/test/features/article_images.feature`.
+* Cadrage et rapports : `.agents/CADRAGE_EPIC_BKY_ARTICLE_IMAGES.adoc`,
+  `.agents/sessions/284…287-*.adoc`, `TODO.adoc`, `BACKLOG.adoc`.
+* Site réel : `office/sites/cheroliv.com/SEO_REPORT_2026-08-03.md`,
+  `jbake/assets/og-images/**` (217 PNG 1200×630), `jbake/templates/header.thyme`.
+* ComfyUI : `.agents/sessions/292-release-0.0.46-ci-rouge.adoc` (§ hors périmètre).

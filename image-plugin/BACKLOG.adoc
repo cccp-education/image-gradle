@@ -1,0 +1,93 @@
+= BACKLOG — image-gradle (Dakar)
+:last_update: 2026-12-10 (S-002 — topo de l'existant « génération d'image »)
+
+== EPICs
+
+[cols="1,4,1,1", options="header"]
+|===
+| EPIC | Sujet | Pts | Statut
+
+| IMG-0
+| Bootstrap gouvernance du borough (AGENT, INDEX, BACKLOG, PROMPT_REPRISE,
+  SESSION_CHECKLIST, SESSION_PROCEDURE, SESSIONS_HISTORY, TEST_COVERAGE_ANALYSIS)
+  + licence Apache 2.0 + README
+| 1
+| ✅ TERMINÉ (S-000)
+
+| IMG-1
+| Architecture « Plugin Indépendant + Racine Consommateur » (article 0124) +
+  squelette Gradle autonome `image-plugin/` (settings/build/catalogue/wrapper
+  9.9.3, conventions, plugin `education.cccp.image`) ; racine consommateur dogfood
+| 3
+| ✅ TERMINÉ (S-001) — `compileKotlin`/`compileTestKotlin`, `publishToMavenLocal`
+  et `tasks` racine VERTS
+
+| IMG-1b
+| Cadrage EPIC IMAGE — topo de l'existant (bakery `BKY-ARTICLE-IMAGES`, cards
+  Pillow cheroliv.com, ComfyUI, tentatives abandonnées) puis constats/décisions/US
+| 2
+| 🟡 **Topo ✅ S-002** (`.agents/CADRAGE_EPIC_IMG.adoc`) ; décisions à trancher
+  (S-003)
+
+| IMG-2
+| Domaine pur `image` : `ImageRequest`, `ImageAsset`, `ImageFormat`, dérivés
+  (OG cards, thumbnails), politique de dimensions
+| 5
+| 🔲 CADRÉ
+
+| IMG-3
+| Port `ImageProvider` + adapters (Cloudflare, HuggingFace, Gemini, Qwen,
+  Pollinations) extraits de `bakery.image.*` ; pool de clés + budget + dégradation
+| 5
+| 🔲 CADRÉ
+
+| IMG-4
+| Tâche `generateImage` (DSL + CLI) + dérivés (cartes OG, miniatures) ;
+  bakery devient 1er consommateur
+| 5
+| 🔲 CADRÉ
+
+| IMG-5
+| BDD Cucumber + dogfooding réel + migration des 217 cards existantes + release
+| 5
+| 🔲 CADRÉ
+|===
+
+== Constat d'ouverture (S-000)
+
+* Le borough n'existait pas ; l'image est **enfermée dans bakery** :
+  `bakery.image.provider.{PollinationsImageProvider,HuggingFaceImageProvider,QwenImageProvider}`,
+  `ImageProviderResolver`, EPIC `BKY-ARTICLE-IMAGES` (5/5, S-286/S-287).
+* **Dakar est libre** — seule occurrence workspace : `office/pilotage/edster/STRATEGIE.md`
+  (ville cible Orange, pas un borough).
+* Périmètre proposé : génération + dérivés. Le traitement lourd (matting, upscale)
+  reste hors scope initial.
+
+== Session 001 — architecture 0124 livrée
+
+* Racine consommateur : `settings.gradle.kts` (aucun `include`/`includeBuild`),
+  `build.gradle.kts` appliquant `education.cccp.image`, catalogue minimal,
+  wrapper 9.9.3.
+* Build indépendant : `image-plugin/` (wrapper, settings, catalogue complet,
+  conventions 0.0.25, `java-gradle-plugin`, publishing/nmcp, lint, functional-test,
+  cucumber).
+* Plugin squelette : `image.ImagePlugin` + `image.ImageExtension` (`outputDir`),
+  2 tests unit.
+* Preuves locales : `compileKotlin`/`compileTestKotlin` VERT,
+  `publishToMavenLocal` VERT, `tasks` racine VERT (plugin consommé).
+
+== Session 002 — topo de l'existant (IMG-1b)
+
+* `.agents/CADRAGE_EPIC_IMG.adoc` : inventaire du moteur bakery
+  (`BKY-ARTICLE-IMAGES`, **5 providers**, pipeline, config, tests, dogfooding),
+  des **217 cards OG Pillow** de cheroliv.com (1200×630, script hors dépôt,
+  même chemin), des explorations (ComfyUI, révisions abandonnées) et des écarts
+  cadrage ↔ code (`dailyImageBudget`, `fallback`, `promptLlm`, cache key, DSL).
+* 9 questions de cadrage à trancher (périmètre, boundary bakery → image,
+  contrat, providers/budget, dimensions/migration, prompt LLM, tests,
+  publication, ComfyUI).
+
+== Prochaine session (003)
+
+Trancher les décisions du cadrage (`CADRAGE_EPIC_IMG.adoc` §4), puis démarrer
+IMG-2 (domaine pur).

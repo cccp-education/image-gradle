@@ -1,0 +1,29 @@
+= SESSIONS_HISTORY — image-gradle (Dakar)
+
+[cols="1,2,4", options="header"]
+|===
+| Session | Date | Sujet
+
+| 000
+| 2026-12-10
+| Bootstrap gouvernance du borough **Dakar** (image) — public OSS **Apache 2.0**,
+  DAG N2. Gouvernance `.agents/` + `LICENSE` + `README`. Enregistrement racine :
+  table AGENTS (37 boroughs), table SESSION_CHECKLIST, chaîne de valeur,
+  historique, `GBL-015`. Zéro code, zéro publication.
+
+| 001
+| 2026-12-10
+| Architecture **« Plugin Indépendant + Racine Consommateur »** (article 0124) :
+  gouvernance déplacée dans `image-plugin/` (build autonome), racine consommateur
+  (settings/build/catalogue/wrapper, aucun `include`/`includeBuild`), squelette
+  `education.cccp.image` (`ImagePlugin` + `ImageExtension` + 2 tests). Preuves
+  locales : compile, `publishToMavenLocal`, `tasks` racine VERTS.
+
+| 002
+| 2026-12-10
+| **Topo de l'existant « génération d'image »** ajouté au cadrage : bakery
+  `BKY-ARTICLE-IMAGES` (5 providers, pipeline, tests, dogfooding), 217 cards OG
+  Pillow de cheroliv.com (1200×630, script hors dépôt, même chemin), ComfyUI
+  exploré non intégré, révisions abandonnées, écarts cadrage ↔ code. Doc
+  `.agents/CADRAGE_EPIC_IMG.adoc`. Zéro code, zéro publication.
+|===

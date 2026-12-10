@@ -1,0 +1,30 @@
+= SESSION_CHECKLIST — image-gradle (Dakar)
+
+== Ouverture
+
+. Lire `PROMPT_REPRISE.adoc`
+. Lire `AGENT.adoc` (architecture 0124)
+. Lire `.agents/INDEX.adoc`
+. `git status`
+. Depuis `image-plugin/` : `./gradlew compileKotlin compileTestKotlin`
+. **Jamais** de `test`/`check` en local — les tests s'exécutent en CI
+
+== Pendant la session
+
+. Baby-step DDD/TDD/BDD strict (RED prouvé → GREEN → REFACTOR)
+. English only dans le code, tests, Gherkin, commentaires
+. Zéro secret (providers par référence d'environnement)
+. Local = Build, Tests = CI
+. Le root ne build pas le plugin (article 0124)
+
+== Fermeture (7 étapes)
+
+. `image-plugin/./gradlew compileKotlin compileTestKotlin` (+ `build -x test`)
+. Vérifier le run CI du commit poussé (seule preuve de validité)
+. Rapport de session `.agents/sessions/NNN-sujet.adoc`
+. Mettre à jour `PROMPT_REPRISE.adoc` (≤ 70 lignes)
+. Mettre à jour `.agents/INDEX.adoc` (statut EPICs)
+. Ajouter l'entrée `.agents/SESSIONS_HISTORY.adoc`
+. Vérifier `.agents/TEST_COVERAGE_ANALYSIS.adoc` si des tests ont changé
+. Synchroniser `BACKLOG.adoc` (marqueurs, statuts)
+. Zéro secret : `grep -r "TOKEN\|SECRET\|PASSWORD\|API_KEY\|gho_\|ghp_"` = 0

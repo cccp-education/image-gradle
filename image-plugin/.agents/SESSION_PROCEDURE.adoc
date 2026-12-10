@@ -1,0 +1,31 @@
+= SESSION_PROCEDURE — image-gradle (Dakar)
+
+== Procédure standard (architecture 0124)
+
+----
+→ Lire PROMPT_REPRISE.adoc (mission en cours)
+→ Lire AGENT.adoc (règles + architecture)
+→ Lire .agents/INDEX.adoc (roadmap + statut EPICs)
+→ git status
+→ Depuis image-plugin/ : ./gradlew compileKotlin compileTestKotlin
+→ Coder en baby-step DDD/TDD/BDD strict
+→ Compiler jusqu'au vert de compilation
+→ Pousser (la CI exécute test/functionalTest/cucumberTest/check)
+→ Vérifier le run CI vert du commit poussé
+→ Clôture 7 étapes
+----
+
+== Dogfooding du root consommateur
+
+----
+cd image-plugin && ./gradlew publishToMavenLocal
+cd .. && ./gradlew tasks
+----
+
+== Rappels
+
+* **Local = Build, Tests = CI** — aucun test local.
+* **English only** dans le code, tests, Gherkin, commentaires.
+* **Zéro secret** : clés providers par référence d'environnement.
+* **Licence Apache 2.0** — tout fichier source est public.
+* **DAG** : N2 ; ne dépend d'aucun N2 frère.

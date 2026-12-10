@@ -1,0 +1,5 @@
+[versions]
+image = "0.0.1"
+
+[plugins]
+image = { id = "education.cccp.image", version.ref = "image" }

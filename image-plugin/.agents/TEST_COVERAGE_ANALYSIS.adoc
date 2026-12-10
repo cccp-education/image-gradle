@@ -1,0 +1,28 @@
+= TEST_COVERAGE_ANALYSIS — image-gradle (Dakar)
+
+== État (S-002)
+
+* Build Gradle autonome opérationnel (`image-plugin/`).
+* Tests présents : `image.ImagePluginTest` (2 unit — instanciation + contrat
+  `outputDir`). Compilation test VERTE en local.
+* Aucune logique métier encore (EPIC IMG à venir). S-002 = recherche/gouvernance
+  pure (zéro test modifié).
+
+== Existant à parité (bakery `BKY-ARTICLE-IMAGES`)
+
+* **31 unit** (domaine 11, providers 10, config/scanner 6, boundary 3, template
+  guard 1) + **2 FT TestKit** (stub HTTP loopback, skip/force) + **4 scénarios
+  BDD** (`article_images.feature`).
+* Gardes : HTTP confiné aux adaptateurs, zéro `ProcessBuilder`, zéro secret en
+  config, garde de template.
+
+== Cible (dès IMG-2)
+
+* Domaine pur `image` : tests unitaires sans réseau (dimensions, formats,
+  dérivés OG/thumbnail, budget/dégradation).
+* Adapters providers : tests à stub HTTP (jamais d'appel réel en CI).
+* Tâche `generateImage` : functionalTest TestKit.
+* Parcours : BDD Cucumber (English only).
+* Migration : test de non-collision avec les 217 cards existantes.
+
+*Note* : Local = Build, Tests = CI — aucun test local.

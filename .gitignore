@@ -1,0 +1,10 @@
+.gradle/
+/build/
+/image-plugin/build/
+!gradle/wrapper/gradle-wrapper.jar
+!image-plugin/gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iml
+.kotlin/
+local.properties
+*.bak

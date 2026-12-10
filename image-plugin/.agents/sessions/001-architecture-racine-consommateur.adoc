@@ -1,0 +1,51 @@
+= Session 001 — Architecture « Plugin Indépendant + Racine Consommateur » (article 0124)
+
+:date: 2026-12-10
+:statut: TERMINÉE
+
+== Demande pilote
+
+Faire suivre à Dakar (`image-gradle`) l'architecture décrite dans
+`office/sites/cheroliv.com/jbake/content/blog/2026/0124_architecture_plugin_gradle_racine_consommateur_independant_post.adoc`,
+comme les autres plugins de `foundry/public/`.
+
+== Décision
+
+* **Racine consommateur** : `settings.gradle.kts` sans `include`/`includeBuild`,
+  `build.gradle.kts` qui applique `education.cccp.image`, catalogue minimal,
+  wrapper Gradle 9.9.3.
+* **Build indépendant** : `image-plugin/` autonome (wrapper, settings, catalogue
+  complet, conventions 0.0.25, `java-gradle-plugin`, publishing/nmcp, lint,
+  functional-test, cucumber).
+* **Gouvernance** déplacée dans `image-plugin/` (AGENT, BACKLOG, PROMPT_REPRISE,
+  `.agents/`), comme l'article le prescrit.
+
+== Livré
+
+* Racine : `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`,
+  wrapper (gradlew + jar/properties), `README.md` mis à jour.
+* `image-plugin/` : `settings.gradle.kts` (foojay + nmcp + canal `-Pchannel`),
+  `build.gradle.kts` (conventions 0.0.25 + plugin-publish), catalogue,
+  wrapper, `README.md`.
+* `image.ImagePlugin` (crée l'extension `image`), `image.ImageExtension`
+  (`outputDir`, défaut `build/images`), `ImagePluginTest` (2 unit).
+* Gouvernance mise à jour (AGENT architecture, BACKLOG IMG-1 ✅, INDEX, checklist,
+  procédure, history).
+
+== Preuves locales (Local = Build)
+
+* `image-plugin/./gradlew compileKotlin compileTestKotlin` → **BUILD SUCCESSFUL**.
+* `image-plugin/./gradlew publishToMavenLocal` → **BUILD SUCCESSFUL** (artefact
+  `education.cccp:image-plugin:0.0.1` signé en local).
+* Racine `./gradlew tasks` → **BUILD SUCCESSFUL** (le plugin est consommé via
+  mavenLocal ; l'extension `image` est résolue par le script racine).
+
+== Non livré (assumé)
+
+* Aucune logique métier (providers, génération, dérivés) — EPIC IMG.
+* Aucune publication Central/Portal, aucun workflow CI.
+* Aucun test exécuté en local (règle Local = Build, Tests = CI).
+
+== Prochain
+
+Session 002 : IMG-1b — cadrage EPIC IMAGE (boundary `bakery.image.*`, US).

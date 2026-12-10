@@ -1,0 +1,85 @@
+= AGENT.adoc — image-gradle (Dakar)
+
+_Produit_ : Génération et dérivés d'images (illustrations, cartes Open Graph, miniatures)
+_Licence_ : **Apache 2.0** (borough public OSS)
+_DAG_ : N2 — plugin métier ; consommé par `bakery`, `slider`, `capsule`, `document`
+_Borough_ : Dakar 🖼️ — `foundry/public/image-gradle/`
+_Coordonnées_ : `education.cccp:image-plugin:0.0.1` (squelette — publication à venir)
+_Session_ : 001 (architecture « Plugin Indépendant + Racine Consommateur », article 0124)
+
+== Architecture (article 0124)
+
+Le dépôt suit l'architecture **Plugin Indépendant + Racine Consommateur**,
+comme les autres plugins de `foundry/public/` :
+
+[source,text]
+----
+image-gradle/                     ← RACINE CONSOMMATEUR (dogfood)
+├── settings.gradle.kts           ← aucun include/includeBuild
+├── build.gradle.kts              ← applique education.cccp.image (3 lignes utiles)
+├── gradle/libs.versions.toml     ← catalogue minimal (version du plugin)
+├── gradlew                       ← wrapper racine
+└── image-plugin/                 ← BUILD INDÉPENDANT (autonome)
+    ├── gradlew                   ← son propre wrapper
+    ├── settings.gradle.kts       ← rootProject.name = "image-plugin"
+    ├── build.gradle.kts          ← java-gradle-plugin, conventions, publishing
+    ├── gradle/libs.versions.toml ← catalogue de build du plugin
+    ├── src/                      ← sources + tests
+    ├── .agents/                  ← gouvernance agent
+    └── AGENT.adoc / BACKLOG.adoc / PROMPT_REPRISE.adoc
+----
+
+**Règle** : le root ne build pas le plugin. Pour exercer la racine :
+
+[source,shell]
+----
+cd image-plugin && ./gradlew publishToMavenLocal
+cd .. && ./gradlew tasks
+----
+
+== Principe
+
+`image-gradle` est le **borough image** du workspace : il possède la
+**génération** d'images (prompt → image) et ses **dérivés** (cartes Open Graph,
+miniatures, redimensionnements), avec un **pool de providers** (Cloudflare FLUX,
+HuggingFace, Gemini, Qwen-Image, Pollinations) et une politique de clés/dégradation.
+
+Il **extrait** le moteur aujourd'hui enfoui dans `bakery.image.*`
+(EPIC `BKY-ARTICLE-IMAGES`, S-286/S-287) — bakery devient **consommateur**.
+
+== Positionnement DAG
+
+* Consomme N0 (contrats) et N1 (`codebase` pour le LLM si un prompt est généré).
+* Ne dépend d'aucun N2 frère : les consommateurs dépendent de lui, jamais l'inverse.
+* Le **réseau** (providers HTTP) reste dans les adapters N2 ; le domaine
+  (prompt, formats, dimensions, dérivés) est pur et testable sans réseau.
+
+== Règles absolues
+
+. Licence **Apache 2.0** — tout fichier source est OSS public.
+. Git : commits/push autorisés (décision pilote 2026-09-17), zéro secret.
+. Publication : Règle 2 workspace — accord permanent, ordre DAG, code identique
+  à un run CI vert, version bumpée, propagation vérifiée.
+. **Zéro secret** : clés providers par référence d'environnement
+  (`POLLINATIONS_*`, `HF_TOKEN`, `QWEN_API_KEY`) — jamais de clé commitée.
+. **English only** dans le code, tests, Gherkin, commentaires.
+. **Local = Build, Tests = CI** : `compileKotlin`/`compileTestKotlin` en local ;
+  jamais `test`/`check` en local.
+. Factorisation à 2 : dès qu'un second consommateur reproduit un artefact,
+  l'extraction N1/N0 est éligible (doctrine S-195).
+
+== Tâches
+
+Depuis `image-plugin/` :
+
+----
+./gradlew compileKotlin compileTestKotlin
+./gradlew build -x test
+./gradlew publishToMavenLocal
+----
+
+Depuis la racine (consommateur) :
+
+----
+./gradlew tasks      # après publishToMavenLocal du plugin
+----

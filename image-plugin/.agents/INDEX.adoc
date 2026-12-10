@@ -1,0 +1,80 @@
+= INDEX — image-gradle (Dakar)
+:toc: left
+:toclevels: 3
+:icons: font
+:sectnums:
+
+== Identité
+
+[cols="1,3"]
+|===
+| Nom | image-gradle (borough **Dakar** 🖼️) — plugin `education.cccp.image`
+| DAG | N2 — plugin métier d'image (génération + dérivés)
+| Licence | **Apache 2.0** (public OSS)
+| Repo | `foundry/public/image-gradle/`
+| Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
+| Statut | 🟡 S-002 — topo de l'existant fait (cadrage en cours)
+| Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
+|===
+
+== Structure (article 0124)
+
+[source,text]
+----
+image-gradle/                  ← racine consommateur (dogfood)
+├── settings.gradle.kts        ← aucun include/includeBuild
+├── build.gradle.kts           ← applique education.cccp.image
+├── gradle/libs.versions.toml  ← catalogue minimal
+└── image-plugin/              ← build indépendant (wrapper + settings + catalogue)
+    ├── src/main/kotlin/image/ ← ImagePlugin + ImageExtension
+    ├── src/test/kotlin/image/ ← tests unitaires
+    └── .agents/               ← gouvernance
+----
+
+== Roadmap
+
+[cols="1,4,1,1", options="header"]
+|===
+| EPIC | Sujet | Pts | Statut
+
+| IMG-0 | Bootstrap gouvernance + licence Apache 2.0 | 1 | ✅ TERMINÉ (S-000)
+| IMG-1 | Architecture 0124 + squelette Gradle autonome | 3 | ✅ TERMINÉ (S-001)
+| IMG-1b | Cadrage EPIC IMAGE (topo + décisions) | 2 | 🟡 **topo ✅ S-002** ; décisions S-003
+| IMG-2 | Domaine pur `image` (request/asset/format/dérivés) | 5 | 🔲 CADRÉ
+| IMG-3 | Port `ImageProvider` + adapters extraits de bakery + pool/budget | 5 | 🔲 CADRÉ
+| IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | 🔲 CADRÉ
+| IMG-5 | BDD + dogfooding réel + migration OG + release | 5 | 🔲 CADRÉ
+|===
+
+== Cadrage
+
+* `.agents/CADRAGE_EPIC_IMG.adoc` — topo de l'existant (S-002), écarts, questions.
+* Travail existant : bakery `BKY-ARTICLE-IMAGES` (5 providers, tests, dogfooding) ;
+  cheroliv.com 217 cards Pillow 1200×630 (script hors dépôt, même chemin) ;
+  ComfyUI exploré non intégré ; révisions abandonnées.
+
+== Positionnement dans le portefeuille
+
+[cols="2,3"]
+|===
+| Amont | N0 (contrats MEMPHIS) ; N1 `codebase` si génération de prompt LLM
+| Aval | `bakery` (articles, cartes OG), `slider` (visuels de slides), `capsule` (miniatures), `document` (illustrations)
+| Interdit | dépendre d'un N2 frère ; appeler un LLM sans passer par N1 `codebase`
+|===
+
+== Fichiers EAGER
+
+. `AGENT.adoc` — règles absolues + architecture
+. `.agents/INDEX.adoc` — ce fichier (roadmap + statut)
+. `PROMPT_REPRISE.adoc` — mission de la session en cours
+. `.agents/SESSION_CHECKLIST.adoc` — checklist complète
+
+== Sessions
+
+* **S-000** — bootstrap gouvernance + licence Apache 2.0
+  (`.agents/sessions/000-bootstrap-gouvernance.adoc`).
+* **S-001** — architecture « Plugin Indépendant + Racine Consommateur » +
+  squelette Gradle (`compile`, `publishToMavenLocal`, `tasks` racine VERTS)
+  (`.agents/sessions/001-architecture-racine-consommateur.adoc`).
+* **S-002** — topo de l'existant « génération d'image » ajouté au cadrage
+  (`.agents/sessions/002-topo-image-existant.adoc`).
