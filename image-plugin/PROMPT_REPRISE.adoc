@@ -1,5 +1,5 @@
 = PROMPT_REPRISE — image-gradle — Session 002 (close) — Topo de l'existant
-:session: 002
+:session: 3
 :date: 2026-12-11
 :etat: Kotlin 2.5.0 aligné. TERMINÉE
 :epic_actif: IMG-1b (topo de l'existant)
