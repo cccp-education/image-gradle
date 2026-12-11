@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — image-gradle — Session 002 (close) — Topo de l'existant
 :session: 002
-:date: 2026-12-10
-:etat: TERMINÉE
+:date: 2026-12-11
+:etat: Kotlin 2.5.0 aligné. TERMINÉE
 :epic_actif: IMG-1b (topo de l'existant)
 :epic_suivant: IMG-1b décisions (cadrage) — session 003
 
@@ -36,3 +36,8 @@
 - Local = Build, Tests = CI ; zéro secret.
 - Extraction à 2 consommateurs (doctrine S-195) — bakery + image-gradle (puis
   slider/capsule/document).
+
+== Kotlin 2.5.0 alignment (cross-borough)
+
+* Toml + conventions alignés `2.5.0` / `0.0.28` ; compiles + CI du push.
+* Cadrage kernel : `foundry/public/asciidoc-kernel-gradle/asciidoc-kernel-plugin/.agents/CADRAGE_EPIC_ASCIIDOC_KERNEL.adoc`.
