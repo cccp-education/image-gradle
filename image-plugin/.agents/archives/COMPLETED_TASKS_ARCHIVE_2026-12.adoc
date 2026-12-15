@@ -24,3 +24,10 @@
   ComfyUI exploré non intégré, révisions abandonnées, écarts cadrage ↔ code.
 * IMG-1b : topo ✅, décisions à trancher (S-003). Rapport
   `.agents/sessions/002-topo-image-existant.adoc`.
+
+== Session 003 — 2026-12-15 — décisions IMG-1b + IMG-2 (domaine pur)
+
+* 9 décisions de cadrage actées (`CADRAGE_EPIC_IMG.adoc` §4bis).
+* IMG-2 livré : `ImageFormat`, `ImageDimensions` (+ `centerCropTo`), `ImageCrop`, `ImagePurpose`, `ImageRequest`, `ImageAsset` (égalité par contenu) — 17 unit.
+* CI `image-gradle` ajoutée (`ci/run.sh` + `test.yml`), verte `49573335365`.
+* Rapport `.agents/sessions/003-img2-domaine-pur.adoc`.

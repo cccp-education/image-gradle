@@ -26,3 +26,13 @@
 * Migration : test de non-collision avec les 217 cards existantes.
 
 *Note* : Local = Build, Tests = CI — aucun test local.
+
+== Session 003 — IMG-2 (domaine pur)
+
+**Tests unitaires** : 17 tests (zéro réseau)
+- `ImageFormatTest` (3) : mime/extension, `fromExtension` (alias `jpeg`, casse), inconnu → `null`.
+- `ImageDimensionsTest` (6) : positivité, aspect ratio, fabriques OG/wide/square, `centerCropTo` (carré→16:9, trop-large, trop-haut).
+- `ImageRequestTest` (4) : défauts par purpose, thumbnail 16:9, seed, prompt blanc rejeté.
+- `ImageAssetTest` (4) : égalité/hash par contenu, bytes différents, `sizeBytes`, provider blanc rejeté.
+
+**Preuve** : CI `image-gradle` verte `49573335365` (`test` + `ktlintCheck`).
