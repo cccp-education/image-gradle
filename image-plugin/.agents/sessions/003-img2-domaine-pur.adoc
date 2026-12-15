@@ -37,7 +37,9 @@ tests sans réseau, publication `0.0.1` Central+Portal, **ComfyUI enterré**.
 
 * 17 tests unit (`ImageFormatTest`, `ImageDimensionsTest`, `ImageRequestTest`,
   `ImageAssetTest`) ; zéro réseau.
-* `compileKotlin` + `compileTestKotlin` **VERTS** (Local = Build).
+* `compileKotlin` + `compileTestKotlin` + `ktlintCheck` **VERTS** (Local = Build).
+* **CI `image-gradle` verte `49573335365`** (job `test` : `test` + `ktlintCheck`) —
+  **nouvelle CI ajoutée en S-003** (le borough n'en avait aucune depuis S-000).
 
 == Prochaine session (004)
 

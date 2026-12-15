@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — image-gradle — Session 003 (close) — Décisions + IMG-2
 :session: 4
 :date: 2026-12-15
-:etat: ✅ S-003 — 9 décisions IMG-1b actées + **IMG-2 (domaine pur `image`) livré** (17 unit, compile vert)
+:etat: ✅ S-003 — 9 décisions IMG-1b actées + **IMG-2 (domaine pur `image`) livré** (17 unit, CI verte `49573335365`, CI ajoutée)
 :epic_actif: IMG (GBL-015) — IMG-2 ✅
 :epic_suivant: IMG-3 — port `ImageProvider` + adapters (free-first, pool, budget, fallback, cache) + tests fake HTTP
 
