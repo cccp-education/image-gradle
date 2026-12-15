@@ -1,9 +1,19 @@
-= PROMPT_REPRISE — image-gradle — Session 002 (close) — Topo de l'existant
-:session: 3
-:date: 2026-12-11
-:etat: Kotlin 2.5.0 aligné. TERMINÉE
-:epic_actif: IMG-1b (topo de l'existant)
-:epic_suivant: IMG-1b décisions (cadrage) — session 003
+= PROMPT_REPRISE — image-gradle — Session 003 (close) — Décisions + IMG-2
+:session: 4
+:date: 2026-12-15
+:etat: ✅ S-003 — 9 décisions IMG-1b actées + **IMG-2 (domaine pur `image`) livré** (17 unit, compile vert)
+:epic_actif: IMG (GBL-015) — IMG-2 ✅
+:epic_suivant: IMG-3 — port `ImageProvider` + adapters (free-first, pool, budget, fallback, cache) + tests fake HTTP
+
+== Session 003 terminée — décisions IMG-1b + IMG-2 (domaine pur)
+
+* Décisions D1→D9 dans `CADRAGE_EPIC_IMG.adoc` **§4bis** (domaine générique,
+  boundary bakery/image, contrat, providers, sorties, prompt, tests, publication,
+  ComfyUI enterré).
+* Domaine `image` : `ImageFormat`, `ImageDimensions` (+ `centerCropTo`), `ImageCrop`,
+  `ImagePurpose`, `ImageRequest`, `ImageAsset` (égalité par contenu) ; 17 unit.
+* Preuve : `compileKotlin` + `compileTestKotlin` VERTS (Local = Build).
+* Prochaine : IMG-3. Rapport `.agents/sessions/003-img2-domaine-pur.adoc`.
 
 == Session 002 terminée — topo « génération d'image » ajouté au cadrage
 

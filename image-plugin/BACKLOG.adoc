@@ -26,14 +26,13 @@
 | Cadrage EPIC IMAGE — topo de l'existant (bakery `BKY-ARTICLE-IMAGES`, cards
   Pillow cheroliv.com, ComfyUI, tentatives abandonnées) puis constats/décisions/US
 | 2
-| 🟡 **Topo ✅ S-002** (`.agents/CADRAGE_EPIC_IMG.adoc`) ; décisions à trancher
-  (S-003)
+| ✅ TERMINÉ (S-003 — 9 décisions actées, `CADRAGE_EPIC_IMG.adoc` §4bis)
 
 | IMG-2
-| Domaine pur `image` : `ImageRequest`, `ImageAsset`, `ImageFormat`, dérivés
-  (OG cards, thumbnails), politique de dimensions
+| Domaine pur `image` : `ImageFormat`, `ImageDimensions` (+ `centerCropTo`),
+  `ImagePurpose`, `ImageRequest`, `ImageAsset`
 | 5
-| 🔲 CADRÉ
+| ✅ TERMINÉ (S-003) — 17 unit, `compileKotlin`/`compileTestKotlin` VERTS
 
 | IMG-3
 | Port `ImageProvider` + adapters (Cloudflare, HuggingFace, Gemini, Qwen,

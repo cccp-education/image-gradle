@@ -2,9 +2,9 @@
 :toc: left
 :toclevels: 3
 :icons: font
-:session: 002
-:date: 2026-12-10
-:statut: 🟡 CADRAGE EN COURS — topo d'ouverture (S-002) ; décisions à trancher (S-003)
+:session: 003
+:date: 2026-12-15
+:statut: 🟢 DÉCISIONS ACTÉES (S-003) ; IMG-2 (domaine pur) ✅ LIVRÉ
 
 == 1. Objet
 
@@ -237,6 +237,53 @@ remonte que `bakery.image.*` (et le squelette `image-gradle`).
 . **Publication** : `image-plugin 0.0.1` (Central + Portal), DAG MEMPHIS,
   adoption bakery/slider/capsule/document.
 . **ComfyUI local** : reprendre ou enterrer définitivement ?
+
+== 4bis. Décisions actées (S-003)
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| D1
+| **Domaine générique** (clean-room) portant les capacités de `bakery.image.*`,
+  pas un déplacement verbatim. Traitement lourd (matting/upscale) **hors scope**.
+
+| D2
+| **Boundary** : `image` = générique (request → asset → dérivés) ; `bakery` garde
+  le scan/planner article-spécifique et délègue la génération (IMG-4). Un seul
+  propriétaire par verbe.
+
+| D3
+| **Contrat** : `ImageRequest(prompt, dimensions, format, purpose, seed?)`,
+  `ImageAsset(format, dimensions, bytes, provider, prompt)` (égalité par contenu),
+  `ImagePurpose` = `ARTICLE`/`OG_CARD`/`THUMBNAIL`. ✅ IMG-2.
+
+| D4
+| **Providers** (IMG-3) : ordre **free-first** (Pollinations, puis HuggingFace,
+  Qwen-Image, Cloudflare FLUX, Gemini) ; pool de clés `_1.._9`, budget
+  `dailyImageBudget`, fallback, cache par hash de requête.
+
+| D5
+| **Sorties** : `OG_CARD` = 1200×630 (standard), `OG_CARD_WIDE` = 1024×576 (16:9),
+  `ARTICLE` = 1024×1024 (défaut bakery). Dérivés **non destructifs** via
+  `ImageDimensions.centerCropTo` ; migration des 217 cards à IMG-5.
+
+| D6
+| **Prompt** : déterministe seul par défaut ; enrichissement LLM via `codebase`
+  N1 en **option** (IMG-4), jamais requis.
+
+| D7
+| **Tests** : unit domaine (IMG-2 ✅) ; FT TestKit + BDD `@image` + fake HTTP,
+  **zéro réseau** (IMG-4/IMG-5).
+
+| D8
+| **Publication** : `image-plugin 0.0.1` Central + Portal, DAG MEMPHIS ;
+  adoption bakery/slider/capsule/document (IMG-5).
+
+| D9
+| **ComfyUI** : **enterré** (non intégré, hors scope) ; réévaluable sur demande
+  pilote explicite.
+|===
 
 == 5. Sources
 

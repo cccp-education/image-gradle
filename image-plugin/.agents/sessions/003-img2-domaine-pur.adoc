@@ -1,0 +1,46 @@
+= Session 003 — décisions IMG-1b + domaine pur IMG-2
+:date: 2026-12-15
+:statut: ✅ TERMINÉ
+:duree: 1 session
+:epic: IMG (GBL-015)
+
+== Objectif
+
+Trancher les 9 questions du cadrage (IMG-1b §4) et démarrer **IMG-2** : le
+domaine pur `image` (aujourd'hui enfermé dans `bakery.image.*`).
+
+== Décisions (IMG-1b)
+
+Les 9 décisions sont actées dans `CADRAGE_EPIC_IMG.adoc` **§4bis** (D1→D9) :
+domaine générique clean-room (pas verbatim), boundary « générer vs planifier »
+(bakery garde le scan/planner), contrat `ImageRequest`/`ImageAsset`/`ImagePurpose`,
+providers free-first + pool + budget (IMG-3), sorties OG 1200×630 / 1024×576 /
+1024×1024 avec crop non destructif, prompt déterministe (LLM optionnel),
+tests sans réseau, publication `0.0.1` Central+Portal, **ComfyUI enterré**.
+
+== IMG-2 livré — domaine pur (`image-plugin/src/main/kotlin/image/`)
+
+* `ImageFormat` — `PNG`/`JPEG`/`WEBP` (`mimeType`, `extension`, `fromExtension`
+  tolérant `jpeg`).
+* `ImageDimensions` — validation (> 0), `aspectRatio`, `centerCropTo(target)`
+  (géométrie identique au moteur bakery, non destructive), fabriques
+  `ogCard()` 1200×630, `ogCardWide()` 1024×576, `square()` 1024×1024.
+* `ImageCrop` — région `(x, y, width, height)`.
+* `ImagePurpose` — `ARTICLE`/`OG_CARD`/`THUMBNAIL` portant dimensions + format par
+  défaut.
+* `ImageRequest` — `prompt`/`dimensions`/`format`/`purpose`/`seed?`, invariant
+  prompt non blanc, fabrique `forPurpose(...)`.
+* `ImageAsset` — `format`/`dimensions`/`bytes`/`provider`/`prompt`, égalité et
+  hash **par contenu** (`bytes.contentEquals`), `sizeBytes`.
+
+== Preuves
+
+* 17 tests unit (`ImageFormatTest`, `ImageDimensionsTest`, `ImageRequestTest`,
+  `ImageAssetTest`) ; zéro réseau.
+* `compileKotlin` + `compileTestKotlin` **VERTS** (Local = Build).
+
+== Prochaine session (004)
+
+**IMG-3** : port `ImageProvider` + adapters (Pollinations free-first, HuggingFace,
+Qwen-Image, Cloudflare FLUX, Gemini) extraits de `bakery.image.*` ; pool de clés
+`_1.._9`, budget `dailyImageBudget`, fallback, cache ; tests fake HTTP.
