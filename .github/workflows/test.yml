@@ -1,0 +1,29 @@
+name: Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  test:
+    name: Build & Test (unit + ktlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: cccpeducation/cccp-ci-base@sha256:03ead3787ed8f09068cc582191e4cd8f5e48e3ce696fe53836ecd826de57ea1f
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # The runtime image provides JDK 25; the contract is `ci/run.sh <job>`.
+      - name: Build and Test
+        run: ci/run.sh test
