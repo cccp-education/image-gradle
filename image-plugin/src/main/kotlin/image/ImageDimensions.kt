@@ -31,13 +31,19 @@ data class ImageDimensions(
     }
 
     companion object {
+        private const val OG_CARD_WIDTH = 1200
+        private const val OG_CARD_HEIGHT = 630
+        private const val WIDE_WIDTH = 1024
+        private const val WIDE_HEIGHT = 576
+        private const val SQUARE_SIZE = 1024
+
         /** Open Graph card — the 1200×630 standard. */
-        fun ogCard(): ImageDimensions = ImageDimensions(1200, 630)
+        fun ogCard(): ImageDimensions = ImageDimensions(OG_CARD_WIDTH, OG_CARD_HEIGHT)
 
         /** Wide 16:9 card (1024×576), the alternative to [ogCard]. */
-        fun ogCardWide(): ImageDimensions = ImageDimensions(1024, 576)
+        fun ogCardWide(): ImageDimensions = ImageDimensions(WIDE_WIDTH, WIDE_HEIGHT)
 
         /** Square illustration — the bakery engine default (1024×1024). */
-        fun square(): ImageDimensions = ImageDimensions(1024, 1024)
+        fun square(): ImageDimensions = ImageDimensions(SQUARE_SIZE, SQUARE_SIZE)
     }
 }

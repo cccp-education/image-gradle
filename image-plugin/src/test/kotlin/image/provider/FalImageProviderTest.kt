@@ -59,9 +59,10 @@ class FalImageProviderTest {
         assertEquals("https://fal.run/fal-ai/flux/schnell", post.url)
         assertEquals("Key fal-key", post.headers["Authorization"])
         val body = post.body!!
-        assertTrue(body.contains("\"prompt\":\"a red fox\""))
-        assertTrue(body.contains("\"image_size\":{\"width\":1200,\"height\":630}"))
-        assertTrue(body.contains("\"seed\":42"))
+        assertEquals(
+            """{"prompt":"a red fox","image_size":{"width":1200,"height":630},"seed":42}""",
+            body,
+        )
         val get = http.requests[1]
         assertEquals("GET", get.method)
         assertEquals("https://cdn.fal.ai/out.png", get.url)

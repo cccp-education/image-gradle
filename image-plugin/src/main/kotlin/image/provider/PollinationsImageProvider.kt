@@ -14,18 +14,28 @@ class PollinationsImageProvider(
     override val id: String = "pollinations"
 
     override fun generate(request: ImageRequest): ImageAsset {
+        val response = http.get(buildUrl(request))
+        requireSuccess(response)
+        requireImageContent(response)
+        return ImageAsset(request.format, request.dimensions, response.body, id, request.prompt)
+    }
+
+    private fun buildUrl(request: ImageRequest): String {
         val prompt = URLEncoder.encode(request.prompt, Charsets.UTF_8).replace("+", "%20")
         val seed = request.seed?.toString() ?: "0"
-        val url =
-            "$baseUrl/prompt/$prompt?width=${request.dimensions.width}&height=${request.dimensions.height}" +
-                "&model=$model&nologo=true&seed=$seed"
-        val response = http.get(url)
-        if (response.status !in 200..299) {
+        return "$baseUrl/prompt/$prompt?width=${request.dimensions.width}&height=${request.dimensions.height}" +
+            "&model=$model&nologo=true&seed=$seed"
+    }
+
+    private fun requireSuccess(response: ImageHttpResponse) {
+        if (!HttpStatus.isSuccess(response.status)) {
             throw ImageGenerationException("pollinations HTTP ${response.status}")
         }
+    }
+
+    private fun requireImageContent(response: ImageHttpResponse) {
         if (!response.contentType.startsWith("image/", ignoreCase = true)) {
             throw ImageGenerationException("pollinations returned a non-image response")
         }
-        return ImageAsset(request.format, request.dimensions, response.body, id, request.prompt)
     }
 }

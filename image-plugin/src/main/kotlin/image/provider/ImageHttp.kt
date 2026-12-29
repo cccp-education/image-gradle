@@ -6,6 +6,16 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 
+internal object HttpStatus {
+    const val SUCCESS_MIN = 200
+    const val SUCCESS_MAX = 299
+    const val TOO_MANY_REQUESTS = 429
+    const val SERVER_ERROR_MIN = 500
+    const val SERVER_ERROR_MAX = 599
+
+    fun isSuccess(status: Int): Boolean = status in SUCCESS_MIN..SUCCESS_MAX
+}
+
 data class ImageHttpResponse(
     val status: Int,
     val body: ByteArray,

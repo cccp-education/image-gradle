@@ -31,20 +31,39 @@ open class HfInferenceImageProvider(
     final override val id: String get() = providerId
 
     final override fun generate(request: ImageRequest): ImageAsset {
-        val token = tokens.next() ?: throw ImageGenerationException("$providerId missing credentials")
-        val response =
-            http.postJson(
-                "$baseUrl/$model",
-                mapOf("Authorization" to "Bearer $token", "Accept" to "image/png"),
-                providerJson.encodeToString(HfRequest(request.prompt)),
-            )
-        if (response.status !in 200..299) {
+        val token = requireToken()
+        val response = post(request, token)
+        requireSuccess(response)
+        requireImageContent(response)
+        return ImageAsset(request.format, request.dimensions, response.body, providerId, request.prompt)
+    }
+
+    private fun requireToken(): String {
+        val token = tokens.next()
+        if (token == null) throw ImageGenerationException("$providerId missing credentials")
+        return token
+    }
+
+    private fun post(
+        request: ImageRequest,
+        token: String,
+    ): ImageHttpResponse =
+        http.postJson(
+            "$baseUrl/$model",
+            mapOf("Authorization" to "Bearer $token", "Accept" to "image/png"),
+            providerJson.encodeToString(HfRequest(request.prompt)),
+        )
+
+    private fun requireSuccess(response: ImageHttpResponse) {
+        if (!HttpStatus.isSuccess(response.status)) {
             throw ImageGenerationException("$providerId HTTP ${response.status}")
         }
+    }
+
+    private fun requireImageContent(response: ImageHttpResponse) {
         if (!response.contentType.startsWith("image/", ignoreCase = true)) {
             throw ImageGenerationException("$providerId returned a non-image response")
         }
-        return ImageAsset(request.format, request.dimensions, response.body, providerId, request.prompt)
     }
 }
 

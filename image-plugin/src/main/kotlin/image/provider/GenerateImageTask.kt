@@ -16,7 +16,9 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 
+@DisableCachingByDefault(because = "Calls external image providers; up-to-date checks handle repeats")
 abstract class GenerateImageTask : DefaultTask() {
     @get:Input
     abstract val prompt: Property<String>

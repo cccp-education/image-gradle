@@ -36,6 +36,12 @@ private data class FalResponse(
     val images: List<FalImage> = emptyList(),
 )
 
+private data class DownloadOutcome(
+    val response: ImageHttpResponse?,
+    val retryable: Boolean,
+    val error: String?,
+)
+
 class FalImageProvider(
     private val keys: ProviderKeyPool,
     private val model: String = "fal-ai/flux/schnell",
@@ -53,7 +59,20 @@ class FalImageProvider(
     }
 
     override fun generate(request: ImageRequest): ImageAsset {
-        val apiKey = keys.next() ?: throw ImageGenerationException("fal missing credentials")
+        val apiKey = requireKey()
+        val generation = postGeneration(request, apiKey)
+        val url = requireUrl(parse(generation))
+        val download = downloadWithRetry(url)
+        requireImageContent(download)
+        return ImageAsset(request.format, request.dimensions, download.body, id, request.prompt)
+    }
+
+    private fun requireKey(): String = keys.next() ?: throw ImageGenerationException("fal missing credentials")
+
+    private fun postGeneration(
+        request: ImageRequest,
+        apiKey: String,
+    ): ImageHttpResponse {
         val payload =
             FalRequest(
                 prompt = request.prompt,
@@ -70,42 +89,40 @@ class FalImageProvider(
             } catch (e: IOException) {
                 throw ImageGenerationException("fal generation failed: ${e.message ?: "I/O error"}", e)
             }
-        if (generation.status !in 200..299) {
+        if (!HttpStatus.isSuccess(generation.status)) {
             throw ImageGenerationException("fal HTTP ${generation.status}")
         }
-        val parsed =
-            runCatching {
-                providerJson.decodeFromString<FalResponse>(generation.body.toString(Charsets.UTF_8))
-            }.getOrNull()
-                ?: throw ImageGenerationException("fal returned invalid JSON")
-        val url =
-            parsed.images
-                .firstOrNull()
-                ?.url
-                ?.takeIf { it.isNotBlank() }
-                ?: throw ImageGenerationException("fal returned no image")
-        val download = downloadWithRetry(url)
+        return generation
+    }
+
+    private fun parse(generation: ImageHttpResponse): FalResponse =
+        runCatching {
+            providerJson.decodeFromString<FalResponse>(generation.body.toString(Charsets.UTF_8))
+        }.getOrNull()
+            ?: throw ImageGenerationException("fal returned invalid JSON")
+
+    private fun requireUrl(parsed: FalResponse): String =
+        parsed.images
+            .firstOrNull()
+            ?.url
+            ?.takeIf { it.isNotBlank() }
+            ?: throw ImageGenerationException("fal returned no image")
+
+    private fun requireImageContent(download: ImageHttpResponse) {
         if (!download.contentType.startsWith("image/", ignoreCase = true)) {
             throw ImageGenerationException("fal download returned a non-image response")
         }
-        return ImageAsset(request.format, request.dimensions, download.body, id, request.prompt)
     }
 
     private fun downloadWithRetry(url: String): ImageHttpResponse {
         var lastError = "download failed"
         for (attempt in 1..downloadMaxAttempts) {
-            try {
-                val response = http.get(url)
-                if (response.status in 200..299) return response
-                if (!isTransient(response.status)) {
-                    throw ImageGenerationException("fal download HTTP ${response.status}")
-                }
-                lastError = "HTTP ${response.status}"
-            } catch (e: ImageGenerationException) {
-                throw e
-            } catch (e: IOException) {
-                lastError = e.message ?: "I/O error"
+            val outcome = tryDownload(url)
+            outcome.response?.let { return it }
+            if (!outcome.retryable) {
+                throw ImageGenerationException(outcome.error ?: "fal download failed")
             }
+            lastError = outcome.error ?: lastError
             if (attempt < downloadMaxAttempts) {
                 sleeper(downloadBackoffMillis * (1L shl (attempt - 1)))
             }
@@ -113,5 +130,19 @@ class FalImageProvider(
         throw ImageGenerationException("fal download failed after $downloadMaxAttempts attempts: $lastError")
     }
 
-    private fun isTransient(status: Int): Boolean = status == 429 || status in 500..599
+    private fun tryDownload(url: String): DownloadOutcome =
+        try {
+            val response = http.get(url)
+            when {
+                HttpStatus.isSuccess(response.status) -> DownloadOutcome(response, false, null)
+                isTransient(response.status) -> DownloadOutcome(null, true, "HTTP ${response.status}")
+                else -> DownloadOutcome(null, false, "fal download HTTP ${response.status}")
+            }
+        } catch (e: IOException) {
+            DownloadOutcome(null, true, e.message ?: "I/O error")
+        }
+
+    private fun isTransient(status: Int): Boolean =
+        status == HttpStatus.TOO_MANY_REQUESTS ||
+            status in HttpStatus.SERVER_ERROR_MIN..HttpStatus.SERVER_ERROR_MAX
 }

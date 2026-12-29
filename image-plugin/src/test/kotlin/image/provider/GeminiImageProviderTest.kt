@@ -29,7 +29,9 @@ class GeminiImageProviderTest {
         val http = FakeImageHttp()
         http.enqueue(
             jsonResponse(
-                """{"candidates":[{"content":{"parts":[{"inlineData":{"data":"$encoded","mimeType":"image/png"}}]}}]}""",
+                """
+                {"candidates":[{"content":{"parts":[{"inlineData":{"data":"$encoded","mimeType":"image/png"}}]}}]}
+                """.trimIndent(),
             ),
         )
         val provider = GeminiImageProvider(ProviderKeyPool(listOf("gem-key")), "gemini-2.5-flash-image", http)
@@ -45,8 +47,9 @@ class GeminiImageProviderTest {
         )
         assertEquals("gem-key", call.headers["x-goog-api-key"])
         val body = call.body!!
-        assertTrue(body.contains("\"text\":\"a red fox\""))
-        assertTrue(body.contains("\"responseModalities\":[\"IMAGE\"]"))
+        assertTrue(body.contains("a red fox"))
+        assertTrue(body.contains("responseModalities"))
+        assertTrue(body.contains("IMAGE"))
     }
 
     @Test

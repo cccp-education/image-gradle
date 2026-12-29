@@ -40,7 +40,22 @@ class CloudflareFluxProvider(
     override val id: String = "cloudflare-flux"
 
     override fun generate(request: ImageRequest): ImageAsset {
-        val token = tokens.next() ?: throw ImageGenerationException("cloudflare-flux missing credentials")
+        val token = requireToken()
+        val response = post(request, token)
+        val encoded = requireImage(parse(response))
+        return ImageAsset(request.format, request.dimensions, decodeBase64(encoded), id, request.prompt)
+    }
+
+    private fun requireToken(): String {
+        val token = tokens.next()
+        if (token == null) throw ImageGenerationException("cloudflare-flux missing credentials")
+        return token
+    }
+
+    private fun post(
+        request: ImageRequest,
+        token: String,
+    ): ImageHttpResponse {
         val payload = CloudflareRequest(request.prompt, steps.coerceIn(1, 8), request.seed)
         val response =
             http.postJson(
@@ -48,19 +63,25 @@ class CloudflareFluxProvider(
                 mapOf("Authorization" to "Bearer $token"),
                 providerJson.encodeToString(payload),
             )
-        if (response.status !in 200..299) {
+        if (!HttpStatus.isSuccess(response.status)) {
             throw ImageGenerationException("cloudflare-flux HTTP ${response.status}")
         }
-        val parsed =
-            runCatching {
-                providerJson.decodeFromString<CloudflareResponse>(response.body.toString(Charsets.UTF_8))
-            }.getOrNull()
-                ?: throw ImageGenerationException("cloudflare-flux returned invalid JSON")
-        val encoded = parsed.result?.image.orEmpty()
-        if (encoded.isBlank()) throw ImageGenerationException("cloudflare-flux returned no image")
-        val bytes =
-            runCatching { Base64.getDecoder().decode(encoded) }
-                .getOrElse { throw ImageGenerationException("cloudflare-flux returned invalid base64", it) }
-        return ImageAsset(request.format, request.dimensions, bytes, id, request.prompt)
+        return response
     }
+
+    private fun parse(response: ImageHttpResponse): CloudflareResponse =
+        runCatching {
+            providerJson.decodeFromString<CloudflareResponse>(response.body.toString(Charsets.UTF_8))
+        }.getOrNull()
+            ?: throw ImageGenerationException("cloudflare-flux returned invalid JSON")
+
+    private fun requireImage(parsed: CloudflareResponse): String {
+        val image = parsed.result?.image
+        if (image.isNullOrBlank()) throw ImageGenerationException("cloudflare-flux returned no image")
+        return image
+    }
+
+    private fun decodeBase64(encoded: String): ByteArray =
+        runCatching { Base64.getDecoder().decode(encoded) }
+            .getOrElse { throw ImageGenerationException("cloudflare-flux returned invalid base64", it) }
 }

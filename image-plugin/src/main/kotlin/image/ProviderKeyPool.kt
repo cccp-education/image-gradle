@@ -20,13 +20,15 @@ class ProviderKeyPool(
     }
 
     companion object {
+        private const val MAX_NUMBERED_KEYS = 9
+
         fun fromEnv(
             baseName: String,
             env: (String) -> String?,
         ): ProviderKeyPool {
             val collected = mutableListOf<String>()
             env(baseName)?.takeIf { it.isNotBlank() }?.let { collected += it }
-            for (index in 1..9) {
+            for (index in 1..MAX_NUMBERED_KEYS) {
                 env("${baseName}_$index")?.takeIf { it.isNotBlank() }?.let { collected += it }
             }
             return ProviderKeyPool(collected)

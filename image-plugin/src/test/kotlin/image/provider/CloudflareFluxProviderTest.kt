@@ -11,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class CloudflareFluxProviderTest {
     private val request =
@@ -51,9 +50,7 @@ class CloudflareFluxProviderTest {
         )
         assertEquals("Bearer cf-token", call.headers["Authorization"])
         val body = call.body!!
-        assertTrue(body.contains("\"prompt\":\"a red fox\""))
-        assertTrue(body.contains("\"steps\":4"))
-        assertTrue(body.contains("\"seed\":42"))
+        assertEquals("""{"prompt":"a red fox","steps":4,"seed":42}""", body)
     }
 
     @Test

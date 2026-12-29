@@ -39,5 +39,7 @@ class ImageAsset(
         return result
     }
 
-    override fun toString(): String = "ImageAsset(format=$format, dimensions=$dimensions, sizeBytes=$sizeBytes, provider=$provider)"
+    override fun toString(): String =
+        "ImageAsset(format=$format, dimensions=$dimensions, " +
+            "sizeBytes=$sizeBytes, provider=$provider)"
 }

@@ -45,7 +45,7 @@ class HfInferenceImageProviderTest {
         assertEquals("https://api-inference.huggingface.co/models/black-forest-labs/FLUX.1-schnell", call.url)
         assertEquals("Bearer hf-token", call.headers["Authorization"])
         assertEquals("image/png", call.headers["Accept"])
-        assertTrue(call.body!!.contains("\"inputs\":\"a red fox\""))
+        assertEquals("""{"inputs":"a red fox"}""", call.body)
     }
 
     @Test

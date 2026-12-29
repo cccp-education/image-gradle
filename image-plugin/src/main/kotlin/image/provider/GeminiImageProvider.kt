@@ -71,7 +71,18 @@ class GeminiImageProvider(
     override val id: String = "gemini"
 
     override fun generate(request: ImageRequest): ImageAsset {
-        val key = keys.next() ?: throw ImageGenerationException("gemini missing credentials")
+        val key = requireKey()
+        val response = post(request, key)
+        val encoded = requireImage(decode(response))
+        return ImageAsset(request.format, request.dimensions, decodeBase64(encoded), id, request.prompt)
+    }
+
+    private fun requireKey(): String = keys.next() ?: throw ImageGenerationException("gemini missing credentials")
+
+    private fun post(
+        request: ImageRequest,
+        key: String,
+    ): ImageHttpResponse {
         val payload =
             GeminiRequest(
                 contents = listOf(GeminiContentInput(parts = listOf(GeminiTextPart(request.prompt)))),
@@ -83,14 +94,19 @@ class GeminiImageProvider(
                 mapOf("x-goog-api-key" to key),
                 providerJson.encodeToString(payload),
             )
-        if (response.status !in 200..299) {
+        if (!HttpStatus.isSuccess(response.status)) {
             throw ImageGenerationException("gemini HTTP ${response.status}")
         }
-        val parsed =
-            runCatching {
-                providerJson.decodeFromString<GeminiResponse>(response.body.toString(Charsets.UTF_8))
-            }.getOrNull()
-                ?: throw ImageGenerationException("gemini returned invalid JSON")
+        return response
+    }
+
+    private fun decode(response: ImageHttpResponse): GeminiResponse =
+        runCatching {
+            providerJson.decodeFromString<GeminiResponse>(response.body.toString(Charsets.UTF_8))
+        }.getOrNull()
+            ?: throw ImageGenerationException("gemini returned invalid JSON")
+
+    private fun requireImage(parsed: GeminiResponse): String {
         val parts =
             parsed.candidates
                 .firstOrNull()
@@ -101,9 +117,10 @@ class GeminiImageProvider(
             parts.firstNotNullOfOrNull { it.inlineData ?: it.inlineDataSnake }
                 ?: throw ImageGenerationException("gemini returned no image")
         if (inline.data.isBlank()) throw ImageGenerationException("gemini returned no image")
-        val bytes =
-            runCatching { Base64.getDecoder().decode(inline.data) }
-                .getOrElse { throw ImageGenerationException("gemini returned invalid base64", it) }
-        return ImageAsset(request.format, request.dimensions, bytes, id, request.prompt)
+        return inline.data
     }
+
+    private fun decodeBase64(encoded: String): ByteArray =
+        runCatching { Base64.getDecoder().decode(encoded) }
+            .getOrElse { throw ImageGenerationException("gemini returned invalid base64", it) }
 }
