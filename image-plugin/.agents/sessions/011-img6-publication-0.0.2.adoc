@@ -1,0 +1,43 @@
+= Session 011 — IMG-6 : publication `image-plugin 0.0.2` (Central + Portal + tag)
+:session: 011
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — 0.0.2 publié (Central + Portal), tag `v0.0.2` poussé
+:epic: IMG-6 (GBL-015)
+
+== Objectif
+
+Instruction pilote explicite : enchainer sur IMG-6 (release).
+
+== Collision 0.0.1 → bump 0.0.2
+
+* `publishPlugins` pour `0.0.1` **refusé** par le Gradle Plugin Portal :
+  « Plugin 'education.cccp.image', version: '0.0.1' exists already. It was
+  created: 2026-12-11 » (squelette publié au Portal antérieurement, jamais
+  documenté dans les sessions du borough — aucun tag `v0.0.1`).
+* Décision : **bump `0.0.2`** (`image-plugin/build.gradle.kts` + catalogue racine
+  `gradle/libs.versions.toml`) pour servir une version cohérente sur les deux
+  canaux depuis le même commit. `0.0.1` = legacy/do-not-use.
+
+== Publication 0.0.2
+
+* CI pré-publication **verte `52459432695`** (commit `f769a94`, `./gradlew check`).
+* **Maven Central** (nmcp AUTOMATIC) : bundle
+  `96ef0bdd-0470-47b4-a7f5-81244270bd0b` (`education.cccp:image-plugin:0.0.2` +
+  marker `education.cccp.image`).
+* **Gradle Plugin Portal** : `publishPlugins` **BUILD SUCCESSFUL** ;
+  marker `education.cccp.image.gradle.plugin:0.0.2` HTTP 200.
+* **Tag annoté `v0.0.2`** poussé (`git ls-remote` → `refs/tags/v0.0.2`).
+
+== Preuves
+
+* Central : POM/JAR/module/marker — propagation en cours au moment de la
+  clôture (fenêtre 7-27 min) ; vérification 200 à confirmer.
+* Portal : marker 0.0.2 `https://plugins.gradle.org/m2/education/cccp/image/...` **200**.
+* Gouvernance : zéro secret, ordre DAG respecté (publication avant entrée
+  catalogue MEMPHIS, D8).
+
+== Reste IMG-6
+
+* MEMPHIS : entrée `image-plugin 0.0.2` (catalogue/BOM + `sources.yml` +
+  `build.gradle.kts` mapping) + train/locks.
+* Adoption bakery/slider/capsule/document.

@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-29 (S-010 — IMG-5 TERMINÉ (migration 217 cards no-op) ; IMG-6 release + adoption CADRÉ)
+:last_update: 2026-12-29 (S-011 — IMG-6 : publication image-plugin 0.0.2 Central + Portal + tag `v0.0.2`)
 
 == EPICs
 
@@ -55,11 +55,12 @@
   migration no-op vérifiée (217/217 PNG 1200×630 conformes)
 
 | IMG-6
-| Release `image-plugin 0.0.1` (Central + Portal, tag `v0.0.1`, DAG MEMPHIS
-  catalogue/BOM + `sources.yml`) + adoption bakery/slider/capsule/document
+| Release `image-plugin` (Central + Portal, tag, DAG MEMPHIS catalogue/BOM +
+  `sources.yml`) + adoption bakery/slider/capsule/document
 | 5
-| 🔲 CADRÉ (S-010) — `.agents/CADRAGE_RELEASE_IMG_5C.adoc` ; publication en
-  attente d'instruction explicite pilote (GBL-022 D22.7)
+| 🟡 EN COURS (S-011) — **0.0.2 publié** Central (bundle `96ef0bdd`) + Portal
+  + tag `v0.0.2` (0.0.1 Portal préexistant → bump) ; reste entrée MEMPHIS
+  catalogue/BOM + `sources.yml` + train + adoption
 |===
 
 == Constat d'ouverture (S-000)
@@ -175,9 +176,17 @@
   exécutée (instruction explicite pilote requise, GBL-022 D22.7).
 * Rapport `.agents/sessions/010-img5b-migration-cadrage-release.adoc`.
 
-== Prochaine session (011)
+== Session 011 — IMG-6 : publication 0.0.2
 
-**IMG-6** : sur instruction pilote explicite « publie » — publier
-`image-plugin 0.0.1` (Central + Portal + tag `v0.0.1`, propagation vérifiée),
-puis MEMPHIS catalogue/BOM + `sources.yml`, puis adoption
+* `0.0.1` refusé par le Portal (version préexistante squelette 2026-12-11) →
+  bump `0.0.2` (image-plugin + catalogue racine).
+* CI pré-publication verte `52459432695` (commit `f769a94`).
+* Central nmcp AUTOMATIC bundle `96ef0bdd-0470-47b4-a7f5-81244270bd0b` ;
+  Portal `publishPlugins` OK (marker 0.0.2 200) ; tag annoté `v0.0.2` poussé.
+* Rapport `.agents/sessions/011-img6-publication-0.0.2.adoc`.
+
+== Prochaine session (012)
+
+Finir **IMG-6** : entrée `image-plugin 0.0.2` dans MEMPHIS (catalogue/BOM +
+`sources.yml` + `build.gradle.kts` + train/locks), puis adoption
 bakery/slider/capsule/document.

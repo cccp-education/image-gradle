@@ -111,3 +111,8 @@ Dogfooding re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576.
 
 * Aucun test ajouté/modifié/supprimé ; migration vérifiée par mesure lecture
   seule (217/217 PNG 1200×630 conformes via `file`).
+
+== Session 011 — publication 0.0.2 (gouvernance / release)
+
+* Aucun test modifié ; CI pré-publication verte `52459432695` (commit
+  `f769a94`).

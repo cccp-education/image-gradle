@@ -1,51 +1,46 @@
-= PROMPT_REPRISE — image-gradle — Session 010 (close) — IMG-5 TERMINÉ, IMG-6 CADRÉ
-:session: 11
+= PROMPT_REPRISE — image-gradle — Session 011 (close) — publication 0.0.2
+:session: 12
 :date: 2026-12-29
-:etat: ✅ S-010 — IMG-5 TERMINÉ (migration 217 cards no-op) ; IMG-6 release + adoption CADRÉ
-:epic_actif: IMG (GBL-015) — IMG-5 ✅ TERMINÉ ; IMG-6 🔲 CADRÉ
-:epic_suivant: IMG-6 — release `image-plugin 0.0.1` (Central + Portal + tag) + DAG MEMPHIS + adoption (instruction pilote explicite requise)
+:etat: ✅ S-011 — `image-plugin 0.0.2` publié Central + Portal + tag `v0.0.2` ; IMG-6 🟡 reste MEMPHIS + adoption
+:epic_actif: IMG (GBL-015) — IMG-5 ✅ TERMINÉ ; IMG-6 🟡 EN COURS
+:epic_suivant: IMG-6 fin — entrée MEMPHIS catalogue/BOM + `sources.yml` + train, puis adoption bakery/slider/capsule/document
 
-== Session 010 terminée — migration 217 cards + cadrage release
+== Session 011 terminée — publication 0.0.2
 
-* **Migration 217 cards OG** : mesure `office/sites/cheroliv.com/jbake/assets/og-images`
-  → **217 PNG, 217/217 conformes 1200×630** = standard `OG_CARD`. Migration
-  **no-op** (aucune régénération ; collision historique = ancien bakery 1024×576).
-* **IMG-6 cadré** (`.agents/CADRAGE_RELEASE_IMG_5C.adoc`) : release readiness
-  (version `0.0.1`, CI verte `52455754234`, tâches Central/Portal présentes,
-  aucun tag `v0.0.1`, entrée MEMPHIS absente D8) ; DAG : publier 0.0.1 →
-  MEMPHIS catalogue/BOM + `sources.yml` → adoption bakery/slider/capsule/document.
-* **Publication NON exécutée** : instruction explicite pilote requise
-  (GBL-022 D22.7).
-* Rapport `.agents/sessions/010-img5b-migration-cadrage-release.adoc`.
-* Gouvernance seule : aucun code, aucun test, aucun bump.
+* `0.0.1` Portal déjà pris (squelette 2026-12-11) → **bump 0.0.2**
+  (`image-plugin/build.gradle.kts` + catalogue racine).
+* CI pré-publication **verte `52459432695`** (commit `f769a94`).
+* **Maven Central** nmcp AUTOMATIC bundle `96ef0bdd-0470-47b4-a7f5-81244270bd0b`
+  (`education.cccp:image-plugin:0.0.2` + marker).
+* **Gradle Plugin Portal** `publishPlugins` OK (marker 0.0.2 HTTP 200).
+* **Tag annoté `v0.0.2`** poussé.
+* Rapport `.agents/sessions/011-img6-publication-0.0.2.adoc`.
 
 == Sessions précédentes (résumé)
 
-* **S-009** — IMG-5 normalisation format/dimensions, CI verte `52455754234`.
-* **S-008** — IMG-4 TERMINÉ (`generateImage`/`deriveImage`, DSL/CLI) ; IMG-5
-  BDD 6 + FT 3 + dogfooding réel.
-* **S-007** — IMG-3 TERMINÉ : port + 6 providers (fal.ai), pool/budget/cache.
-* **S-006** — cadrage IMG-3 : fal.ai 6ᵉ provider opt-in + retry.
-* **S-005** — CNV-21-2 : rollout conventions 0.0.56.
-* **S-003** — IMG-2 domaine pur (17 unit).
-* **S-001** — architecture 0124 ; **S-000** — bootstrap.
+* **S-010** — IMG-5 TERMINÉ (migration 217 cards no-op) + cadrage IMG-6.
+* **S-009** — normalisation format/dimensions (`ImageNormalizer`), CI `52455754234`.
+* **S-008** — IMG-4 TERMINÉ (`generateImage`/`deriveImage`) ; IMG-5 BDD/FT.
+* **S-007** — IMG-3 TERMINÉ (port + 6 providers dont fal.ai, pool/budget/cache).
+* **S-006** — cadrage IMG-3 (D10→D16).
+* **S-005** — conventions 0.0.56 ; **S-003** — IMG-2 (17 unit) ;
+  **S-001** — architecture 0124 ; **S-000** — bootstrap.
 
-== Prochaine mission (session 011)
+== Prochaine mission (session 012)
 
-. Sur instruction pilote explicite « publie » : **IMG-6** release
-   `image-plugin 0.0.1` (Central + Portal + tag `v0.0.1`, propagation vérifiée)
-   → MEMPHIS catalogue/BOM + `sources.yml` → adoption
-   bakery/slider/capsule/document.
+. Finir **IMG-6** : ajouter `image-plugin 0.0.2` à MEMPHIS (toml + alias plugin
+   + module + BOM + `sources.yml` + `build.gradle.kts` + train/locks), puis
+   adoption bakery puis slider/capsule/document.
 
 == Rappels
 
 - Architecture 0124 : le root **consomme**, `image-plugin/` **se build**.
 - Licence Apache 2.0, English only dans le code.
 - Local = Build, Tests = CI ; zéro secret (`FAL_KEY` par env uniquement).
-- Publication : accord Règle 2 permanent mais décision explicite pilote
-  (GBL-022 D22.7).
+- `0.0.1` = legacy Portal (squelette 2026-12-11), ne pas utiliser ; 0.0.2 =
+  release de référence.
 
 == Kotlin 2.5.0 alignment (cross-borough)
 
 * Toml + conventions alignés `2.5.0` / `0.0.28` ; compiles + CI du push.
-* Cadrage kernel : `foundry/public/asciidoc-kernel-gradle/asciidoc-kernel-plugin/.agents/CADRAGE_EPIC_ASCIIDOC_KERNEL.adoc`.
+* Cadrage kernel : `foundry/public/asciidoc-kernel-gradle/asciidoc-kernel-plugin/.agents/CADRAGE_EPIC_ASCIIDOC_KERNEL.adoc` (document `0.0.28`).
