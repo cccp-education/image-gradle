@@ -181,3 +181,15 @@ Adoption bakery (1er consommateur) : catalogue/BOM 0.0.269 + `ws.image.plugin`,
 IMG-7 (`.agents/CADRAGE_EPIC_IMG_BANKS.adoc`) : banques CC/royalty-free sans
 génération IA (port `ImageBank`, `LicensePolicy`, sidecar d'attribution, tâche
 `sourceImage`). Rapport `.agents/sessions/013-img6-adoption-bakery-img7-banks.adoc`.
+
+'''
+
+== Session 014 — IMG-7 banques d'images libres (2026-12-29)
+
+**7a** domaine `image.bank` (`ImageLicense` + `LicensePolicy` + `ImageSourceQuery`
++ `StockImageCandidate` + `ImageBank` + `ImageSourcer`) ; **7b** adapters
+Openverse, Wikimedia, Unsplash, Pexels, Pixabay + `ImageBankResolver` free-first ;
+**7c** tâche `sourceImage` (DSL + CLI, normalisation `ImageNormalizer`, sidecar
+`<nom>.attribution.json`) ; 21 nouveaux tests (123 unit) ; compile ×3 + ktlint +
+detekt + validatePlugins VERTS. Reste 7d : BDD + doc + dogfooding. Rapport
+`.agents/sessions/014-img7-banques-images-libres.adoc`.

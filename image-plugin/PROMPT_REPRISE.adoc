@@ -1,42 +1,37 @@
-= PROMPT_REPRISE — image-gradle — Session 012 (close) — IMG-6 : MEMPHIS 0.0.269
-:session: 13
+= PROMPT_REPRISE — image-gradle — Session 014 (close) — IMG-6 ✅ + IMG-7 7a/7b/7c ✅
+:session: 15
 :date: 2026-12-29
-:etat: ✅ S-012 — image-plugin 0.0.2 publié (propagation 200) + DAG MEMPHIS 0.0.269 fait ; reste adoption
-:epic_actif: IMG (GBL-015) — IMG-6 🟡 EN COURS
-:epic_suivant: IMG-6 fin — adoption bakery (1er consommateur), puis slider/capsule/document
+:etat: ✅ S-014 — IMG-6 TERMINÉ ; IMG-7 domaine + 5 banques + tâche `sourceImage` livrés (123 unit)
+:epic_actif: IMG-7 🟡 EN COURS (7a/7b/7c ✅ ; reste 7d)
+:epic_suivant: IMG-7d — BDD `@image @bank` + doc + dogfooding réel
 
-== Session 012 terminée — DAG MEMPHIS 0.0.269
+== Session 014 terminée — IMG-7a/7b/7c
 
-* `image-plugin 0.0.2` propagation Central **200** (POM/JAR/module/marker) +
-  Portal 200 + tag `v0.0.2`.
-* MEMPHIS `0.0.269` : catalogue/BOM (version `0.0.2`, alias plugin `image`,
-  module, `api(bom.image.plugin)`), `sources.yml`/`sources.lock.yml` 29,
-  `workspaceBump`, `workspaceTrainPlan` 29 (tag `v0.0.2`, ref `f769a94`),
-  commit `a70b78a`, tag `v0.0.269`, Central bundle
-  `7af7b7a4-a42b-4308-88e2-7ed752e9e12f`, gardes locales vertes, CI guards
-  `52461190979`.
-* Rapport `.agents/sessions/012-img6-memphis-0.0.269.adoc` ; MEMPHIS
-  `.agents/sessions/460-train-0.0.269-image-plugin.adoc`.
+* **7a** domaine `image.bank` : `ImageLicense` + `LicensePolicy`,
+  `ImageSourceQuery`, `StockImageCandidate`, `ImageAttribution`, port
+  `ImageBank`, `ImageSourcer`.
+* **7b** 5 banques derrière `ImageHttp` : Openverse, Wikimedia Commons
+  (sans clé), Unsplash, Pexels, Pixabay (clés env) + `ImageBankResolver`
+  free-first.
+* **7c** tâche `sourceImage` (DSL + CLI) : normalisation `ImageNormalizer`,
+  sidecar `<nom>.attribution.json`, cache/skip non encore implémenté.
+* 21 nouveaux tests (123 unit) ; compile ×3 + ktlint + detekt + validatePlugins
+  VERTS ; rapport `.agents/sessions/014-img7-banques-images-libres.adoc`.
 
-== Sessions précédentes (résumé)
+== IMG-6 — TERMINÉ (S-013)
 
-* **S-011** — publication `image-plugin 0.0.2` (Central `96ef0bdd` + Portal +
-  tag `v0.0.2`) ; `0.0.1` Portal préexistant → bump.
-* **S-010** — IMG-5 TERMINÉ (migration 217 cards no-op) + cadrage IMG-6.
-* **S-009** — normalisation format/dimensions (`ImageNormalizer`).
-* **S-008** — IMG-4 (`generateImage`/`deriveImage`) ; **S-007** — IMG-3
-  (6 providers, fal.ai) ; **S-003** — IMG-2 ; **S-001** — architecture 0124.
+* `image-plugin 0.0.2` publié Central + Portal + tag `v0.0.2` ; MEMPHIS
+  0.0.269 ; adoption **bakery** (commit `c83644ad`, doublons supprimés) ;
+  slider/capsule/document sans chemin de génération d'image (grep 0).
 
-== Prochaine mission (session 013)
+== Prochaine mission (session 015)
 
-Adoption **bakery** (1er consommateur) : dépendre de `image-plugin 0.0.2` via
-`ws.versions.image-plugin`, remplacer `bakery.image.provider.*` par
-`image.ImageProvider` + resolver, déléguer `generateArticleImages` (OG_CARD
-1200×630), puis slider/capsule/document.
+. **IMG-7d** : BDD `@image @bank` + documentation + dogfooding réel (banque
+   gratuite).
 
 == Rappels
 
 - Architecture 0124 ; Apache 2.0 ; English only dans le code.
-- Local = Build, Tests = CI ; zéro secret (`FAL_KEY` par env uniquement).
-- `0.0.1` = legacy Portal (squelette 2026-12-11) ; `0.0.2` = release de
-  référence (Central + Portal + MEMPHIS 0.0.269).
+- Local = Build, Tests = CI ; zéro secret (`FAL_KEY` env uniquement).
+- IMG-7 : sourcing CC/royalty-free **sans génération IA**, port `ImageBank`
+  distinct d'`ImageProvider`, attribution obligatoire selon licence.

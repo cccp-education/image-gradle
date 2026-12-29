@@ -123,3 +123,11 @@ Dogfooding re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576.
   (`verifySourceManifest`, `verifySourceRefsPinned` 29, `verifyTrainLockMatchesTags`
   29/29, `verifyTagCommitIdentity` 19 repos, `verifyVersionPinned`,
   `verifyCatalogueChannels`) ; CI guards `52461190979`.
+
+== Session 014 — IMG-7 banques d'images libres
+
+**21 nouveaux tests unitaires (123 total)** : `ImageBankDomainTest` 9
+(licences/policy, query, sourcer sélection/fallback/attribution), 
+`ImageBankAdaptersTest` 8 (Openverse, Wikimedia, Unsplash, Pexels, Pixabay,
+resolver, download), `SourceImageTaskTest` 4 (tâche + défauts DSL, sidecar,
+prompt vide, refus NC).

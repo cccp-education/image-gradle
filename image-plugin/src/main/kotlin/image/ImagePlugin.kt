@@ -1,5 +1,7 @@
 package image
 
+import image.bank.DEFAULT_IMAGE_BANK_ORDER
+import image.bank.SourceImageTask
 import image.provider.DEFAULT_IMAGE_PROVIDER_ORDER
 import image.provider.DeriveImageTask
 import image.provider.GenerateImageTask
@@ -28,6 +30,7 @@ class ImagePlugin : Plugin<Project> {
         configureDefaults(extension)
         val generateTask = registerGenerateTask(project, extension)
         registerDeriveTask(project, generateTask)
+        registerSourceTask(project, extension)
     }
 
     private fun configureDefaults(extension: ImageExtension) {
@@ -38,6 +41,10 @@ class ImagePlugin : Plugin<Project> {
         extension.provider.convention("auto")
         extension.providerOrder.convention(DEFAULT_IMAGE_PROVIDER_ORDER)
         extension.dailyImageBudget.convention(DEFAULT_DAILY_BUDGET)
+        extension.sourceQuery.convention("")
+        extension.sourcePurpose.convention("OG_CARD")
+        extension.sourceBank.convention("auto")
+        extension.sourceBankOrder.convention(DEFAULT_IMAGE_BANK_ORDER)
     }
 
     private fun registerGenerateTask(
@@ -152,6 +159,45 @@ class ImagePlugin : Plugin<Project> {
             task.purpose.set(derivePurpose)
             task.format.set(deriveFormat)
             task.output.set(deriveOutputProvider)
+        }
+    }
+
+    private fun registerSourceTask(
+        project: Project,
+        extension: ImageExtension,
+    ) {
+        val props = project.providers
+        val projectDir = project.layout.projectDirectory.asFile
+        val query = props.gradleProperty("image.source.query").orElse(extension.sourceQuery)
+        val purpose = props.gradleProperty("image.source.purpose").orElse(extension.sourcePurpose)
+        val bank = props.gradleProperty("image.source.bank").orElse(extension.sourceBank)
+        val order =
+            props
+                .gradleProperty("image.source.bankOrder")
+                .map { raw -> raw.split(",").map { it.trim() }.filter { it.isNotEmpty() } }
+                .orElse(extension.sourceBankOrder)
+        val outputDir = props.gradleProperty("image.outputDir").orElse(extension.outputDir)
+        val defaultOutput =
+            project.layout.file(
+                project.providers.provider {
+                    val dir = resolvePath(projectDir, outputDir.get())
+                    val hash = ImageCacheKey.sha256(query.orNull ?: "", purpose.get(), bank.get()).take(HASH_LENGTH)
+                    File(dir, "source-$hash.png")
+                },
+            )
+        val requested =
+            project.layout.file(
+                props.gradleProperty("image.source.output").map { path -> resolvePath(projectDir, path) },
+            )
+        val outputProvider = requested.orElse(defaultOutput)
+        project.tasks.register("sourceImage", SourceImageTask::class.java) { task ->
+            task.group = "image"
+            task.description = "Sources an existing Creative Commons / royalty-free image from an image bank"
+            task.query.set(query)
+            task.purpose.set(purpose)
+            task.bankName.set(bank)
+            task.bankOrder.set(order)
+            task.output.set(outputProvider)
         }
     }
 

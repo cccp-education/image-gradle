@@ -1,0 +1,33 @@
+= Session 014 — IMG-7 : banques d'images libres (domaine, banques, tâche `sourceImage`)
+:session: 014
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — IMG-7a/7b/7c livrés ; reste 7d (BDD + dogfooding)
+:epic: IMG-7 (GBL-015)
+
+== Livré
+
+* **IMG-7a** — domaine pur `image.bank` : `ImageLicense` (`CC0`, `PUBLIC_DOMAIN`,
+  `ROYALTY_FREE`, `CC_BY`, `CC_BY_SA`, `CC_BY_NC`, `CC_BY_ND`, `OTHER`,
+  `fromCode`), `LicensePolicy` (refuse NC/OTHER par défaut, option attribution),
+  `ImageSourceQuery`, `StockImageCandidate`, `ImageAttribution`,
+  `SourcedImage`, `ImageBank` (port), `ImageBankException`, `ImageSourcer`
+  (sélection premier candidat compatible, validation attribution, fallback).
+* **IMG-7b** — seam HTTP partagé (`image.provider.ImageHttp`) + adapters :
+  **Openverse** (sans clé, agrégateur CC), **Wikimedia Commons** (sans clé,
+  `extmetadata` + strip HTML), **Unsplash** (`UNSPLASH_ACCESS_KEY`, header
+  `Client-ID`), **Pexels** (`PEXELS_API_KEY`, header `Authorization`),
+  **Pixabay** (`PIXABAY_API_KEY`, clé en query) ; `ImageBankResolver` ordre
+  free-first `openverse → wikimedia → unsplash → pexels → pixabay`, skip sans
+  clé.
+* **IMG-7c** — tâche `sourceImage` (groupe `image`) : DSL `image { sourceQuery;
+  sourcePurpose; sourceBank; sourceBankOrder }` + CLI `-Pimage.source.query`,
+  `-Pimage.source.purpose|bank|bankOrder|output` ; sortie
+  `<outputDir>/source-<hash>.png` ; normalisation via `ImageNormalizer` ;
+  **sidecar `<nom>.attribution.json`** (bank, candidateId, title, author,
+  license, licenseUrl, sourcePageUrl, downloadUrl) ; `@DisableCachingByDefault`.
+* 21 nouveaux tests unit (domaine 9, adapters 8, tâche 4) — **123 unit**.
+* Compiles ×3 + ktlint + detekt + validatePlugins VERTS.
+
+== Reste
+
+* **IMG-7d** : BDD `@image @bank`, documentation, dogfooding réel.

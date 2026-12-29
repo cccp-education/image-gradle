@@ -31,12 +31,7 @@ object ImageNormalizer {
             if (!readers.hasNext()) throw ImageGenerationException("cannot decode source image")
             val reader = readers.next()
             try {
-                val formatName = reader.formatName
-                val format =
-                    ImageFormat.entries.firstOrNull {
-                        it.name.equals(formatName, ignoreCase = true) ||
-                            it.extension.equals(formatName, ignoreCase = true)
-                    } ?: throw ImageGenerationException("unsupported source format: $formatName")
+                val format = resolveFormat(reader.formatName)
                 reader.input = input
                 val dimensions = ImageDimensions(reader.getWidth(0), reader.getHeight(0))
                 return Inspection(format, dimensions)
@@ -47,4 +42,10 @@ object ImageNormalizer {
             input.close()
         }
     }
+
+    private fun resolveFormat(formatName: String): ImageFormat =
+        ImageFormat.entries.firstOrNull {
+            it.name.equals(formatName, ignoreCase = true) ||
+                it.extension.equals(formatName, ignoreCase = true)
+        } ?: throw ImageGenerationException("unsupported source format: $formatName")
 }

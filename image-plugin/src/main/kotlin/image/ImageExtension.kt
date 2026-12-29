@@ -34,4 +34,16 @@ interface ImageExtension {
 
     /** Daily generation budget consumed per provider attempt. */
     val dailyImageBudget: Property<Int>
+
+    /** Search text used by the `sourceImage` task (Creative Commons / royalty-free banks). */
+    val sourceQuery: Property<String>
+
+    /** Purpose name for the sourced image (`ARTICLE`, `OG_CARD`, `THUMBNAIL`). */
+    val sourcePurpose: Property<String>
+
+    /** Bank id or `auto` (free-first banks without key first). */
+    val sourceBank: Property<String>
+
+    /** Ordered bank ids used when [sourceBank] is `auto`. */
+    val sourceBankOrder: ListProperty<String>
 }

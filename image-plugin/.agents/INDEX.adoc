@@ -14,7 +14,7 @@ _Session 009 (2026-12-29)_ : CNV-21-4 rollout — settings plugin `build.workspa
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | 🟡 S-013 — IMG-6 : adoption bakery ✅ ; reste slider/capsule/document ; IMG-7 cadré (banques libres) |
+| Statut | 🟡 S-014 — IMG-6 ✅ TERMINÉ ; IMG-7 🟡 7a/7b/7c ✅ (sourceImage) ; reste 7d BDD/doc/dogfooding |
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -46,7 +46,7 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | ✅ TERMINÉ (S-008 — DSL/CLI + dérivés ; adoption bakery en IMG-5) |
 | IMG-5 | BDD + dogfooding réel + migration OG | 5 | ✅ TERMINÉ (S-010 — migration no-op 217/217 conformes) |
 | IMG-6 | Release `image-plugin` (Central+Portal, tag, DAG MEMPHIS) + adoption | 5 | 🟡 EN COURS (S-013 — 0.0.2 publié + MEMPHIS 0.0.269 ; adoption bakery en cours) |
-| IMG-7 | Banques d'images libres (CC / royalty-free) — zéro génération | 5 | 🔲 CADRÉ (S-013 — `.agents/CADRAGE_EPIC_IMG_BANKS.adoc`) |
+| IMG-7 | Banques d'images libres (CC / royalty-free) — zéro génération | 5 | 🟡 EN COURS (S-014 — 7a/7b/7c ✅, 21 tests ; reste 7d) |
 |===
 
 == Cadrage
@@ -111,3 +111,6 @@ image-gradle/                  ← racine consommateur (dogfood)
 * **S-013** — IMG-6 adoption bakery (`c83644ad`) + cadrage IMG-7 banques
   d'images libres (`.agents/CADRAGE_EPIC_IMG_BANKS.adoc`,
   `.agents/sessions/013-img6-adoption-bakery-img7-banks.adoc`).
+* **S-014** — IMG-7 banques d'images libres : domaine `image.bank`, 5 banques
+  (Openverse, Wikimedia, Unsplash, Pexels, Pixabay), tâche `sourceImage` +
+  sidecar d'attribution (`.agents/sessions/014-img7-banques-images-libres.adoc`).

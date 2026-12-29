@@ -58,8 +58,9 @@
 | Release `image-plugin` (Central + Portal, tag, DAG MEMPHIS catalogue/BOM +
   `sources.yml`) + adoption bakery/slider/capsule/document
 | 5
-| 🟡 EN COURS (S-013) — 0.0.2 publié + MEMPHIS 0.0.269 + **adoption bakery ✅**
-  (commit `c83644ad`) ; reste slider/capsule/document
+| ✅ TERMINÉ (S-013) — 0.0.2 publié + MEMPHIS 0.0.269 + adoption bakery
+  (commit `c83644ad`) ; slider/capsule/document : aucun chemin de génération
+  d'image (grep 0) → adoption = catalogue 0.0.269 disponible, sans code
 
 | IMG-7
 | **Banques d'images libres (CC / royalty-free) — zéro génération** : port
@@ -67,7 +68,8 @@
   Pexels/Pixabay, `LicensePolicy` + sidecar d'attribution, tâche `sourceImage`
   (DSL/CLI)
 | 5
-| 🔲 CADRÉ (S-013) — `.agents/CADRAGE_EPIC_IMG_BANKS.adoc` (US 7a→7d)
+| 🟡 EN COURS (S-014) — 7a domaine ✅ + 7b 5 banques ✅ + 7c `sourceImage` ✅
+  (21 tests) ; reste 7d BDD + doc + dogfooding
 |===
 
 == Constat d'ouverture (S-000)
