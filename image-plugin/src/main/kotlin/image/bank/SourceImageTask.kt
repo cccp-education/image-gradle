@@ -33,6 +33,18 @@ abstract class SourceImageTask : DefaultTask() {
     @get:Input
     abstract val bankOrder: ListProperty<String>
 
+    @get:Input
+    abstract val unsplashUtmSource: Property<String>
+
+    @get:Input
+    abstract val unsplashOrderBy: Property<String>
+
+    @get:Input
+    abstract val unsplashContentFilter: Property<String>
+
+    @get:Input
+    abstract val unsplashLang: Property<String>
+
     @get:OutputFile
     abstract val output: RegularFileProperty
 
@@ -56,6 +68,10 @@ abstract class SourceImageTask : DefaultTask() {
                 bank = bankName.get(),
                 bankOrder = bankOrder.get(),
                 licensePolicy = LicensePolicy(),
+                unsplashUtmSource = unsplashUtmSource.get(),
+                unsplashOrderBy = unsplashOrderBy.get(),
+                unsplashContentFilter = unsplashContentFilter.get(),
+                unsplashLang = unsplashLang.get(),
             )
         val transport = http ?: JavaImageHttp()
         val envLookup = env ?: { key: String -> System.getenv(key) }
@@ -87,6 +103,8 @@ abstract class SourceImageTask : DefaultTask() {
                 put("licenseUrl", attribution.licenseUrl ?: "")
                 put("sourcePageUrl", attribution.sourcePageUrl)
                 put("downloadUrl", attribution.downloadUrl)
+                put("authorProfileUrl", attribution.authorProfileUrl ?: "")
+                put("downloadLocationUrl", attribution.downloadLocationUrl ?: "")
             }
         sidecar.writeText(json.toString())
     }

@@ -46,10 +46,12 @@ fun imageResponse(
     bytes: ByteArray = byteArrayOf(1, 2, 3),
     contentType: String = "image/png",
     status: Int = 200,
-): ImageHttpResponse = ImageHttpResponse(status, bytes, contentType)
+    headers: Map<String, String> = emptyMap(),
+): ImageHttpResponse = ImageHttpResponse(status, bytes, contentType, headers)
 
 fun jsonResponse(
     body: String,
     status: Int = 200,
     contentType: String = "application/json",
-): ImageHttpResponse = ImageHttpResponse(status, body.toByteArray(Charsets.UTF_8), contentType)
+    headers: Map<String, String> = emptyMap(),
+): ImageHttpResponse = ImageHttpResponse(status, body.toByteArray(Charsets.UTF_8), contentType, headers)

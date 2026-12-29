@@ -1,6 +1,7 @@
 package image
 
 import image.bank.DEFAULT_IMAGE_BANK_ORDER
+import image.bank.ImageBanksConfig
 import image.bank.SourceImageTask
 import image.provider.DEFAULT_IMAGE_PROVIDER_ORDER
 import image.provider.DeriveImageTask
@@ -45,6 +46,11 @@ class ImagePlugin : Plugin<Project> {
         extension.sourcePurpose.convention("OG_CARD")
         extension.sourceBank.convention("auto")
         extension.sourceBankOrder.convention(DEFAULT_IMAGE_BANK_ORDER)
+        val bankDefaults = ImageBanksConfig()
+        extension.sourceUnsplashUtmSource.convention(bankDefaults.unsplashUtmSource)
+        extension.sourceUnsplashOrderBy.convention(bankDefaults.unsplashOrderBy)
+        extension.sourceUnsplashContentFilter.convention(bankDefaults.unsplashContentFilter)
+        extension.sourceUnsplashLang.convention(bankDefaults.unsplashLang)
     }
 
     private fun registerGenerateTask(
@@ -190,6 +196,14 @@ class ImagePlugin : Plugin<Project> {
                 props.gradleProperty("image.source.output").map { path -> resolvePath(projectDir, path) },
             )
         val outputProvider = requested.orElse(defaultOutput)
+        val unsplashUtmSource =
+            props.gradleProperty("image.source.unsplash.utmSource").orElse(extension.sourceUnsplashUtmSource)
+        val unsplashOrderBy =
+            props.gradleProperty("image.source.unsplash.orderBy").orElse(extension.sourceUnsplashOrderBy)
+        val unsplashContentFilter =
+            props.gradleProperty("image.source.unsplash.contentFilter").orElse(extension.sourceUnsplashContentFilter)
+        val unsplashLang =
+            props.gradleProperty("image.source.unsplash.lang").orElse(extension.sourceUnsplashLang)
         project.tasks.register("sourceImage", SourceImageTask::class.java) { task ->
             task.group = "image"
             task.description = "Sources an existing Creative Commons / royalty-free image from an image bank"
@@ -197,6 +211,10 @@ class ImagePlugin : Plugin<Project> {
             task.purpose.set(purpose)
             task.bankName.set(bank)
             task.bankOrder.set(order)
+            task.unsplashUtmSource.set(unsplashUtmSource)
+            task.unsplashOrderBy.set(unsplashOrderBy)
+            task.unsplashContentFilter.set(unsplashContentFilter)
+            task.unsplashLang.set(unsplashLang)
             task.output.set(outputProvider)
         }
     }

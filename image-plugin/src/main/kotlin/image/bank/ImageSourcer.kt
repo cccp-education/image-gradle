@@ -33,7 +33,7 @@ class ImageSourcer(
     }
 
     private fun attributionComplete(candidate: StockImageCandidate): Boolean {
-        if (!candidate.license.requiresAttribution) return true
+        if (!policy.requiresAttribution(candidate.license)) return true
         return candidate.author.isNotBlank() && candidate.sourcePageUrl.isNotBlank()
     }
 }
@@ -59,7 +59,7 @@ class ImageBankResolver(
             "wikimedia" -> WikimediaCommonsImageBank(http, config.wikimediaBaseUrl)
             "unsplash" -> {
                 val key = env(config.unsplashAccessKeyEnv).orEmpty()
-                if (key.isBlank()) null else UnsplashImageBank(key, http, config.unsplashBaseUrl)
+                if (key.isBlank()) null else UnsplashImageBank(key, http, config)
             }
             "pexels" -> {
                 val key = env(config.pexelsApiKeyEnv).orEmpty()

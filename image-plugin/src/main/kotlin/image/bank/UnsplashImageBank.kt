@@ -1,48 +1,108 @@
 package image.bank
 
-import image.provider.HttpStatus
+import image.ImagePurpose
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
 class UnsplashImageBank(
     private val accessKey: String,
     private val http: ImageHttp,
-    private val baseUrl: String = "https://api.unsplash.com",
+    private val config: ImageBanksConfig = ImageBanksConfig(),
+    private val sleeper: (Long) -> Unit = { Thread.sleep(it) },
 ) : ImageBank {
     override val id: String = "unsplash"
+    private val transport = ImageBankHttp(http, config.retryMaxAttempts, config.retryBaseDelayMillis, sleeper)
+    private val baseUrl: String = config.unsplashBaseUrl.trimEnd('/')
 
     override fun search(query: ImageSourceQuery): List<StockImageCandidate> {
-        val url = "$baseUrl/search/photos?query=${encodeQuery(query.text)}&per_page=${query.limit}"
-        val response =
-            http.get(
-                url,
-                mapOf("Authorization" to "Client-ID $accessKey", "Accept-Version" to "v1"),
-            )
-        if (!HttpStatus.isSuccess(response.status)) {
-            throw ImageBankException("unsplash HTTP ${response.status}")
-        }
+        val language = query.language?.takeIf { it.isNotBlank() } ?: config.unsplashLang
+        val url =
+            "$baseUrl/search/photos?query=${encodeQuery(query.text)}" +
+                "&per_page=${query.limit}&page=1&orientation=${orientationFor(query.purpose)}" +
+                "&content_filter=${encodeQuery(config.unsplashContentFilter)}" +
+                "&order_by=${encodeQuery(config.unsplashOrderBy)}" +
+                "&lang=${encodeQuery(language)}"
+        val response = transport.get(url, authHeaders(), id)
         val root = parseBankJson(response.body, id)
+        val dimensions = query.purpose.defaultDimensions
         return root.array("results").mapNotNull { element ->
             val photo = element as? JsonObject ?: return@mapNotNull null
-            val downloadUrl =
+            val photoId = photo.text("id")
+            if (photoId.isBlank()) return@mapNotNull null
+            val rawUrl =
                 photo.obj("urls")?.text("raw").orEmpty().ifBlank {
                     photo.obj("urls")?.text("full").orEmpty()
                 }
-            if (downloadUrl.isBlank()) return@mapNotNull null
+            if (rawUrl.isBlank()) return@mapNotNull null
+            val links = photo.obj("links")
+            val user = photo.obj("user")
+            val pageUrl = links?.text("html").orEmpty().ifBlank { "https://unsplash.com/photos/$photoId" }
             StockImageCandidate(
-                id = photo.text("id"),
+                id = photoId,
                 bank = this.id,
                 title = photo.text("description").ifBlank { photo.text("alt_description") },
-                author = photo.obj("user")?.text("name").orEmpty(),
-                sourcePageUrl = photo.obj("links")?.text("html").orEmpty(),
-                downloadUrl = downloadUrl,
+                author = user?.text("name").orEmpty(),
+                sourcePageUrl = withUnsplashUtm(pageUrl, config.unsplashUtmSource),
+                downloadUrl = withImgixParams(rawUrl, dimensions.width, dimensions.height),
                 width = photo.int("width"),
                 height = photo.int("height"),
                 license = ImageLicense.ROYALTY_FREE,
                 licenseUrl = "https://unsplash.com/license",
+                authorProfileUrl = user?.obj("links")?.text("html")?.ifBlank { null },
+                downloadLocationUrl =
+                    links
+                        ?.text("download_location")
+                        ?.ifBlank { "$baseUrl/photos/$photoId/download" }
+                        ?: "$baseUrl/photos/$photoId/download",
             )
         }
     }
 
-    override fun download(candidate: StockImageCandidate): ByteArray = downloadImage(http, candidate.downloadUrl, id)
+    override fun download(candidate: StockImageCandidate): ByteArray {
+        trackDownload(candidate)
+        val response = transport.get(candidate.downloadUrl, emptyMap(), id)
+        return response.body
+    }
+
+    private fun trackDownload(candidate: StockImageCandidate) {
+        val location =
+            candidate.downloadLocationUrl?.takeIf { it.isNotBlank() }
+                ?: "$baseUrl/photos/${candidate.id}/download"
+        transport.get(location, authHeaders(), id)
+    }
+
+    private fun authHeaders(): Map<String, String> {
+        val authorization = "Client-ID $accessKey"
+        return mapOf("Authorization" to authorization, "Accept-Version" to "v1")
+    }
+
+    companion object {
+        /** Maps an image purpose to the Unsplash `orientation` search parameter. */
+        fun orientationFor(purpose: ImagePurpose): String =
+            when (purpose) {
+                ImagePurpose.OG_CARD, ImagePurpose.THUMBNAIL -> "landscape"
+                ImagePurpose.ARTICLE -> "squarish"
+            }
+
+        /** Appends the imgix sizing parameters (`w`, `h`, `fit=crop`) to a raw URL. */
+        fun withImgixParams(
+            url: String,
+            width: Int,
+            height: Int,
+        ): String {
+            val separator = if (url.contains('?')) '&' else '?'
+            return "$url${separator}w=$width&h=$height&fit=crop"
+        }
+
+        /** Appends the Unsplash-recommended UTM tracking parameters to a page URL. */
+        fun withUnsplashUtm(
+            url: String,
+            utmSource: String,
+        ): String {
+            if (url.contains("utm_source=")) return url
+            val source = utmSource.ifBlank { "cccp-education" }
+            val separator = if (url.contains('?')) '&' else '?'
+            return "$url${separator}utm_source=${encodeQuery(source)}&utm_medium=referral"
+        }
+    }
 }

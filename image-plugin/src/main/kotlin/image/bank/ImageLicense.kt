@@ -40,11 +40,19 @@ enum class ImageLicense(
 data class LicensePolicy(
     val commercialUse: Boolean = true,
     val attributionAllowed: Boolean = true,
+    val attributionRequired: Boolean = false,
 ) {
     fun allows(license: ImageLicense): Boolean =
         license != ImageLicense.OTHER &&
             (!commercialUse || license.commercialAllowed) &&
-            (attributionAllowed || !license.requiresAttribution)
+            (attributionAllowed || !requiresAttribution(license))
+
+    fun requiresAttribution(license: ImageLicense): Boolean = attributionRequired || license.requiresAttribution
+
+    companion object {
+        /** Unsplash guidelines: commercial use allowed, credit required in practice. */
+        fun unsplash(): LicensePolicy = LicensePolicy(attributionRequired = true)
+    }
 }
 
 data class ImageAttribution(
@@ -56,4 +64,6 @@ data class ImageAttribution(
     val licenseUrl: String?,
     val sourcePageUrl: String,
     val downloadUrl: String,
+    val authorProfileUrl: String? = null,
+    val downloadLocationUrl: String? = null,
 )

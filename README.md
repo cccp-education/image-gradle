@@ -4,11 +4,13 @@ Image generation plugin for the CCCP workspace — image generation and derivati
 (article illustrations, Open Graph cards, thumbnails) behind a provider pool
 (Cloudflare FLUX, HuggingFace, Gemini, Qwen-Image, Pollinations).
 
-- **Status:** Gradle skeleton (session 001). Plugin class + extension only,
-  no business logic yet.
+- **Status:** image generation (`generateImage`), derivatives (`deriveImage`) and
+  free image sourcing (`sourceImage`: Openverse, Wikimedia, Unsplash, Pexels,
+  Pixabay) — published as `0.0.2`, consumed by `bakery`.
 - **License:** Apache 2.0
 - **DAG:** N2 — consumed by `bakery`, `slider`, `capsule`, `document`.
 - **Origin:** extraction of `bakery.image.*` (EPIC `BKY-ARTICLE-IMAGES`).
+- **Sourcing guide (français):** `image-plugin/doc/SOURCING_IMAGES.adoc`.
 
 ## Architecture (article 0124 — independent plugin + consumer root)
 
@@ -31,6 +33,13 @@ The root never builds the plugin. To exercise the root:
 ```shell
 cd image-plugin && ./gradlew publishToMavenLocal
 cd .. && ./gradlew tasks
+```
+
+Sourcing d'une image libre (Openverse sans clé, ou Unsplash avec
+`UNSPLASH_ACCESS_KEY` dans l'environnement) :
+
+```shell
+cd .. && ./gradlew sourceImage -Pimage.source.query="forest mountain"
 ```
 
 Governance lives in `image-plugin/` (`AGENT.adoc`, `BACKLOG.adoc`,

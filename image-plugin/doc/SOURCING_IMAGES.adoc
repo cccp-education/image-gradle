@@ -1,0 +1,155 @@
+= Sourcing d'images libres — `sourceImage` (banques CC / royalty-free)
+:toc: left
+:icons: font
+
+== Objet
+
+`image-gradle` sait **générer** une image (port `ImageProvider`, providers IA)
+et **sourcer** une image existante dans une banque libre (port `ImageBank`).
+Le sourcing est distinct de la génération : zéro prompt, zéro coût IA, zéro LLM.
+`ImageNormalizer` (format + dimensions) est partagé entre les deux chemins.
+
+== Tâche `sourceImage`
+
+Tâche du groupe `image` : requête → résolution des banques → premier candidat
+compatible `LicensePolicy` → téléchargement → normalisation → écriture de
+l'image + **sidecar d'attribution**.
+
+=== DSL
+
+[source,kotlin]
+----
+image {
+    sourceQuery.set("forest mountain")
+    sourcePurpose.set("OG_CARD")   // ARTICLE | OG_CARD | THUMBNAIL (défaut OG_CARD)
+    sourceBank.set("auto")         // auto | openverse | wikimedia | unsplash | pexels | pixabay
+    sourceBankOrder.set(listOf("openverse", "wikimedia", "unsplash", "pexels", "pixabay"))
+    // Configuration Unsplash (voir section dédiée)
+    sourceUnsplashUtmSource.set("cccp-education")
+    sourceUnsplashOrderBy.set("relevant")
+    sourceUnsplashContentFilter.set("high")
+    sourceUnsplashLang.set("en")
+}
+----
+
+=== CLI
+
+[cols="2,3", options="header"]
+|===
+| Propriété Gradle | Effet
+
+| `-Pimage.source.query=<texte>` | Requête texte (obligatoire, non blanche)
+| `-Pimage.source.purpose=OG_CARD` | `ARTICLE` (carré 1024×1024), `OG_CARD` (1200×630), `THUMBNAIL` (1024×576)
+| `-Pimage.source.bank=auto` | Banque explicite ou `auto` (ordre `sourceBankOrder`)
+| `-Pimage.source.bankOrder=openverse,unsplash` | Ordre des banques en mode `auto`
+| `-Pimage.source.output=<chemin>` | Sortie explicite (défaut `build/images/source-<hash>.png`)
+| `-Pimage.source.unsplash.utmSource=<app>` | `utm_source` d'attribution Unsplash (défaut `cccp-education`)
+| `-Pimage.source.unsplash.orderBy=relevant` | `order_by` Unsplash (`relevant` ou `latest`)
+| `-Pimage.source.unsplash.contentFilter=high` | `content_filter` Unsplash (`high` ou `low`)
+| `-Pimage.source.unsplash.lang=en` | `lang` Unsplash (code ISO, défaut `en`)
+|===
+
+La sortie est normalisée vers les dimensions/format du `purpose` ; la tâche
+n'est pas mise en cache (`@DisableCachingByDefault`) mais Gradle la considère
+`UP-TO-DATE` si la sortie existe (Économie d'encre).
+
+== Banques
+
+[cols="2,2,3", options="header"]
+|===
+| Banque | Clé | Notes
+
+| `openverse` | aucune | Agrégateur CC (`api.openverse.org`), filtre `license_type=commercial`
+| `wikimedia` | aucune | Wikimedia Commons (`extmetadata`, HTML de l'auteur retiré)
+| `unsplash` | `UNSPLASH_ACCESS_KEY` | API officielle conforme (voir ci-dessous) ; header `Authorization: Client-ID <clé>`
+| `pexels` | `PEXELS_API_KEY` | Header `Authorization: <clé>`
+| `pixabay` | `PIXABAY_API_KEY` | Clé en paramètre de requête
+|===
+
+Les clés sont lues **exclusivement** depuis l'environnement (aucune clé dans le
+code, les logs ou les inputs de cache). Une banque sans clé est simplement
+ignorée par le résolveur ; si aucune banque ne reste, la tâche échoue avec un
+message explicite (`no image bank configured`). Ordre free-first par défaut :
+`openverse → wikimedia → unsplash → pexels → pixabay`.
+
+== Licences et attribution
+
+`ImageLicense` : `CC0`, `PUBLIC_DOMAIN`, `ROYALTY_FREE`, `CC_BY`, `CC_BY_SA`,
+`CC_BY_NC`, `CC_BY_ND`, `OTHER`. `LicensePolicy` par défaut :
+usage commercial autorisé, licences NC/`OTHER` refusées, attribution acceptée.
+La fabrique `LicensePolicy.unsplash()` rend l'attribution obligatoire
+(auteur + page source non vides), conformément aux guidelines Unsplash.
+
+Chaque sourcing écrit un sidecar `<nom>.attribution.json` à côté de l'image :
+
+[source,json]
+----
+{
+  "bank": "openverse",
+  "candidateId": "b422fcf6-…",
+  "title": "Me and my bike_…",
+  "author": "driver Photographer",
+  "license": "CC_BY_SA",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "sourcePageUrl": "https://www.flickr.com/photos/…",
+  "downloadUrl": "https://live.staticflickr.com/…",
+  "authorProfileUrl": "",
+  "downloadLocationUrl": ""
+}
+----
+
+`authorProfileUrl` et `downloadLocationUrl` sont renseignés par les banques qui
+les exposent (Unsplash). Une licence exigeant l'attribution sans auteur ni page
+source est écartée par `ImageSourcer` (aucune image utilisée sans licence
+vérifiable).
+
+== Unsplash : intégration conforme
+
+* **Auth** : `UNSPLASH_ACCESS_KEY` (env) → `Authorization: Client-ID <clé>`,
+  `Accept-Version: v1`. Jamais loggée, jamais dans les messages d'erreur.
+* **Recherche** : `GET /search/photos` avec `query`, `per_page`, `page=1`,
+  `orientation` mappée du `ImagePurpose` (`OG_CARD`/`THUMBNAIL` → `landscape`,
+  `ARTICLE` → `squarish`), `content_filter=high` (configurable),
+  `order_by=relevant` (configurable), `lang` (langue de la requête sinon
+  `unsplashLang`). La `download_location` renvoyée par l'API est conservée.
+* **URL imgix paramétrée** : `urls.raw` (ou `urls.full`) + `w=<largeur>&h=<hauteur>&fit=crop`
+  selon le `purpose` ; normalisation finale par `ImageNormalizer`.
+* **Tracking** : `GET /photos/:id/download` (ou `links.download_location`) est
+  appelé **avant** le téléchargement de l'image (header `Authorization`
+  uniquement vers l'API ; l'image imgix est récupérée sans clé).
+* **Attribution** : auteur (`user.name`), profil (`user.links.html`), page
+  Unsplash avec UTM (`?utm_source=<unsplashUtmSource>&utm_medium=referral`),
+  `license=ROYALTY_FREE`, `licenseUrl=https://unsplash.com/license`. Le sidecar
+  porte ces champs.
+* **Quotas et erreurs** : `ImageHttpResponse` expose les `headers` ;
+  **401** échoue immédiatement (`unauthorized`, aucune tentative suivante) ;
+  **403** échoue immédiatement avec `X-Ratelimit-Remaining`/`X-Ratelimit-Limit` ;
+  **429** et **5xx** sont retentés de façon **bornée** (3 tentatives par défaut)
+  avec `Retry-After` (secondes) ou backoff croissant ; une fois le plafond
+  atteint, l'échec expose les métadonnées de quota.
+
+== Dogfooding
+
+Openverse (sans clé, vérifié S-016) :
+
+[source,shell]
+----
+cd image-plugin && ./gradlew publishToMavenLocal
+cd .. && ./gradlew sourceImage -Pimage.source.query="forest mountain"
+----
+
+Résultat observé : PNG **1200×630** normalisé + sidecar
+`source-<hash>.attribution.json` (Openverse, auteur, licence CC BY-SA, URL
+source, URL de téléchargement).
+
+Unsplash (clé pilote requise, jamais commitée) :
+
+[source,shell]
+----
+export UNSPLASH_ACCESS_KEY=...   # fournie par le pilote
+cd .. && ./gradlew sourceImage -Pimage.source.query="forest" -Pimage.source.bank=unsplash
+----
+
+Sans clé `UNSPLASH_ACCESS_KEY`, la banque est ignorée proprement (skip) ; avec
+`-Pimage.source.bank=unsplash` et sans clé, l'échec est explicite
+(`no image bank configured`).

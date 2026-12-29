@@ -20,7 +20,13 @@ data class ImageHttpResponse(
     val status: Int,
     val body: ByteArray,
     val contentType: String,
+    val headers: Map<String, String> = emptyMap(),
 )
+
+fun ImageHttpResponse.header(name: String): String? {
+    val entry = headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }
+    return entry?.value
+}
 
 interface ImageHttp {
     fun get(
@@ -81,6 +87,7 @@ class JavaImageHttp(
             status = response.statusCode(),
             body = response.body(),
             contentType = response.headers().firstValue("content-type").orElse(""),
+            headers = response.headers().map().mapValues { (_, values) -> values.joinToString(",") },
         )
     }
 }

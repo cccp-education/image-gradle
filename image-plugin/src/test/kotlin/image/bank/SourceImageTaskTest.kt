@@ -40,6 +40,59 @@ class SourceImageTaskTest {
         assertEquals("OG_CARD", extension.sourcePurpose.get())
         assertEquals("auto", extension.sourceBank.get())
         assertEquals(listOf("openverse", "wikimedia", "unsplash", "pexels", "pixabay"), extension.sourceBankOrder.get())
+        assertEquals("cccp-education", extension.sourceUnsplashUtmSource.get())
+        assertEquals("relevant", extension.sourceUnsplashOrderBy.get())
+        assertEquals("high", extension.sourceUnsplashContentFilter.get())
+        assertEquals("en", extension.sourceUnsplashLang.get())
+    }
+
+    @Test
+    fun `sourceImage passes unsplash config and enriches the attribution sidecar`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.sourceQuery.set("forest")
+        extension.sourceBank.set("unsplash")
+        extension.sourceUnsplashOrderBy.set("latest")
+        val task = project.tasks.getByName("sourceImage") as SourceImageTask
+        val output = File(project.projectDir, "build/images/unsplash.png")
+        task.output.set(output)
+        val http = FakeImageHttp()
+        http.enqueue(
+            jsonResponse(
+                """
+                {"results":[{"id":"u1","description":"Trees","width":100,"height":100,
+                  "urls":{"raw":"https://images.unsplash.com/photo-1?ixid=abc"},
+                  "user":{"name":"Carol","links":{"html":"https://unsplash.com/@carol"}},
+                  "links":{"html":"https://unsplash.com/photos/u1",
+                    "download_location":"https://api.unsplash.com/photos/u1/download?ixid=abc"}}]}
+                """.trimIndent(),
+            ),
+        )
+        http.enqueue(jsonResponse("""{"url":"https://images.unsplash.com/photo-1"}"""))
+        http.enqueue(imageResponse(pngBytes(100, 100), "image/png"))
+        task.http = http
+        task.env = { key -> if (key == "UNSPLASH_ACCESS_KEY") "uk" else null }
+
+        task.source()
+
+        assertTrue(output.exists())
+        val image = ImageIO.read(ByteArrayInputStream(output.readBytes()))
+        assertNotNull(image)
+        assertEquals(1200, image.width)
+        assertEquals(630, image.height)
+        val sidecar = File(output.parentFile, "unsplash.attribution.json")
+        assertTrue(sidecar.exists())
+        val json = sidecar.readText()
+        assertTrue(json.contains("unsplash"))
+        assertTrue(json.contains("Carol"))
+        assertTrue(json.contains("https://unsplash.com/@carol"))
+        assertTrue(json.contains("utm_source=cccp-education"))
+        val searchUrl = http.requests.first().url
+        assertTrue(searchUrl.contains("orientation=landscape"))
+        assertTrue(searchUrl.contains("content_filter=high"))
+        assertTrue(searchUrl.contains("order_by=latest"))
+        assertTrue(searchUrl.contains("lang=en"))
+        assertEquals(3, http.requests.size)
     }
 
     @Test

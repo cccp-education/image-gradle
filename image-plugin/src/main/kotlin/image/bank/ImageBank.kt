@@ -30,6 +30,8 @@ data class StockImageCandidate(
     val height: Int,
     val license: ImageLicense,
     val licenseUrl: String? = null,
+    val authorProfileUrl: String? = null,
+    val downloadLocationUrl: String? = null,
 )
 
 interface ImageBank {
@@ -54,5 +56,7 @@ data class SourcedImage(
             licenseUrl = candidate.licenseUrl,
             sourcePageUrl = candidate.sourcePageUrl,
             downloadUrl = candidate.downloadUrl,
+            authorProfileUrl = candidate.authorProfileUrl,
+            downloadLocationUrl = candidate.downloadLocationUrl,
         )
 }

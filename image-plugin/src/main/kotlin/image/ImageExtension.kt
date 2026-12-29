@@ -46,4 +46,16 @@ interface ImageExtension {
 
     /** Ordered bank ids used when [sourceBank] is `auto`. */
     val sourceBankOrder: ListProperty<String>
+
+    /** Unsplash attribution `utm_source` value. */
+    val sourceUnsplashUtmSource: Property<String>
+
+    /** Unsplash search `order_by` value (`relevant` or `latest`). */
+    val sourceUnsplashOrderBy: Property<String>
+
+    /** Unsplash search `content_filter` value (`high` or `low`). */
+    val sourceUnsplashContentFilter: Property<String>
+
+    /** Unsplash search `lang` value (ISO language code). */
+    val sourceUnsplashLang: Property<String>
 }
