@@ -132,3 +132,4 @@ Dogfooding re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576.
 resolver, download), `SourceImageTaskTest` 4 (tâche + défauts DSL, sidecar,
 prompt vide, refus NC).
 * **CI verte `52463386438`** (commit `b0f59e0`, `./gradlew check` : 122 tests + 3 FT + 6 BDD + ktlint + detekt + validatePlugins).
+* **CI verte `52463745999`** (commit `4536166`, BDD `image_banks.feature`).

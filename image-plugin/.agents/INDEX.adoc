@@ -113,4 +113,4 @@ image-gradle/                  ← racine consommateur (dogfood)
   `.agents/sessions/013-img6-adoption-bakery-img7-banks.adoc`).
 * **S-014** — IMG-7 banques d'images libres : domaine `image.bank`, 5 banques
   (Openverse, Wikimedia, Unsplash, Pexels, Pixabay), tâche `sourceImage` +
-  sidecar d'attribution (`.agents/sessions/014-img7-banques-images-libres.adoc`, CI verte `52463386438`).
+  sidecar d'attribution (`.agents/sessions/014-img7-banques-images-libres.adoc`, CI verte `52463386438` puis `52463745999`).
