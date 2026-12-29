@@ -170,4 +170,5 @@ VERTS) ; CI `52468078320`.
   lockfiles générés.
 * Gates statiques (Local = Build) : `compileKotlin`, `compileTestKotlin`,
   `compileFunctionalTestKotlin`, `ktlintCheck`, `validatePlugins`,
-  `checkKotlinAbi` VERTS. Preuve = CI manuelle `test.yml`.
+  `checkKotlinAbi` VERTS. Preuve = CI manuelle `test.yml` run `52469913735`
+  **SUCCESS** (commit `7292690`).

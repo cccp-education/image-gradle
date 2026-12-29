@@ -264,7 +264,8 @@
 * `public` ajouté sur 38 fichiers `src/main/kotlin/image/**` (~243 modificateurs),
   comportement identique ; `api/image-plugin.api`, `gradle.lockfile`,
   `settings-gradle.lockfile` générés.
-* Gates statiques VERTS ; aucun bump/publication/tag ; surface consommateur **non**.
+* Gates statiques VERTS ; CI `52469913735` **SUCCESS** (commit `7292690`) ;
+  aucun bump/publication/tag ; surface consommateur **non**.
 
 == Prochaine session (018)
 

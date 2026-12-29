@@ -1,5 +1,5 @@
 = INDEX — image-gradle
-_Session 017 (2026-12-29)_ : CNV-21-4 convention `quality` (0.0.57) adoptée — explicit API, ABI (`api/image-plugin.api`), lockfiles ; gates statiques VERTS ; rapport `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
+_Session 017 (2026-12-29)_ : CNV-21-4 convention `quality` (0.0.57) adoptée — explicit API, ABI (`api/image-plugin.api`), lockfiles ; gates statiques VERTS ; CI `52469913735` ; rapport `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
 :toc: left
 :toclevels: 3
 :icons: font

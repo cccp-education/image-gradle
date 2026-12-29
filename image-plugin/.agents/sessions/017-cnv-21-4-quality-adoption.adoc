@@ -31,5 +31,6 @@
 
 == Preuve CI
 
-* Run CI manuel `test.yml` (`ci/run.sh test` = `./gradlew check`) : à compléter
-  après push (résultat reporté ci-dessous).
+* Run CI manuel `test.yml` (`ci/run.sh test` = `./gradlew check`) sur le commit
+  `7292690` : run **`52469913735`** — **SUCCESS** (job `Build & Test (unit +
+  functional + BDD + ktlint)` 1m34s).

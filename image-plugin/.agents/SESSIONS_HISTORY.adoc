@@ -252,5 +252,6 @@ stricte, `abiValidation()`, `dependencyLocking.lockAllConfigurations()`.
 `api/image-plugin.api`, `gradle.lockfile` et `settings-gradle.lockfile` générés.
 Local = Build : `compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin`,
 `ktlintCheck`, `validatePlugins`, `checkKotlinAbi` VERTS ; aucun test local.
-Aucun bump/publication/tag ; surface consommateur modifiée ? **non**. Rapport
+Aucun bump/publication/tag ; surface consommateur modifiée ? **non**.
+Preuve CI : run `52469913735` **SUCCESS**. Rapport
 `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
