@@ -14,7 +14,7 @@ _Session 009 (2026-12-29)_ : CNV-21-4 rollout — settings plugin `build.workspa
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | 🟡 S-009 — IMG-4 ✅ TERMINÉ ; IMG-5 🟡 BDD/FT/dogfooding/normalisation ✅ ; reste migration + release
+| Statut | 🟡 S-010 — IMG-5 ✅ TERMINÉ ; IMG-6 🔲 release + adoption CADRÉ (attente instruction pilote)
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -44,7 +44,8 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-2 | Domaine pur `image` (request/asset/format/dérivés) | 5 | ✅ TERMINÉ (S-003 — 17 unit)
 | IMG-3 | Port `ImageProvider` + adapters bakery + pool/budget ; **fal.ai 6ᵉ provider opt-in** + retry (D10→D16) | 5 | ✅ TERMINÉ (S-007 — 6 providers, 61 tests) |
 | IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | ✅ TERMINÉ (S-008 — DSL/CLI + dérivés ; adoption bakery en IMG-5) |
-| IMG-5 | BDD + dogfooding réel + migration OG + release | 5 | 🟡 EN COURS (S-009 — BDD/FT/dogfooding/normalisation ✅ ; reste migration + release) |
+| IMG-5 | BDD + dogfooding réel + migration OG | 5 | ✅ TERMINÉ (S-010 — migration no-op 217/217 conformes) |
+| IMG-6 | Release `image-plugin 0.0.1` (Central+Portal, DAG MEMPHIS) + adoption | 5 | 🔲 CADRÉ (S-010 — attente instruction pilote) |
 |===
 
 == Cadrage
@@ -97,3 +98,6 @@ image-gradle/                  ← racine consommateur (dogfood)
 * **S-009** — IMG-5 normalisation format/dimensions (`ImageNormalizer`,
   `fromMimeType`), dogfooding re-prouvé PNG 1200×630 + thumbnail 1024×576
   (`.agents/sessions/009-img5-normalisation-format-dimensions.adoc`, CI verte `52455754234`).
+* **S-010** — IMG-5 TERMINÉ (migration 217 cards vérifiée 1200×630 → no-op) +
+  cadrage IMG-6 release/adoption (`.agents/CADRAGE_RELEASE_IMG_5C.adoc`,
+  `.agents/sessions/010-img5b-migration-cadrage-release.adoc`).

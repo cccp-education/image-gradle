@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-29 (S-009 — IMG-5 : normalisation format/dimensions ; reste migration cards + release)
+:last_update: 2026-12-29 (S-010 — IMG-5 TERMINÉ (migration 217 cards no-op) ; IMG-6 release + adoption CADRÉ)
 
 == EPICs
 
@@ -49,11 +49,17 @@
   adoption bakery reportée à IMG-5 (release/DAG)
 
 | IMG-5
-| BDD Cucumber + dogfooding réel + migration des 217 cards existantes + release
+| BDD Cucumber + dogfooding réel + migration des 217 cards existantes
 | 5
-| 🟡 EN COURS (S-009) — BDD 6 + FT 3 + dogfooding réel ✅ + normalisation
-  format/dimensions ✅ ; reste migration 217 cards, release/DAG MEMPHIS +
-  adoption bakery/slider/capsule/document
+| ✅ TERMINÉ (S-010) — BDD 6 + FT 3 + dogfooding ✅ + normalisation ✅ +
+  migration no-op vérifiée (217/217 PNG 1200×630 conformes)
+
+| IMG-6
+| Release `image-plugin 0.0.1` (Central + Portal, tag `v0.0.1`, DAG MEMPHIS
+  catalogue/BOM + `sources.yml`) + adoption bakery/slider/capsule/document
+| 5
+| 🔲 CADRÉ (S-010) — `.agents/CADRAGE_RELEASE_IMG_5C.adoc` ; publication en
+  attente d'instruction explicite pilote (GBL-022 D22.7)
 |===
 
 == Constat d'ouverture (S-000)
@@ -160,7 +166,18 @@
 * **CI verte `52455754234`** (commit `4bbf0fe`).
 * Rapport `.agents/sessions/009-img5-normalisation-format-dimensions.adoc`.
 
-== Prochaine session (010)
+== Session 010 — IMG-5 TERMINÉ + cadrage IMG-6
 
-Finir **IMG-5** : migration des 217 cards OG Pillow, release
-`image-plugin 0.0.1` (DAG MEMPHIS) + adoption bakery/slider/capsule/document.
+* Migration 217 cards OG vérifiée : 217/217 PNG 1200×630 conformes à
+  `OG_CARD` → no-op, aucune régénération.
+* Cadrage release IMG-6 : `.agents/CADRAGE_RELEASE_IMG_5C.adoc` (DAG Central +
+  Portal + tag `v0.0.1` → MEMPHIS catalogue/BOM → adoption). Publication non
+  exécutée (instruction explicite pilote requise, GBL-022 D22.7).
+* Rapport `.agents/sessions/010-img5b-migration-cadrage-release.adoc`.
+
+== Prochaine session (011)
+
+**IMG-6** : sur instruction pilote explicite « publie » — publier
+`image-plugin 0.0.1` (Central + Portal + tag `v0.0.1`, propagation vérifiée),
+puis MEMPHIS catalogue/BOM + `sources.yml`, puis adoption
+bakery/slider/capsule/document.

@@ -1,0 +1,38 @@
+= Session 010 — IMG-5 clos (migration 217 cards no-op) + cadrage release IMG-6
+:session: 010
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — gouvernance seule, aucun code, aucun bump
+:epic: IMG (GBL-015)
+
+== Objectif
+
+Solder le reste d'IMG-5 (migration 217 cards OG) et cadrer la release
+`image-plugin 0.0.1` + adoption.
+
+== IMG-5b — migration des 217 cards OG : verdict
+
+* Mesure lecture seule de `office/sites/cheroliv.com/jbake/assets/og-images` :
+  **217 PNG**, **217/217 conformes `1200 x 630`** (`file`).
+* Les cards existantes sont déjà au standard `ImagePurpose.OG_CARD` (1200×630
+  PNG) = défauts domaine IMG-2 + `ImageNormalizer`. **Aucune régénération** :
+  migration no-op sur les assets ; la collision venait de l'ancien bakery
+  1024×576.
+
+== IMG-6 — cadrage release (`.agents/CADRAGE_RELEASE_IMG_5C.adoc`)
+
+* Release readiness vérifiée : version `0.0.1`, CI verte `52455754234` (code
+  identique au HEAD), tâches Central/Portal présentes, `verifyPluginCompatibility`
+  + `validatePlugins` verts, aucun tag `v0.0.1`, entrée MEMPHIS absente (D8).
+* DAG cadré : (1) publier `image-plugin 0.0.1` Central + Portal + tag `v0.0.1`
+  (**instruction explicite pilote requise — GBL-022 D22.7**) ; (2) entrée
+  MEMPHIS catalogue/BOM + `sources.yml` + train ; (3) adoption
+  bakery/slider/capsule/document.
+* Publication **non exécutée** : en attente de l'instruction pilote.
+
+== Backlog / gouvernance
+
+* `IMG-5` ✅ TERMINÉ (S-010) ; `IMG-6` (release + adoption) 🔲 CADRÉ.
+* `INDEX.adoc`, `PROMPT_REPRISE.adoc`, `SESSIONS_HISTORY.adoc`,
+  `TEST_COVERAGE_ANALYSIS.adoc`, racine `AGENTS.adoc` synchronisés.
+* Gouvernance seule : aucun code, aucun test, aucun build, zéro secret.
+* Surface consommateur : **non** ; aucun bump, aucune publication.

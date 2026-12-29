@@ -106,3 +106,8 @@ inchangé, dimensions recadrées, format réencodé, octets invalides),
 Dogfooding re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576.
 * **CI verte `52455754234`** (commit `4bbf0fe`, `./gradlew check` : 102 unit +
   3 FT + 6 BDD + ktlint + detekt + validatePlugins).
+
+== Session 010 — IMG-5 migration no-op + cadrage IMG-6 (gouvernance seule)
+
+* Aucun test ajouté/modifié/supprimé ; migration vérifiée par mesure lecture
+  seule (217/217 PNG 1200×630 conformes via `file`).

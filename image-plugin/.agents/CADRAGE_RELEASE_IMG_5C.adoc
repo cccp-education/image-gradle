@@ -1,0 +1,58 @@
+= Cadrage — Release `image-plugin 0.0.1` + migration 217 cards OG (IMG-5b / IMG-6)
+:session: 010
+:date: 2026-12-29
+:statut: 🟡 CADRÉ — publication en attente d'instruction explicite pilote (GBL-022 D22.7)
+
+== 1. Migration des 217 cards OG Pillow — verdict (IMG-5b)
+
+Mesure (lecture seule, `office/sites/cheroliv.com/jbake/assets/og-images`) :
+
+* **217 fichiers PNG** présents ;
+* **217/217 conformes** : `PNG image data, 1200 x 630, 8-bit/color RGB`.
+
+Conclusion : les cards Pillow existantes sont **déjà au standard `ImagePurpose.OG_CARD`**
+(1200×630 PNG) — identique aux défauts du domaine IMG-2 et à la normalisation
+`ImageNormalizer`. **Aucune régénération nécessaire** (Économie d'encre) : la
+migration est un **no-op sur les assets** ; la collision historique venait de
+l'ancien pipeline bakery (1024×576). Après adoption (IMG-6), une génération
+`OG_CARD` écrira au même format/path (`og-images/{lang}/{uri}.png`) sans
+régression.
+
+== 2. Release readiness `image-plugin 0.0.1` (IMG-6)
+
+État vérifié :
+
+* `version = "0.0.1"` dans `image-plugin/build.gradle.kts` (jamais publiée :
+  aucun tag `v0.0.1`).
+* CI de référence **verte `52455754234`** (commit `4bbf0fe`, code identique au
+  HEAD `2e400c6` — docs seules depuis).
+* Tâches de publication présentes : `publishAggregationToCentralPortal`
+  (nmcp 1.5.0), `publishPlugins` (Gradle Plugin Portal), `publishToMavenLocal`.
+* `verifyPluginCompatibility` + `validatePlugins` verts.
+* Entrée `image-plugin` **absente** de MEMPHIS (`workspace-bom` catalogue/BOM,
+  `sources.yml`) — conforme D8 (entrée catalogue créée seulement après la
+  première publication Central).
+
+== 3. DAG de release (ordre impératif)
+
+. **Publication `image-plugin 0.0.1`** (accord explicite pilote requis —
+   GBL-022 D22.7) : `publishToMavenLocal` → `publishAggregationToCentralPortal`
+   (AUTOMATIC) + `publishPlugins` (secrets Portal locaux, cf. S-454) → tag
+   annoté `v0.0.1` → vérifier propagation HTTP 200 (POM/JAR/module/marker).
+. **MEMPHIS** (N0) : ajouter `image-plugin = "0.0.1"` au toml, alias plugin
+   `image = { id = "education.cccp.image", ... }`, module catalogue, contrainte
+   BOM + `sources.yml` (layer N2, repo `image-gradle`, subdir `image-plugin`) ;
+   `workspaceBump`/train + publication BOM/catalogue (bundle nmcp) + locks +
+   gardes (`verifySourceManifest`, `verifySourceRefsPinned`,
+   `verifyVersionPinned`, `awaitPropagation`).
+. **Adoption consommateurs** (IMG-6) : bakery (1er consommateur — remplace
+   `bakery.image.provider.*` par le pool `image-plugin`, `generateArticleImages`
+   délègue, `OG_CARD` 1200×630), puis slider/capsule/document via
+   `ws.versions.image-plugin`.
+
+== 4. Blocages / décisions pilote
+
+* **Publication** : instruction explicite requise (« publie ») — GBL-022 D22.7.
+* **Train MEMPHIS** : partagé avec les sessions concurrentes ; à séquencer.
+* **Adoption bakery** : cross-borough (DAG N2→N2 interdit ? image-gradle est N2
+  partagé, bakery N2 consommateur — précédent document 0.0.28/0.0.30) + CI.

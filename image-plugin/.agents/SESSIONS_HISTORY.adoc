@@ -134,3 +134,14 @@ prennent le format du content-type. 7 nouveaux tests (102 unit). Dogfooding
 re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576. Rapport
 `.agents/sessions/009-img5-normalisation-format-dimensions.adoc`.
 * **CI verte `52455754234`** (commit `4bbf0fe`).
+
+'''
+
+== Session 010 — IMG-5 TERMINÉ (migration 217 cards no-op) + cadrage IMG-6 (2026-12-29)
+
+Mesure lecture seule : 217 PNG dans `office/sites/cheroliv.com/.../og-images`,
+**217/217 conformes 1200×630** = standard `OG_CARD` → migration no-op, aucune
+régénération. Cadrage release IMG-6 (`.agents/CADRAGE_RELEASE_IMG_5C.adoc`) :
+readiness vérifiée, DAG publication → MEMPHIS → adoption, publication en attente
+d'instruction explicite pilote (GBL-022 D22.7). Rapport
+`.agents/sessions/010-img5b-migration-cadrage-release.adoc`. Gouvernance seule.

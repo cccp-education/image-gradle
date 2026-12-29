@@ -1,53 +1,49 @@
-= PROMPT_REPRISE — image-gradle — Session 009 (close) — IMG-5 normalisation
-:session: 10
+= PROMPT_REPRISE — image-gradle — Session 010 (close) — IMG-5 TERMINÉ, IMG-6 CADRÉ
+:session: 11
 :date: 2026-12-29
-:etat: ✅ S-009 — normalisation format/dimensions livrée, CI verte `52455754234` (commit `4bbf0fe`)
-:epic_actif: IMG (GBL-015) — IMG-4 ✅ TERMINÉ ; IMG-5 🟡 normalisation ✅
-:epic_suivant: IMG-5 fin — migration 217 cards OG, release 0.0.1 (DAG MEMPHIS) + adoption
+:etat: ✅ S-010 — IMG-5 TERMINÉ (migration 217 cards no-op) ; IMG-6 release + adoption CADRÉ
+:epic_actif: IMG (GBL-015) — IMG-5 ✅ TERMINÉ ; IMG-6 🔲 CADRÉ
+:epic_suivant: IMG-6 — release `image-plugin 0.0.1` (Central + Portal + tag) + DAG MEMPHIS + adoption (instruction pilote explicite requise)
 
-== Session 009 terminée — normalisation format/dimensions
+== Session 010 terminée — migration 217 cards + cadrage release
 
-* `ImageFormat.fromMimeType` + `ImageNormalizer` (inspecte format réel et
-  dimensions via `ImageIO`, retourne inchangé si conforme, sinon dérive via
-  `ImageRasterDeriver`).
-* `GenerateImageTask` normalise la sortie vers `request.dimensions` et
-  `request.format` ; providers Pollinations/HF/Fal résolvent le format depuis le
-  content-type (repli format demandé).
-* 7 nouveaux tests (102 unit) : `ImageNormalizerTest`, `fromMimeType`,
-  content-type Pollinations, normalisation tâche.
-* **Dogfooding re-prouvé** : Pollinations → PNG 1200×630 (710 923 o) +
-  thumbnail PNG 1024×576.
-* Preuves : compile ×3 + ktlint + detekt + validatePlugins VERTS ;
-  **CI verte `52455754234`** (commit `4bbf0fe`).
-* Rapport `.agents/sessions/009-img5-normalisation-format-dimensions.adoc`.
+* **Migration 217 cards OG** : mesure `office/sites/cheroliv.com/jbake/assets/og-images`
+  → **217 PNG, 217/217 conformes 1200×630** = standard `OG_CARD`. Migration
+  **no-op** (aucune régénération ; collision historique = ancien bakery 1024×576).
+* **IMG-6 cadré** (`.agents/CADRAGE_RELEASE_IMG_5C.adoc`) : release readiness
+  (version `0.0.1`, CI verte `52455754234`, tâches Central/Portal présentes,
+  aucun tag `v0.0.1`, entrée MEMPHIS absente D8) ; DAG : publier 0.0.1 →
+  MEMPHIS catalogue/BOM + `sources.yml` → adoption bakery/slider/capsule/document.
+* **Publication NON exécutée** : instruction explicite pilote requise
+  (GBL-022 D22.7).
+* Rapport `.agents/sessions/010-img5b-migration-cadrage-release.adoc`.
+* Gouvernance seule : aucun code, aucun test, aucun bump.
 
 == Sessions précédentes (résumé)
 
+* **S-009** — IMG-5 normalisation format/dimensions, CI verte `52455754234`.
 * **S-008** — IMG-4 TERMINÉ (`generateImage`/`deriveImage`, DSL/CLI) ; IMG-5
-  BDD 6 + FT 3 + CI verte `52455044698` ; dogfooding finding normalisation.
-* **S-007** — IMG-3 TERMINÉ : port + seam HTTP, 6 providers, pool/budget/cache,
-  fal.ai (POST non retry / GET retry borné), CI `52448872407`.
-* **S-006** — cadrage IMG-3 : fal.ai 6ᵉ provider opt-in + politique de retry.
-* **S-005** — CNV-21-2 : rollout conventions 0.0.56 (5 pins).
-* **S-003** — décisions IMG-1b (D1→D9) + IMG-2 domaine pur (17 unit).
-* **S-002** — topo de l'existant (bakery `BKY-ARTICLE-IMAGES`, 217 cards
-  Pillow, ComfyUI, écarts cadrage ↔ code).
-* **S-001** — architecture 0124 (racine consommateur + `image-plugin/`).
-* **S-000** — bootstrap gouvernance + licence Apache 2.0.
+  BDD 6 + FT 3 + dogfooding réel.
+* **S-007** — IMG-3 TERMINÉ : port + 6 providers (fal.ai), pool/budget/cache.
+* **S-006** — cadrage IMG-3 : fal.ai 6ᵉ provider opt-in + retry.
+* **S-005** — CNV-21-2 : rollout conventions 0.0.56.
+* **S-003** — IMG-2 domaine pur (17 unit).
+* **S-001** — architecture 0124 ; **S-000** — bootstrap.
 
-== Prochaine mission (session 010)
+== Prochaine mission (session 011)
 
-. Finir **IMG-5** : migration des 217 cards OG Pillow, release
-   `image-plugin 0.0.1` (DAG MEMPHIS) + adoption bakery/slider/capsule/document,
-   en baby-step DDD/TDD/BDD.
+. Sur instruction pilote explicite « publie » : **IMG-6** release
+   `image-plugin 0.0.1` (Central + Portal + tag `v0.0.1`, propagation vérifiée)
+   → MEMPHIS catalogue/BOM + `sources.yml` → adoption
+   bakery/slider/capsule/document.
 
 == Rappels
 
 - Architecture 0124 : le root **consomme**, `image-plugin/` **se build**.
 - Licence Apache 2.0, English only dans le code.
 - Local = Build, Tests = CI ; zéro secret (`FAL_KEY` par env uniquement).
-- Extraction à 2 consommateurs (doctrine S-195) — bakery + image-gradle (puis
-  slider/capsule/document).
+- Publication : accord Règle 2 permanent mais décision explicite pilote
+  (GBL-022 D22.7).
 
 == Kotlin 2.5.0 alignment (cross-borough)
 
