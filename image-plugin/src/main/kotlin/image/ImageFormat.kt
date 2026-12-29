@@ -24,5 +24,14 @@ enum class ImageFormat(
                 "webp" -> WEBP
                 else -> null
             }
+
+        /** Resolves a format from an HTTP content type (parameters ignored). */
+        fun fromMimeType(mimeType: String): ImageFormat? =
+            when (mimeType.substringBefore(";").trim().lowercase()) {
+                "image/png" -> PNG
+                "image/jpeg", "image/jpg" -> JPEG
+                "image/webp" -> WEBP
+                else -> null
+            }
     }
 }

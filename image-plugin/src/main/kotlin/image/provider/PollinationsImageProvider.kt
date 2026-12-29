@@ -1,6 +1,7 @@
 package image.provider
 
 import image.ImageAsset
+import image.ImageFormat
 import image.ImageGenerationException
 import image.ImageProvider
 import image.ImageRequest
@@ -17,7 +18,8 @@ class PollinationsImageProvider(
         val response = http.get(buildUrl(request))
         requireSuccess(response)
         requireImageContent(response)
-        return ImageAsset(request.format, request.dimensions, response.body, id, request.prompt)
+        val format = ImageFormat.fromMimeType(response.contentType) ?: request.format
+        return ImageAsset(format, request.dimensions, response.body, id, request.prompt)
     }
 
     private fun buildUrl(request: ImageRequest): String {

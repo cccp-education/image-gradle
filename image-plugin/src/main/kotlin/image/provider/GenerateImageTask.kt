@@ -4,6 +4,7 @@ import image.ImageBudget
 import image.ImageDimensions
 import image.ImageFormat
 import image.ImageGenerator
+import image.ImageNormalizer
 import image.ImagePurpose
 import image.ImageRequest
 import org.gradle.api.DefaultTask
@@ -81,10 +82,11 @@ abstract class GenerateImageTask : DefaultTask() {
             throw GradleException("no image provider configured (check the provider ids and credentials)")
         }
         val asset = ImageGenerator(providers, ImageBudget(config.dailyImageBudget)).generate(request)
+        val normalized = ImageNormalizer.normalize(asset.bytes, request.dimensions, request.format)
         val target = output.get().asFile
         target.parentFile?.mkdirs()
-        target.writeBytes(asset.bytes)
-        logger.lifecycle("Image generated with ${asset.provider} (${asset.sizeBytes} bytes): ${target.path}")
+        target.writeBytes(normalized)
+        logger.lifecycle("Image generated with ${asset.provider} (${normalized.size} bytes): ${target.path}")
     }
 
     private fun resolveDimensions(imagePurpose: ImagePurpose): ImageDimensions {

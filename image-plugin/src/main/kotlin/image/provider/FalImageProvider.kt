@@ -1,6 +1,7 @@
 package image.provider
 
 import image.ImageAsset
+import image.ImageFormat
 import image.ImageGenerationException
 import image.ImageProvider
 import image.ImageRequest
@@ -64,7 +65,8 @@ class FalImageProvider(
         val url = requireUrl(parse(generation))
         val download = downloadWithRetry(url)
         requireImageContent(download)
-        return ImageAsset(request.format, request.dimensions, download.body, id, request.prompt)
+        val format = ImageFormat.fromMimeType(download.contentType) ?: request.format
+        return ImageAsset(format, request.dimensions, download.body, id, request.prompt)
     }
 
     private fun requireKey(): String = keys.next() ?: throw ImageGenerationException("fal missing credentials")

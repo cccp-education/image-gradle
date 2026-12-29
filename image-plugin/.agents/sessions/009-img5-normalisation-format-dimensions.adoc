@@ -1,0 +1,43 @@
+= Session 009 — IMG-5 : normalisation format/dimensions (finding dogfooding)
+:session: 009
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — finding S-008 corrigé, dogfooding re-prouvé
+:epic: IMG (GBL-015)
+
+== Objectif
+
+Corriger le finding du dogfooding S-008 : un provider (Pollinations) renvoyait
+un JPEG 1059×556 alors que la requête demandait PNG 1200×630 ; la sortie gardait
+l'extension `.png` sur des octets JPEG et des dimensions déclarées fausses.
+
+== Livré
+
+* `ImageFormat.fromMimeType` (`image/png`, `image/jpeg`, `image/webp`,
+  paramètres ignorés).
+* `ImageNormalizer` : inspecte les octets (format réel + dimensions via
+  `ImageIO`), retourne les octets inchangés si format et dimensions correspondent
+  (économie d'encre), sinon dérive via `ImageRasterDeriver` (center-crop +
+  scale + encodage cible).
+* `GenerateImageTask` normalise la sortie vers `request.dimensions` et
+  `request.format` avant écriture.
+* Providers à octets bruts (Pollinations, HuggingFace/Qwen, fal) résolvent le
+  format de l'asset depuis le `content-type` de la réponse (repli format
+  demandé).
+* Tests : `ImageNormalizerTest` 4 (inchangé si conforme, dimensions recadrées,
+  format réencodé, octets invalides), `ImageFormatTest` +1 (`fromMimeType`),
+  `PollinationsImageProviderTest` +1 (format depuis content-type),
+  `GenerateImageTaskTest` +1 (sortie normalisée) + images de test réelles —
+  **102 tests unit** au total.
+
+== Preuves
+
+* `compileKotlin` + `compileTestKotlin` + `compileFunctionalTestKotlin` VERTS.
+* `ktlintCheck` + `detekt` + `validatePlugins` VERTS.
+* **Dogfooding re-prouvé** : `generateImage` Pollinations → PNG **1200×630**
+  (710 923 o), `deriveImage` → PNG **1024×576**.
+
+== Reste IMG-5
+
+* Migration des 217 cards OG Pillow (génération réelle des 217 images) et
+  release `image-plugin 0.0.1` (DAG MEMPHIS) + adoption
+  bakery/slider/capsule/document.

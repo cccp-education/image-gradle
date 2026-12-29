@@ -14,7 +14,7 @@ _Session 009 (2026-12-29)_ : CNV-21-4 rollout — settings plugin `build.workspa
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | 🟡 S-008 — IMG-4 ✅ TERMINÉ (generateImage + dérivés) ; IMG-5 🟡 BDD/FT/CI ; reste release
+| Statut | 🟡 S-009 — IMG-4 ✅ TERMINÉ ; IMG-5 🟡 BDD/FT/dogfooding/normalisation ✅ ; reste migration + release
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -44,7 +44,7 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-2 | Domaine pur `image` (request/asset/format/dérivés) | 5 | ✅ TERMINÉ (S-003 — 17 unit)
 | IMG-3 | Port `ImageProvider` + adapters bakery + pool/budget ; **fal.ai 6ᵉ provider opt-in** + retry (D10→D16) | 5 | ✅ TERMINÉ (S-007 — 6 providers, 61 tests) |
 | IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | ✅ TERMINÉ (S-008 — DSL/CLI + dérivés ; adoption bakery en IMG-5) |
-| IMG-5 | BDD + dogfooding réel + migration OG + release | 5 | 🟡 EN COURS (S-008 — BDD 6 + FT 3 + CI check ; reste dogfooding/migration/release) |
+| IMG-5 | BDD + dogfooding réel + migration OG + release | 5 | 🟡 EN COURS (S-009 — BDD/FT/dogfooding/normalisation ✅ ; reste migration + release) |
 |===
 
 == Cadrage
@@ -94,3 +94,6 @@ image-gradle/                  ← racine consommateur (dogfood)
   IMG-5 BDD/FT/CI (`image.feature` 6 scénarios, FT 3, `ci/run.sh check`),
   CI verte `52455044698`
   (`.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`).
+* **S-009** — IMG-5 normalisation format/dimensions (`ImageNormalizer`,
+  `fromMimeType`), dogfooding re-prouvé PNG 1200×630 + thumbnail 1024×576
+  (`.agents/sessions/009-img5-normalisation-format-dimensions.adoc`).

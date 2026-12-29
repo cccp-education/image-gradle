@@ -62,6 +62,17 @@ class PollinationsImageProviderTest {
     }
 
     @Test
+    fun `the asset format follows the response content type`() {
+        val http = FakeImageHttp()
+        http.enqueue(imageResponse(contentType = "image/jpeg"))
+        val provider = PollinationsImageProvider("flux", http)
+
+        val asset = provider.generate(request)
+
+        assertEquals(ImageFormat.JPEG, asset.format)
+    }
+
+    @Test
     fun `a non image content type fails`() {
         val http = FakeImageHttp()
         http.enqueue(imageResponse(contentType = "text/html"))

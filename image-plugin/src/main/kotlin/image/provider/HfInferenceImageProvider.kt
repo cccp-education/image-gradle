@@ -1,6 +1,7 @@
 package image.provider
 
 import image.ImageAsset
+import image.ImageFormat
 import image.ImageGenerationException
 import image.ImageProvider
 import image.ImageRequest
@@ -35,7 +36,8 @@ open class HfInferenceImageProvider(
         val response = post(request, token)
         requireSuccess(response)
         requireImageContent(response)
-        return ImageAsset(request.format, request.dimensions, response.body, providerId, request.prompt)
+        val format = ImageFormat.fromMimeType(response.contentType) ?: request.format
+        return ImageAsset(format, request.dimensions, response.body, providerId, request.prompt)
     }
 
     private fun requireToken(): String {

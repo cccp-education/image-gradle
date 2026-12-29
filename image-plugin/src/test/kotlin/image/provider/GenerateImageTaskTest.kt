@@ -74,14 +74,15 @@ class GenerateImageTaskTest {
         val output = File(project.projectDir, "build/images/manual.png")
         task.output.set(output)
         val http = FakeImageHttp()
-        http.enqueue(imageResponse(byteArrayOf(9, 8, 7)))
+        val imageBytes = pngBytes(1024, 1024)
+        http.enqueue(imageResponse(imageBytes, "image/png"))
         task.http = http
         task.env = { null }
 
         task.generate()
 
         assertTrue(output.exists())
-        assertContentEquals(byteArrayOf(9, 8, 7), output.readBytes())
+        assertContentEquals(imageBytes, output.readBytes())
         val call = http.requests.single()
         assertTrue(call.url.contains("prompt/a%20red%20fox"))
         assertTrue(call.url.contains("width=1024"))
@@ -99,7 +100,7 @@ class GenerateImageTaskTest {
         val task = project.tasks.getByName("generateImage") as GenerateImageTask
         task.output.set(File(project.projectDir, "build/images/seed.png"))
         val http = FakeImageHttp()
-        http.enqueue(imageResponse())
+        http.enqueue(imageResponse(pngBytes(1200, 630), "image/png"))
         task.http = http
         task.env = { null }
 
@@ -109,6 +110,27 @@ class GenerateImageTaskTest {
         assertTrue(url.contains("width=1200"))
         assertTrue(url.contains("height=630"))
         assertTrue(url.contains("seed=42"))
+    }
+
+    @Test
+    fun `a provider image with a mismatched size and format is normalized`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.prompt.set("a red fox")
+        val task = project.tasks.getByName("generateImage") as GenerateImageTask
+        val output = File(project.projectDir, "build/images/normalized.png")
+        task.output.set(output)
+        val http = FakeImageHttp()
+        http.enqueue(imageResponse(pngBytes(100, 100), "image/png"))
+        task.http = http
+        task.env = { null }
+
+        task.generate()
+
+        val image = ImageIO.read(ByteArrayInputStream(output.readBytes()))
+        assertNotNull(image)
+        assertEquals(1024, image.width)
+        assertEquals(1024, image.height)
     }
 
     @Test

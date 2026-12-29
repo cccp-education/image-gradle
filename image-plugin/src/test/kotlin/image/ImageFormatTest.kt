@@ -27,4 +27,12 @@ class ImageFormatTest {
     fun `fromExtension returns null for an unknown extension`() {
         assertNull(ImageFormat.fromExtension("gif"))
     }
+
+    @Test
+    fun `fromMimeType resolves known types and ignores parameters`() {
+        assertEquals(ImageFormat.PNG, ImageFormat.fromMimeType("image/png"))
+        assertEquals(ImageFormat.JPEG, ImageFormat.fromMimeType("IMAGE/JPEG; charset=binary"))
+        assertEquals(ImageFormat.WEBP, ImageFormat.fromMimeType("image/webp"))
+        assertNull(ImageFormat.fromMimeType("application/json"))
+    }
 }

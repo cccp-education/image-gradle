@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-29 (S-008 — IMG-4 TERMINÉ : generateImage + dérivés ; IMG-5 BDD/FT/CI)
+:last_update: 2026-12-29 (S-009 — IMG-5 : normalisation format/dimensions ; reste migration cards + release)
 
 == EPICs
 
@@ -51,9 +51,9 @@
 | IMG-5
 | BDD Cucumber + dogfooding réel + migration des 217 cards existantes + release
 | 5
-| 🟡 EN COURS (S-008) — BDD 6 scénarios + FT 3 + CI `check` ✅ ; dogfooding réel
-  ✅ (finding : normalisation format/dimensions Pollinations à faire) ; reste
-  normalisation, migration 217 cards, release/DAG MEMPHIS + adoption
+| 🟡 EN COURS (S-009) — BDD 6 + FT 3 + dogfooding réel ✅ + normalisation
+  format/dimensions ✅ ; reste migration 217 cards, release/DAG MEMPHIS +
+  adoption bakery/slider/capsule/document
 |===
 
 == Constat d'ouverture (S-000)
@@ -150,8 +150,16 @@
   au lieu du PNG 1200×630 demandé → normalisation à faire (IMG-5). Rapport
   `.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`.
 
-== Prochaine session (009)
+== Session 009 — IMG-5 : normalisation format/dimensions
 
-Finir **IMG-5** : normalisation format/dimensions (content-type +
-`ImageRasterDeriver`), migration des 217 cards OG Pillow, release
+* Finding S-008 corrigé : `ImageFormat.fromMimeType`, `ImageNormalizer`
+  (inspection + dérive via `ImageRasterDeriver`), `GenerateImageTask` normalise
+  vers les dimensions/format demandés, providers à octets bruts résolvent le
+  format depuis le content-type. 7 nouveaux tests (102 unit).
+* Dogfooding re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576.
+* Rapport `.agents/sessions/009-img5-normalisation-format-dimensions.adoc`.
+
+== Prochaine session (010)
+
+Finir **IMG-5** : migration des 217 cards OG Pillow, release
 `image-plugin 0.0.1` (DAG MEMPHIS) + adoption bakery/slider/capsule/document.

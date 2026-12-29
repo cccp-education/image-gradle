@@ -1,32 +1,31 @@
-= PROMPT_REPRISE — image-gradle — Session 008 (close) — IMG-4 TERMINÉ + IMG-5 BDD/FT/CI
-:session: 9
+= PROMPT_REPRISE — image-gradle — Session 009 (close) — IMG-5 normalisation
+:session: 10
 :date: 2026-12-29
-:etat: ✅ S-008 — IMG-4 livré ; IMG-5 partiel (BDD 6 + FT 3 + dogfooding réel), CI verte `52455044698`
-:epic_actif: IMG (GBL-015) — IMG-4 ✅ TERMINÉ ; IMG-5 🟡 EN COURS
-:epic_suivant: IMG-5 fin — dogfooding réel, migration 217 cards OG, release 0.0.1 (DAG MEMPHIS)
+:etat: ✅ S-009 — normalisation format/dimensions livrée, dogfooding re-prouvé (PNG 1200×630 + thumbnail 1024×576)
+:epic_actif: IMG (GBL-015) — IMG-4 ✅ TERMINÉ ; IMG-5 🟡 normalisation ✅
+:epic_suivant: IMG-5 fin — migration 217 cards OG, release 0.0.1 (DAG MEMPHIS) + adoption
 
-== Session 008 terminée — IMG-4 + IMG-5 (début)
+== Session 009 terminée — normalisation format/dimensions
 
-* **IMG-4** : `ImageExtension` (prompt/purpose/format/provider/providerOrder/
-  seed/width/height/dailyBudget) ; `GenerateImageTask` (DSL + CLI, sortie
-  déterministe `image-<hash>.ext`) ; `DeriveImageTask` + `ImageRasterDeriver`
-  (center-crop + scale, OG 1200×630, thumbnail 1024×576) ; 15 nouveaux tests
-  unit (95 total).
-* **IMG-5 (démarré)** : BDD `image.feature` 6 scénarios `@image` + `ImageSteps`
-  + `ImageCucumberTestRunner` ; FT TestKit `GenerateImageFunctionalTest` 3
-  tests ; `ci/run.sh test` passe à `./gradlew check` (unit + FT + BDD + ktlint).
-* **Preuves** : compile ×3 + ktlint ×3 + detekt + validatePlugins VERTS ;
-  `publishToMavenLocal` + racine `tasks` VERTS ; **CI verte `52455044698`**
-  (commit `a0743d6`, config cache + `./gradlew check`).
-* **Dogfooding réel** : `generateImage` Pollinations OK (56 254 o),
-  `deriveImage` thumbnail PNG 1024×576 OK. **Finding** : Pollinations renvoie
-  JPEG 1059×556 au lieu du PNG 1200×630 demandé → normalisation à faire.
-* Rapport `.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`.
+* `ImageFormat.fromMimeType` + `ImageNormalizer` (inspecte format réel et
+  dimensions via `ImageIO`, retourne inchangé si conforme, sinon dérive via
+  `ImageRasterDeriver`).
+* `GenerateImageTask` normalise la sortie vers `request.dimensions` et
+  `request.format` ; providers Pollinations/HF/Fal résolvent le format depuis le
+  content-type (repli format demandé).
+* 7 nouveaux tests (102 unit) : `ImageNormalizerTest`, `fromMimeType`,
+  content-type Pollinations, normalisation tâche.
+* **Dogfooding re-prouvé** : Pollinations → PNG 1200×630 (710 923 o) +
+  thumbnail PNG 1024×576.
+* Preuves : compile ×3 + ktlint + detekt + validatePlugins VERTS.
+* Rapport `.agents/sessions/009-img5-normalisation-format-dimensions.adoc`.
 
 == Sessions précédentes (résumé)
 
+* **S-008** — IMG-4 TERMINÉ (`generateImage`/`deriveImage`, DSL/CLI) ; IMG-5
+  BDD 6 + FT 3 + CI verte `52455044698` ; dogfooding finding normalisation.
 * **S-007** — IMG-3 TERMINÉ : port + seam HTTP, 6 providers, pool/budget/cache,
-  fal non-retry POST / retry GET, CI verte `52448872407`.
+  fal.ai (POST non retry / GET retry borné), CI `52448872407`.
 * **S-006** — cadrage IMG-3 : fal.ai 6ᵉ provider opt-in + politique de retry.
 * **S-005** — CNV-21-2 : rollout conventions 0.0.56 (5 pins).
 * **S-003** — décisions IMG-1b (D1→D9) + IMG-2 domaine pur (17 unit).
@@ -35,12 +34,11 @@
 * **S-001** — architecture 0124 (racine consommateur + `image-plugin/`).
 * **S-000** — bootstrap gouvernance + licence Apache 2.0.
 
-== Prochaine mission (session 009)
+== Prochaine mission (session 010)
 
-. Finir **IMG-5** : normalisation format/dimensions (content-type +
-   `ImageRasterDeriver`), migration des 217 cards OG Pillow, release
-   `image-plugin 0.0.1` (DAG MEMPHIS) + adoption
-   bakery/slider/capsule/document, en baby-step DDD/TDD/BDD.
+. Finir **IMG-5** : migration des 217 cards OG Pillow, release
+   `image-plugin 0.0.1` (DAG MEMPHIS) + adoption bakery/slider/capsule/document,
+   en baby-step DDD/TDD/BDD.
 
 == Rappels
 
