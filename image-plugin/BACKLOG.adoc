@@ -51,8 +51,9 @@
 | IMG-5
 | BDD Cucumber + dogfooding réel + migration des 217 cards existantes + release
 | 5
-| 🟡 EN COURS (S-008) — BDD 6 scénarios + FT 3 + CI `check` ✅ ; reste dogfooding
-  réel, migration 217 cards, release/DAG MEMPHIS + adoption consommateurs
+| 🟡 EN COURS (S-008) — BDD 6 scénarios + FT 3 + CI `check` ✅ ; dogfooding réel
+  ✅ (finding : normalisation format/dimensions Pollinations à faire) ; reste
+  normalisation, migration 217 cards, release/DAG MEMPHIS + adoption
 |===
 
 == Constat d'ouverture (S-000)
@@ -143,11 +144,14 @@
   runner Cucumber ; FT TestKit 3 tests ; `ci/run.sh test` = `./gradlew check`.
 * Preuves : compile ×3 + ktlint ×3 + detekt + validatePlugins VERTS ;
   `publishToMavenLocal` + racine `tasks` VERTS ; **CI verte `52454421219`**
-  (commit `2243a81`). Rapport
+  (commit `2243a81`) puis `52455044698` (commit `a0743d6`, config cache).
+* **Dogfooding réel** : génération Pollinations OK (56 254 o), dérivé
+  thumbnail PNG 1024×576 OK ; **finding** : Pollinations renvoie JPEG 1059×556
+  au lieu du PNG 1200×630 demandé → normalisation à faire (IMG-5). Rapport
   `.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`.
 
 == Prochaine session (009)
 
-Finir **IMG-5** : dogfooding réel (provider gratuit), migration des 217 cards
-OG Pillow, release `image-plugin 0.0.1` (DAG MEMPHIS) + adoption
-bakery/slider/capsule/document.
+Finir **IMG-5** : normalisation format/dimensions (content-type +
+`ImageRasterDeriver`), migration des 217 cards OG Pillow, release
+`image-plugin 0.0.1` (DAG MEMPHIS) + adoption bakery/slider/capsule/document.

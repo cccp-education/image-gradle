@@ -92,3 +92,7 @@ provider sans credentials). **CI** : `ci/run.sh test` exécute `./gradlew check`
 * **CI verte `52454421219`** (commit `2243a81`, job `Build & Test` 1m39s,
   `./gradlew check` : unit 95 + functionalTest 3 + cucumberTest 6 scénarios +
   ktlint + detekt + validatePlugins).
+* **Dogfooding réel** : `generateImage` Pollinations (56 254 o) +
+  `deriveImage` thumbnail PNG 1024×576 ; finding normalisation format/dimensions
+  (JPEG 1059×556 au lieu de PNG 1200×630).
+* **CI verte `52455044698`** (commit `a0743d6`, config cache + `./gradlew check`).

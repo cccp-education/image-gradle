@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — image-gradle — Session 008 (close) — IMG-4 TERMINÉ + IMG-5 BDD/FT/CI
 :session: 9
 :date: 2026-12-29
-:etat: ✅ S-008 — IMG-4 livré (generateImage + dérivés) ; IMG-5 partiel (BDD 6 + FT 3 + CI check), CI verte `52454421219`
+:etat: ✅ S-008 — IMG-4 livré ; IMG-5 partiel (BDD 6 + FT 3 + dogfooding réel), CI verte `52455044698`
 :epic_actif: IMG (GBL-015) — IMG-4 ✅ TERMINÉ ; IMG-5 🟡 EN COURS
 :epic_suivant: IMG-5 fin — dogfooding réel, migration 217 cards OG, release 0.0.1 (DAG MEMPHIS)
 
@@ -16,9 +16,11 @@
   + `ImageCucumberTestRunner` ; FT TestKit `GenerateImageFunctionalTest` 3
   tests ; `ci/run.sh test` passe à `./gradlew check` (unit + FT + BDD + ktlint).
 * **Preuves** : compile ×3 + ktlint ×3 + detekt + validatePlugins VERTS ;
-  `publishToMavenLocal` + racine `tasks` VERTS ; **CI verte `52454421219`**
-  (commit `2243a81`, `./gradlew check` = unit + FT + BDD + ktlint + detekt +
-  validatePlugins).
+  `publishToMavenLocal` + racine `tasks` VERTS ; **CI verte `52455044698`**
+  (commit `a0743d6`, config cache + `./gradlew check`).
+* **Dogfooding réel** : `generateImage` Pollinations OK (56 254 o),
+  `deriveImage` thumbnail PNG 1024×576 OK. **Finding** : Pollinations renvoie
+  JPEG 1059×556 au lieu du PNG 1200×630 demandé → normalisation à faire.
 * Rapport `.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`.
 
 == Sessions précédentes (résumé)
@@ -35,8 +37,9 @@
 
 == Prochaine mission (session 009)
 
-. Finir **IMG-5** : dogfooding réel (provider gratuit), migration des 217 cards
-   OG Pillow, release `image-plugin 0.0.1` (DAG MEMPHIS) + adoption
+. Finir **IMG-5** : normalisation format/dimensions (content-type +
+   `ImageRasterDeriver`), migration des 217 cards OG Pillow, release
+   `image-plugin 0.0.1` (DAG MEMPHIS) + adoption
    bakery/slider/capsule/document, en baby-step DDD/TDD/BDD.
 
 == Rappels

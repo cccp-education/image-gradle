@@ -55,6 +55,23 @@ dérivés) puis démarrer **IMG-5** (BDD Cucumber, FT TestKit, CI).
   Cucumber Expression) → **CI verte `52454421219`** (commit `2243a81`, job
   `Build & Test` 1m39s : `./gradlew check` = unit + functionalTest +
   cucumberTest + ktlint + detekt + validatePlugins).
+* **Config cache** : les providers de sortie du plugin capturent désormais
+  `projectDir` (File) au lieu de `Project` → `generateImage` stocke l'entrée de
+  configuration cache ; **CI verte `52455044698`** (commit `a0743d6`).
+
+== Dogfooding réel (S-008)
+
+* `./gradlew publishToMavenLocal` puis racine consommateur :
+  `./gradlew generateImage -Pimage.prompt="a minimal flat editorial illustration of a red fox, no text" -Pimage.purpose=OG_CARD -Pimage.seed=42`
+  → **Pollinations**, 56 254 octets, `build/images/image-398189e3b3f5.png`
+  (configuration cache stocké).
+* `./gradlew deriveImage -Pimage.derive.purpose=THUMBNAIL ...` →
+  `image-398189e3b3f5-thumbnail.png` **PNG 1024×576**.
+* **Finding dogfooding** : Pollinations renvoie un **JPEG 1059×556** alors que la
+  requête demande PNG 1200×630 → l'asset conserve le format/dimensions demandés
+  sans normalisation (extension `.png` sur des octets JPEG, dimensions réelles
+  ≠ déclarées). À traiter en début de session 009 : normalisation
+  (`ImageRasterDeriver` + format depuis le content-type) — candidat US IMG-5.
 
 == Reste (IMG-5)
 
