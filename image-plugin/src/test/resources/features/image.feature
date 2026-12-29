@@ -3,7 +3,7 @@ Feature: Image generation behind a provider pool
 
   Scenario: fal generation downloads the generated image
     Given a fal provider with the key from the environment
-    And a generation response at https://cdn.fal.ai/out.png
+    And a generation response at "https://cdn.fal.ai/out.png"
     And the download returns a PNG image
     When I generate an image for "a red fox"
     Then the asset provider is "fal"
@@ -11,14 +11,14 @@ Feature: Image generation behind a provider pool
 
   Scenario: fal generation is not retried when the POST times out
     Given a fal provider with the key from the environment
-    And the generation call fails with an I/O timeout
+    And the generation call fails with "an I/O timeout"
     When I generate an image for "a red fox"
     Then the generation fails with "fal generation failed"
     And exactly 1 HTTP request was made
 
   Scenario: fal downloads retry transient failures then succeed
     Given a fal provider with the key from the environment
-    And a generation response at https://cdn.fal.ai/out.png
+    And a generation response at "https://cdn.fal.ai/out.png"
     And the download returns HTTP 429
     And the download returns HTTP 503
     And the download returns a PNG image
