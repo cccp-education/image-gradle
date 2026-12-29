@@ -194,3 +194,4 @@ Openverse, Wikimedia, Unsplash, Pexels, Pixabay + `ImageBankResolver` free-first
 detekt + validatePlugins VERTS. Reste 7d : BDD + doc + dogfooding. Rapport
 `.agents/sessions/014-img7-banques-images-libres.adoc`.
 * **CI verte `52463386438`** (commit `b0f59e0`, IMG-7 7a/7b/7c).
+* **IMG-7d (partiel)** : BDD `image_banks.feature` (2 scénarios : refus NC → CC0, mapping Openverse + auteur) ; doc/dogfooding restants.
