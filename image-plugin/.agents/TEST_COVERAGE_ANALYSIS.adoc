@@ -70,3 +70,18 @@
 **Compile + ktlint** VERTS (Local = Build) ; tests délégués à la CI.
 * **Preuve CI verte `52448872407`** (commit `64ba618`, job `Build & Test
   (unit + ktlint)` 1m26s, `./gradlew test` + ktlint).
+
+== Session 008 — IMG-4 (tâche + dérivés) + IMG-5 (BDD/FT/CI)
+
+**15 nouveaux tests unitaires (95 total)** :
+- `ImageRasterDeriverTest` 5 : OG 1200×630, thumbnail 1024×576, JPEG, bytes
+  invalides, format non supporté.
+- `GenerateImageTaskTest` 10 : tâches enregistrées, défauts DSL, sortie
+  déterministe, écriture binaire via fake HTTP, dimensions + seed transmis,
+  prompt vide, width sans height, purpose inconnu, provider sans credentials,
+  dérivation OG.
+
+**BDD Cucumber** : `image.feature` 6 scénarios `@image` (fal succès, POST non
+retenté sur timeout, GET retry 429/503, ordre free-first, budget, dérivé OG).
+**FT TestKit** : `GenerateImageFunctionalTest` 3 tests (tâches, prompt vide,
+provider sans credentials). **CI** : `ci/run.sh test` exécute `./gradlew check`.

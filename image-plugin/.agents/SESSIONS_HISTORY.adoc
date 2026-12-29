@@ -103,3 +103,15 @@ ajouté (JSON typé, zéro `groovy.json`, zéro Ktor). `compileKotlin` +
 réseau (`FakeImageHttp`). Rapport
 `.agents/sessions/007-img3-provider-port-adapters.adoc`.
 * **CI verte `52448872407`** (commit `64ba618`, `workflow_dispatch` manuel).
+
+'''
+
+== Session 008 — IMG-4 TERMINÉ + IMG-5 BDD/FT/CI (2026-12-29)
+
+**IMG-4** : `ImageExtension` étendu, `GenerateImageTask` (DSL + CLI, sortie
+`image-<hash>.ext`), `DeriveImageTask` + `ImageRasterDeriver` (center-crop +
+scale vers OG 1200×630 / thumbnail 1024×576), 15 nouveaux tests unit (95
+total). **IMG-5 (début)** : feature `image.feature` 6 scénarios `@image` +
+steps + runner Cucumber, FT TestKit 3 tests, `ci/run.sh test` = `./gradlew
+check`. Compile ×3 + ktlint ×3 VERTS ; `publishToMavenLocal` + racine `tasks`
+VERTS. Rapport `.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`.

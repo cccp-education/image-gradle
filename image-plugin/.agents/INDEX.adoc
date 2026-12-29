@@ -13,7 +13,7 @@
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | 🟡 S-007 — IMG-2 ✅ ; IMG-3 ✅ TERMINÉ (6 providers, pool/budget/cache) ; prochaine IMG-4
+| Statut | 🟡 S-008 — IMG-4 ✅ TERMINÉ (generateImage + dérivés) ; IMG-5 🟡 BDD/FT/CI ; reste release
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -42,8 +42,8 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-1b | Cadrage EPIC IMAGE (topo + décisions) | 2 | ✅ TERMINÉ (S-003 — 9 décisions §4bis)
 | IMG-2 | Domaine pur `image` (request/asset/format/dérivés) | 5 | ✅ TERMINÉ (S-003 — 17 unit)
 | IMG-3 | Port `ImageProvider` + adapters bakery + pool/budget ; **fal.ai 6ᵉ provider opt-in** + retry (D10→D16) | 5 | ✅ TERMINÉ (S-007 — 6 providers, 61 tests) |
-| IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | 🔲 CADRÉ
-| IMG-5 | BDD + dogfooding réel + migration OG + release | 5 | 🔲 CADRÉ
+| IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | ✅ TERMINÉ (S-008 — DSL/CLI + dérivés ; adoption bakery en IMG-5) |
+| IMG-5 | BDD + dogfooding réel + migration OG + release | 5 | 🟡 EN COURS (S-008 — BDD 6 + FT 3 + CI check ; reste dogfooding/migration/release) |
 |===
 
 == Cadrage
@@ -89,3 +89,6 @@ image-gradle/                  ← racine consommateur (dogfood)
 * **S-007** — IMG-3 TERMINÉ (IMG-3a→3d) : port + seam HTTP, 6 providers,
   pool/budget/cache, fal non-retry POST / retry GET, CI verte `52448872407`
   (`.agents/sessions/007-img3-provider-port-adapters.adoc`).
+* **S-008** — IMG-4 TERMINÉ (`generateImage` + `deriveImage`, DSL/CLI) +
+  IMG-5 BDD/FT/CI (`image.feature` 6 scénarios, FT 3, `ci/run.sh check`)
+  (`.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`).

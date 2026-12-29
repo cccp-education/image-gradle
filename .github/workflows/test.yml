@@ -16,7 +16,7 @@ env:
 
 jobs:
   test:
-    name: Build & Test (unit + ktlint)
+    name: Build & Test (unit + functional + BDD + ktlint)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:

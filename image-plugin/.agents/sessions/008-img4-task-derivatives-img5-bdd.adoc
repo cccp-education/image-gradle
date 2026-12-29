@@ -1,0 +1,62 @@
+= Session 008 — IMG-4 TERMINÉ + IMG-5 BDD/FT/CI (reste dogfooding + migration + release)
+:session: 008
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — IMG-4 livré ; IMG-5 partiel (BDD + FT + CI check)
+:epic: IMG (GBL-015)
+
+== Objectif
+
+Enchaîner le backlog : livrer **IMG-4** (tâche `generateImage` + DSL + CLI +
+dérivés) puis démarrer **IMG-5** (BDD Cucumber, FT TestKit, CI).
+
+== IMG-4 livré
+
+* `ImageExtension` étendu : `outputDir`, `prompt`, `purpose`, `format`,
+  `provider`, `providerOrder`, `seed`, `width`, `height`, `dailyImageBudget`.
+* `GenerateImageTask` (groupe `image`) :
+  - DSL `image { prompt.set(...); purpose.set(...); ... }` ;
+  - CLI `-Pimage.prompt`, `-Pimage.purpose`, `-Pimage.format`,
+    `-Pimage.provider`, `-Pimage.providerOrder`, `-Pimage.width`,
+    `-Pimage.height`, `-Pimage.seed`, `-Pimage.dailyBudget` ;
+  - résolution free-first via `ImageProviderResolver`, génération via
+    `ImageGenerator` + `ImageBudget` ;
+  - sortie déterministe `build/images/image-<hash12>.<ext>` (ou
+    `-Pimage.output`), écriture binaire, message de log provider + taille.
+* `DeriveImageTask` (groupe `image`) : dérivé non destructif via
+  `ImageRasterDeriver` (`centerCropTo` + scale bilinéaire) vers `OG_CARD`
+  (1200×630) ou `THUMBNAIL` (1024×576) ; source par défaut = sortie de
+  `generateImage` ; `-Pimage.derive.purpose|format|output`.
+* Gardes : prompt vide → erreur actionnable ; width sans height → erreur ;
+  purpose/format inconnus → erreur ; provider explicite sans credentials →
+  `no image provider configured`.
+
+== IMG-5 — démarré
+
+* **BDD Cucumber** `src/test/resources/features/image.feature` (6 scénarios
+  `@image`) + `ImageSteps` + `ImageCucumberTestRunner` : fal succès, POST non
+  retenté sur timeout, GET retry 429/503, ordre free-first, budget, dérivé OG.
+* **FT TestKit** `GenerateImageFunctionalTest` (3 tests) : tâches listées,
+  prompt vide actionnable, provider explicite sans credentials.
+* **CI** : `ci/run.sh test` passe de `test ktlintCheck` à `check` (unit +
+  functionalTest + cucumberTest + ktlint).
+
+== Preuves
+
+* `compileKotlin` + `compileTestKotlin` + `compileFunctionalTestKotlin` VERTS.
+* `ktlintMainSourceSetCheck` + `ktlintTestSourceSetCheck` +
+  `ktlintFunctionalTestSourceSetCheck` VERTS.
+* `publishToMavenLocal` VERT ; racine consommateur `./gradlew tasks` voit
+  `generateImage` et `deriveImage`.
+* Tests délégués à la CI (Local = Build, Tests = CI).
+
+== Reste (IMG-5)
+
+* Dogfooding réel (provider gratuit), migration des 217 cards OG Pillow,
+  release/publication `image-plugin 0.0.1` (DAG MEMPHIS + adoption
+  bakery/slider/capsule/document) — prochaine session.
+
+== Backlog / gouvernance
+
+* `BACKLOG.adoc` : IMG-4 ✅ TERMINÉ (S-008) ; IMG-5 🟡 en cours.
+* `INDEX.adoc`, `PROMPT_REPRISE.adoc`, `SESSIONS_HISTORY.adoc`,
+  `TEST_COVERAGE_ANALYSIS.adoc`, racine `AGENTS.adoc` synchronisés.
