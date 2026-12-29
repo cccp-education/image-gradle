@@ -4,7 +4,7 @@
 :icons: font
 :session: 003
 :date: 2026-12-15
-:statut: 🟢 DÉCISIONS ACTÉES (S-003) ; IMG-2 (domaine pur) ✅ LIVRÉ
+:statut: 🟢 DÉCISIONS ACTÉES (S-003 D1→D9, S-006 D10→D16) ; IMG-2 (domaine pur) ✅ LIVRÉ ; IMG-3 cadré (US 3a→3d)
 
 == 1. Objet
 
@@ -283,6 +283,80 @@ remonte que `bakery.image.*` (et le squelette `image-gradle`).
 | D9
 | **ComfyUI** : **enterré** (non intégré, hors scope) ; réévaluable sur demande
   pilote explicite.
+|===
+
+== 4ter. Décisions actées (S-006) — provider fal.ai + politique de retry
+
+Suite à une proposition externe (tâche unique HTTP+JSON pour fal.ai), le
+cadrage tranche : l'idée est gardée, **pas le niveau d'abstraction**. Le
+provider fal entre dans le pool comme 6ᵉ provider, derrière le port IMG-3.
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| D10
+| **fal.ai = 6ᵉ provider, opt-in payant.** Ajouté à D4 en **fin** d'ordre :
+  free-first inchangé (Pollinations → HuggingFace → Qwen-Image → Cloudflare
+  FLUX → Gemini → **fal**). Jamais auto-sélectionné sans clé. Clé par référence
+  d'environnement `FAL_KEY` (pool `_1.._9` possible, D4) — jamais commitée,
+  jamais loggée. Modèle configurable, défaut `fal-ai/flux/schnell`. Endpoint
+  synchrone `https://fal.run/{model}` ; l'API queue (`fal.subscribe`) est
+  hors v1.
+
+| D11
+| **Adapter N2, pas de tâche monolithique.** `FalImageProvider` implémente le
+  port `image.ImageProvider` (IMG-3) ; la tâche Gradle ne porte **aucun**
+  HTTP/JSON. Seam HTTP injectable (`ImageHttp`, fakeable), JSON **typé** via
+  `kotlinx.serialization` — interdiction de `groovy.json.JsonOutput` /
+  `JsonSlurper` dans le code Kotlin. Transport JDK `HttpClient` (pattern
+  bakery) ; **Ktor hors v1** (réservé à une vraie lib multi-providers avec
+  streaming, cf. conseil externe).
+
+| D12
+| **Mapping domaine IMG-2 complet.** `ImageRequest(prompt, dimensions, format,
+  purpose, seed?)` → payload fal (`prompt` + dimensions/`image_size` équivalent
+  modèle + `seed` si supporté) ; réponse `images[].url` → GET binaire →
+  `ImageAsset(format, dimensions, bytes, provider = "fal", prompt)`. Les
+  dimensions, le format et le seed du domaine ne sont **jamais perdus**.
+  Content-type non-image ou `images` vide → `ImageGenerationException`.
+
+| D13
+| **Politique de retry (sûreté facturation).**
+  (a) **POST génération non retentable** : aucun retry automatique après envoi
+  ou timeout — l'image peut déjà être produite et facturée par fal. Une
+  éventuelle exception (échec de connexion prouvé avant envoi) est hors v1.
+  (b) **GET téléchargement idempotent retentable** : retry borné (max 3
+  tentatives, backoff exponentiel borné) sur `IOException`, HTTP 429 et 5xx ;
+  aucun retry sur les autres 4xx. Échec définitif → `ImageGenerationException`
+  avec cause.
+  (c) Toute tentative de génération consume le budget `dailyImageBudget` (D4) ;
+  budget épuisé → fallback/dégradation ou échec explicite, jamais de retry
+  payant.
+
+| D14
+| **Cache key = provider réel résolu + modèle.** Corrige le constat §3.7
+  (`config.provider = "auto"` sous-évaluait la clé) : la clé SHA-256 inclut le
+  provider effectivement résolu et le modèle, donc Pollinations et fal ne
+  partagent jamais une entrée. `FAL_KEY` n'entre jamais dans une clé ni un
+  input de cache (`@Internal` côté tâche).
+
+| D15
+| **Tests : zéro réseau.** L'adapter fal est testé sur le seam HTTP fake :
+  succès POST → GET, POST **non retenté** sur timeout (un seul POST observé),
+  GET retry sur 429/503 puis succès, plafond de retry, `images` vide ou
+  content-type non-image rejeté, HTTP non-2xx, clé lue par env. BDD `@image` et
+  FT TestKit restent cadrés à IMG-4/IMG-5 (D7 inchangé).
+
+| D16
+| **Découpage IMG-3 en 4 US** :
+  IMG-3a port `ImageProvider` + seam HTTP injectable (+ `ImageGenerationException`,
+  câblage `ImageAsset`) + tests fake HTTP ;
+  IMG-3b extraction des 5 providers bakery sur le port (Pollinations free-first,
+  HuggingFace, Qwen-Image, Cloudflare FLUX, Gemini) ;
+  IMG-3c provider **fal** (D10→D15) + tests fake HTTP exhaustifs ;
+  IMG-3d pool de clés `_1.._9`, budget `dailyImageBudget`, fallback, cache
+  provider+modèle, résolution free-first.
 |===
 
 == 5. Sources

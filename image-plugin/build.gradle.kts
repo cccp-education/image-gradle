@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.kotlin.serialization)
     id("com.gradle.plugin-publish") version libs.versions.plugin.publish
     id("education.cccp.build.gradle-plugin") version "0.0.56"
     id("education.cccp.build.publishing") version "0.0.56"
@@ -12,6 +13,7 @@ version = "0.0.1"
 
 dependencies {
     implementation(libs.kotlin.gradle.plugin)
+    implementation(libs.kotlinx.serialization.json)
 }
 
 gradlePlugin {

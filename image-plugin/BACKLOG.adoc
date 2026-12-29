@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-29 (S-005 — CNV-21-2 rollout conventions 0.0.56)
+:last_update: 2026-12-29 (S-007 — IMG-3 TERMINÉ : port ImageProvider, 6 providers, pool/budget/cache)
 
 == EPICs
 
@@ -35,10 +35,11 @@
 | ✅ TERMINÉ (S-003) — 17 unit, `compileKotlin`/`compileTestKotlin` VERTS
 
 | IMG-3
-| Port `ImageProvider` + adapters (Cloudflare, HuggingFace, Gemini, Qwen,
-  Pollinations) extraits de `bakery.image.*` ; pool de clés + budget + dégradation
+| Port `ImageProvider` + seam HTTP injectable + adapters (Cloudflare, HuggingFace,
+  Gemini, Qwen, Pollinations, **fal.ai 6ᵉ provider opt-in payant**) ;
+  pool de clés + budget + dégradation. US IMG-3a→3d
 | 5
-| 🔲 CADRÉ
+| ✅ TERMINÉ (S-007) — 6 providers, 61 nouveaux tests, compile + ktlint VERTS
 
 | IMG-4
 | Tâche `generateImage` (DSL + CLI) + dérivés (cartes OG, miniatures) ;
@@ -97,7 +98,39 @@
 * `compileKotlin` + `validatePlugins` VERTS ; commit `4791848` ; aucun bump,
   aucune publication, surface consommateur non.
 
-== Prochaine session (006)
+== Session 006 — cadrage IMG-3 (fal.ai + politique de retry)
 
-Démarrer **IMG-3** : port `ImageProvider` + adapters (free-first, pool, budget,
-fallback, cache) + tests fake HTTP, en baby-step DDD/TDD/BDD.
+* Décisions **D10→D16** actées (`CADRAGE_EPIC_IMG.adoc` §4ter).
+* **fal.ai** = 6ᵉ provider **opt-in payant** (`FAL_KEY`, fin de l'ordre
+  free-first inchangé, jamais auto-sélectionné sans clé, modèle configurable).
+* **Architecture** : `FalImageProvider : ImageProvider` (adapter N2, seam HTTP
+  injectable, JSON typé `kotlinx.serialization`, JDK `HttpClient` ; pas de
+  `groovy.json`, pas de Ktor en v1). La tâche Gradle ne porte aucun HTTP/JSON.
+* **Retry** : POST génération **non retentable** (facturation possible après
+  timeout) ; GET téléchargement **retry borné** (3 tentatives, backoff, sur
+  `IOException`/429/5xx).
+* **Domaine IMG-2 respecté** : dimensions, format, seed transmis ; cache key =
+  provider résolu + modèle ; `FAL_KEY` jamais dans le cache.
+* US cadrées : **IMG-3a** port + seam HTTP ; **IMG-3b** 5 providers bakery ;
+  **IMG-3c** provider fal + tests fake HTTP ; **IMG-3d** pool de clés, budget,
+  fallback, cache.
+
+== Session 007 — IMG-3 TERMINÉ (IMG-3a→3d)
+
+* **IMG-3a** : `ImageProvider`, `ImageGenerationException`, `ImageHttp` +
+  `JavaImageHttp`, `ImageGenerator`, `ProviderKeyPool`, `ImageBudget`,
+  `ImageCacheKey`.
+* **IMG-3b** : 5 providers (Pollinations, HuggingFace + Qwen partagés,
+  Cloudflare FLUX, Gemini) + `ImageProviderResolver` free-first.
+* **IMG-3c** : `FalImageProvider` — POST non retentable, GET retry borné
+  (3 tentatives, backoff, 429/5xx/IO), `FAL_KEY`, `image_size` + `seed`.
+* **IMG-3d** : pool `_1.._9`, budget consommé par tentative, cache key
+  provider+modèle, fallback ordonné.
+* Preuves : `compileKotlin`/`compileTestKotlin` + `ktlint` VERTS ; 61 nouveaux
+  tests (80 total) ; zéro réseau (FakeImageHttp). Rapport
+  `.agents/sessions/007-img3-provider-port-adapters.adoc`.
+
+== Prochaine session (008)
+
+**IMG-4** : tâche `generateImage` (DSL + CLI) + dérivés (cartes OG, miniatures) ;
+bakery devient 1er consommateur.

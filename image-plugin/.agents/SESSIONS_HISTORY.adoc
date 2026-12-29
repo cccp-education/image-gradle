@@ -73,3 +73,32 @@ Adoption `conventions-plugin` `0.0.32 → 0.0.56` (5 pins dans
 `compileKotlin` + `validatePlugins` VERTS ; commit `4791848` ; aucun bump,
 aucune publication, surface consommateur non. Rapport
 `.agents/sessions/005-cnv-21-2-rollout-conventions-0.0.56.adoc`.
+
+'''
+
+== Session 006 — cadrage IMG-3 : fal.ai + politique de retry (2026-12-29)
+
+Décisions **D10→D16** (`CADRAGE_EPIC_IMG.adoc` §4ter) : fal.ai = 6ᵉ provider
+**opt-in payant** (`FAL_KEY`, fin de l'ordre free-first inchangé) ; adapter N2
+`FalImageProvider : ImageProvider` (seam HTTP injectable, JSON typé
+`kotlinx.serialization`, JDK `HttpClient`, pas de `groovy.json`, pas de Ktor v1) ;
+politique de retry (POST génération **non retentable** — facturation, GET
+téléchargement retry borné 429/5xx/IO) ; cache key = provider résolu + modèle ;
+US **IMG-3a→3d**. Backlog + INDEX + PROMPT_REPRISE synchronisés. Gouvernance
+seule, aucun code, aucun bump. Rapport
+`.agents/sessions/006-cadrage-fal-provider.adoc`.
+
+'''
+
+== Session 007 — IMG-3 TERMINÉ : port ImageProvider, 6 providers, pool/budget/cache (2026-12-29)
+
+**IMG-3a→3d livrés** : port `ImageProvider` + `ImageGenerationException` + seam
+`ImageHttp`/`JavaImageHttp` + `ImageGenerator` + `ProviderKeyPool` + `ImageBudget`
++ `ImageCacheKey` ; 5 providers bakery (Pollinations, HuggingFace/Qwen partagés,
+Cloudflare FLUX, Gemini) + **fal.ai** (`FalImageProvider` : POST génération
+**non retentable**, GET téléchargement retry borné 3 tentatives 429/5xx/IO,
+`FAL_KEY`) ; `ImageProviderResolver` free-first. `kotlinx.serialization` 1.7.3
+ajouté (JSON typé, zéro `groovy.json`, zéro Ktor). `compileKotlin` +
+`compileTestKotlin` + `ktlint` VERTS, **61 nouveaux tests** (80 total), zéro
+réseau (`FakeImageHttp`). Rapport
+`.agents/sessions/007-img3-provider-port-adapters.adoc`.

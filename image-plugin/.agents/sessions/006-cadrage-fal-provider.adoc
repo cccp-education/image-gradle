@@ -1,0 +1,60 @@
+= Session 006 — cadrage IMG-3 : provider fal.ai + politique de retry
+:session: 006
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — gouvernance seule, aucun code, aucun bump
+:epic: IMG (GBL-015)
+
+== Objectif
+
+Une proposition externe fournissait une tâche Gradle monolithique pour générer
+une image via fal.ai (POST `fal.run`, JSON Groovy, téléchargement) et conseillait
+des retries prudents. Décider ce qui entre dans le borough et cadrer IMG-3.
+
+== Décisions actées (D10→D16)
+
+Ajoutées dans `.agents/CADRAGE_EPIC_IMG.adoc` §4ter :
+
+* **D10** — fal.ai = 6ᵉ provider **opt-in payant** (`FAL_KEY` par env, fin de
+  l'ordre free-first inchangé, jamais auto-sélectionné sans clé, modèle
+  configurable, défaut `fal-ai/flux/schnell`, endpoint synchrone
+  `https://fal.run/{model}`, API queue hors v1).
+* **D11** — **adapter N2** `FalImageProvider : ImageProvider`, seam HTTP
+  injectable fakeable, JSON typé `kotlinx.serialization`, JDK `HttpClient` ;
+  interdiction `groovy.json`, Ktor hors v1 ; la tâche Gradle ne porte aucun
+  HTTP/JSON.
+* **D12** — mapping complet du domaine IMG-2 (`ImageRequest` dimensions/format/
+  seed → payload → `ImageAsset` provider `fal`), content-type non-image ou
+  `images` vide → `ImageGenerationException`.
+* **D13** — politique de retry : **POST génération non retentable** (image
+  possiblement déjà produite/facturée après timeout) ; **GET téléchargement
+  retry borné** (max 3 tentatives, backoff, `IOException`/429/5xx) ; toute
+  tentative consume `dailyImageBudget`.
+* **D14** — cache key = provider résolu + modèle (corrige le constat §3.7) ;
+  `FAL_KEY` jamais dans une clé/input (`@Internal` côté tâche).
+* **D15** — tests zéro réseau sur seam HTTP fake (succès POST→GET, POST non
+  retenté sur timeout, GET retry 429/503 puis succès, plafond, réponses
+  invalides, HTTP non-2xx, clé par env).
+* **D16** — découpage IMG-3 en 4 US : **3a** port + seam HTTP ; **3b** 5
+  providers bakery ; **3c** provider fal ; **3d** pool de clés, budget,
+  fallback, cache.
+
+== Backlog / gouvernance
+
+* `BACKLOG.adoc` : IMG-3 🟡 CADRÉ (S-006), section détaillée ajoutée, prochaine
+  session = IMG-3a.
+* `.agents/INDEX.adoc` : statut S-006, roadmap IMG-3, entrée session.
+* `PROMPT_REPRISE.adoc` : session 006 close, mission 007 = IMG-3a.
+* `.agents/SESSIONS_HISTORY.adoc` + `.agents/TEST_COVERAGE_ANALYSIS.adoc`
+  synchronisés.
+* Racine `AGENTS.adoc` : ligne Dakar mise à jour.
+
+== Preuves
+
+* Gouvernance seule : aucun fichier source, aucun test, aucun build.
+* Zéro secret (vérifié `grep`).
+* Surface consommateur : **non** ; aucun bump, aucune publication.
+
+== Prochaine session (007)
+
+IMG-3a : port `ImageProvider` + seam HTTP injectable + `ImageGenerationException`
++ tests fake HTTP, baby-step DDD/TDD/BDD.

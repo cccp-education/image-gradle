@@ -1,0 +1,82 @@
+= Session 007 — IMG-3 livré : port ImageProvider, 6 providers, pool/budget/cache
+:session: 007
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — IMG-3a→3d livrés, compile + ktlint VERTS (tests = CI)
+:epic: IMG (GBL-015)
+
+== Objectif
+
+Consommer le backlog cadré en S-006 : livrer **IMG-3** (port `ImageProvider` +
+seam HTTP + adapters + pool/budget/fallback/cache) en baby-step DDD/TDD/BDD,
+dont le provider **fal.ai** (D10→D16).
+
+== Livré
+
+=== IMG-3a — port + seam HTTP (domaine `image`)
+
+* `ImageProvider` (port), `ImageGenerationException`.
+* `image.provider.ImageHttp` + `ImageHttpResponse` + `JavaImageHttp` (JDK
+  `HttpClient`).
+* `ImageGenerator` (essaie les providers dans l'ordre, premier succès, agrège
+  les échecs, budget injectable).
+* `ProviderKeyPool` (`BASE`, `BASE_1`..`BASE_9`, round-robin).
+* `ImageBudget` (quota quotidien thread-safe).
+* `ImageCacheKey` (SHA-256, provider résolu + modèle inclus — D14).
+
+=== IMG-3b — 5 providers extraits de bakery sur le port
+
+* `PollinationsImageProvider` (free-first, GET encodé).
+* `HfInferenceImageProvider` + `HuggingFaceImageProvider` + `QwenImageProvider`
+  (partage seuil à 2, JSON typé `kotlinx.serialization`).
+* `CloudflareFluxProvider` (base64, `result.image`).
+* `GeminiImageProvider` (`inlineData` + `inline_data`, base64).
+* `ImageProviderResolver` : ordre free-first `pollinations → huggingface →
+  qwen-image → cloudflare-flux → gemini → fal`, saute un provider sans
+  credentials, env names configurables, `ImageProvidersConfig`.
+
+=== IMG-3c — provider fal.ai (D10→D15)
+
+* `FalImageProvider` : POST `https://fal.run/{model}` (`Authorization: Key ...`,
+  `prompt` + `image_size {width,height}` + `seed`), parse `images[].url`,
+  GET binaire, `ImageAsset` avec le domaine IMG-2 (dimensions/format/prompt).
+* **POST génération non retentable** : IOException/timeout/HTTP error →
+  `ImageGenerationException` immédiat (un seul POST observé).
+* **GET téléchargement retentable** : max 3 tentatives, backoff exponentiel
+  borné (250 ms puis 500 ms), sur `IOException`, 429 et 5xx uniquement ;
+  aucun retry sur 404 ou réponse non-image.
+* Modèle par défaut `fal-ai/flux/schnell`, clé `FAL_KEY` (pool `_1.._9`).
+
+=== IMG-3d — pool, budget, fallback, cache
+
+* Résolution free-first + clé par env, `FAL_KEY` jamais dans une clé/input.
+* `ImageBudget` consommé par tentative dans `ImageGenerator` ; budget épuisé →
+  arrêt explicite, jamais de retry payant.
+* `ImageCacheKey.forRequest(request, providerId, model)`.
+
+== Build / dépendances
+
+* `kotlinx.serialization` ajouté au catalogue local (`1.7.3`) + plugin
+  `org.jetbrains.kotlin.plugin.serialization` (aligné Kotlin 2.5.0).
+* **Aucun** `groovy.json`, **aucun** Ktor (D11).
+
+== Preuves
+
+* `compileKotlin` + `compileTestKotlin` VERTS (Local = Build).
+* `ktlintMainSourceSetCheck` + `ktlintTestSourceSetCheck` VERTS.
+* 61 nouveaux tests (unit, zéro réseau via `FakeImageHttp`) : domaine 18
+  (cache/clés/budget/générateur) + providers 35 (Pollinations 4, HF/Qwen 6,
+  Cloudflare 6, Gemini 6, fal 13) + résolveur 8. Total 80 tests.
+* Tests non exécutés en local (Local = Build, Tests = CI) ; preuve finale =
+  run CI du commit poussé.
+
+== Backlog / gouvernance
+
+* `BACKLOG.adoc` : IMG-3 ✅ TERMINÉ (S-007) ; prochaine session = IMG-4.
+* `INDEX.adoc`, `PROMPT_REPRISE.adoc`, `SESSIONS_HISTORY.adoc`,
+  `TEST_COVERAGE_ANALYSIS.adoc`, racine `AGENTS.adoc` synchronisés.
+* Surface consommateur : **non** ; aucun bump, aucune publication.
+
+== Prochaine session (008)
+
+**IMG-4** : tâche `generateImage` (DSL + CLI) + dérivés (cartes OG, miniatures) ;
+bakery devient 1er consommateur.

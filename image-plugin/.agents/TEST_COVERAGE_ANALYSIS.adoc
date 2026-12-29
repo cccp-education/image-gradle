@@ -44,3 +44,27 @@
   `cucumberTest` `failOnNoDiscoveredTests = false` (couvert par conventions
   0.0.56). Preuves : `compileKotlin` + `validatePlugins` VERTS (Local = Build).
 * Surface consommateur : non ; aucun bump, aucune publication.
+
+== Session 006 — cadrage IMG-3 fal.ai (gouvernance seule)
+
+* Aucun test ajouté/modifié/supprimé ; aucun code métier modifié.
+* Décisions D10→D16 : adapter `FalImageProvider` à tester sur seam HTTP fake
+  (zéro réseau) en IMG-3c ; politique de retry : POST non retenté, GET retry
+  borné. Preuve : gouvernance seule (`git diff` = .adoc uniquement).
+* Surface consommateur : non ; aucun bump, aucune publication.
+
+== Session 007 — IMG-3 (port, 6 providers, pool/budget/cache)
+
+**61 nouveaux tests unitaires (zéro réseau, `FakeImageHttp`)** :
+- Domaine (18) : `ImageCacheKeyTest` 6 (provider+modèle dans la clé, seed, sha256),
+  `ProviderKeyPoolTest` 4 (env `_1.._9`, round-robin, vide), `ImageBudgetTest` 3,
+  `ImageGeneratorTest` 5 (fallback, agrégation, budget).
+- Providers (35) : `PollinationsImageProviderTest` 4, `HfInferenceImageProviderTest` 6
+  (HuggingFace + Qwen + rotation clés), `CloudflareFluxProviderTest` 6,
+  `GeminiImageProviderTest` 6 (inlineData + inline_data), `FalImageProviderTest` 13
+  (POST non retenté sur timeout/HTTP, GET retry 429/503/IO + backoff + plafond,
+  404 non retenté, réponses invalides, rotation clés).
+- Résolveur (8) : `ImageProviderResolverTest` (ordre free-first avec fal dernier,
+  skip sans credentials, provider explicite, env configurable).
+
+**Compile + ktlint** VERTS (Local = Build) ; tests délégués à la CI.

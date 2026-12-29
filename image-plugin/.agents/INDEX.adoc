@@ -13,7 +13,7 @@
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | 🟡 S-005 — IMG-2 ✅ ; CNV-21-2 conventions 0.0.56 ✅ ; prochaine IMG-3
+| Statut | 🟡 S-007 — IMG-2 ✅ ; IMG-3 ✅ TERMINÉ (6 providers, pool/budget/cache) ; prochaine IMG-4
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -41,7 +41,7 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-1 | Architecture 0124 + squelette Gradle autonome | 3 | ✅ TERMINÉ (S-001)
 | IMG-1b | Cadrage EPIC IMAGE (topo + décisions) | 2 | ✅ TERMINÉ (S-003 — 9 décisions §4bis)
 | IMG-2 | Domaine pur `image` (request/asset/format/dérivés) | 5 | ✅ TERMINÉ (S-003 — 17 unit)
-| IMG-3 | Port `ImageProvider` + adapters extraits de bakery + pool/budget | 5 | 🔲 CADRÉ
+| IMG-3 | Port `ImageProvider` + adapters bakery + pool/budget ; **fal.ai 6ᵉ provider opt-in** + retry (D10→D16) | 5 | ✅ TERMINÉ (S-007 — 6 providers, 61 tests) |
 | IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | 🔲 CADRÉ
 | IMG-5 | BDD + dogfooding réel + migration OG + release | 5 | 🔲 CADRÉ
 |===
@@ -84,3 +84,7 @@ image-gradle/                  ← racine consommateur (dogfood)
   (`.agents/sessions/004-ci-manuelle.adoc`).
 * **S-005** — CNV-21-2 : rollout conventions 0.0.56 (5 pins, bloc cucumber retiré,
   commit `4791848`) (`.agents/sessions/005-cnv-21-2-rollout-conventions-0.0.56.adoc`).
+* **S-006** — cadrage IMG-3 : fal.ai 6ᵉ provider opt-in + politique de retry
+  (D10→D16, US 3a→3d) (`.agents/sessions/006-cadrage-fal-provider.adoc`).
+* **S-007** — IMG-3 TERMINÉ (IMG-3a→3d) : port + seam HTTP, 6 providers,
+  pool/budget/cache, fal non-retry POST / retry GET (`.agents/sessions/007-img3-provider-port-adapters.adoc`).

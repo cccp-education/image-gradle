@@ -1,59 +1,51 @@
-= PROMPT_REPRISE — image-gradle — Session 005 (close) — CNV-21-2 conventions 0.0.56
-:session: 6
+= PROMPT_REPRISE — image-gradle — Session 007 (close) — IMG-3 TERMINÉ
+:session: 8
 :date: 2026-12-29
-:etat: ✅ S-005 — rollout conventions 0.0.56 (5 pins, bloc cucumber retiré, commit `4791848`, aucun bump/publication)
-:epic_actif: IMG (GBL-015) — IMG-2 ✅
-:epic_suivant: IMG-3 — port `ImageProvider` + adapters (free-first, pool, budget, fallback, cache) + tests fake HTTP
+:etat: ✅ S-007 — IMG-3a→3d livrés (port, 6 providers, pool/budget/cache, fal.ai), compile + ktlint VERTS
+:epic_actif: IMG (GBL-015) — IMG-2 ✅ ; IMG-3 ✅ TERMINÉ
+:epic_suivant: IMG-4 — tâche `generateImage` (DSL + CLI) + dérivés + bakery 1er consommateur
 
-== Session 005 terminée — CNV-21-2 rollout conventions 0.0.56
+== Session 007 terminée — IMG-3 livré
 
-* `image-plugin/build.gradle.kts` : 5 pins `0.0.32 → 0.0.56` (`gradle-plugin`,
-  `publishing`, `lint`, `functional-test`, `cucumber`).
-* Suppression du bloc `cucumberTest` `failOnNoDiscoveredTests = false`
-  (redondant, couvert par `conventions 0.0.56`).
-* Preuves : `compileKotlin` + `validatePlugins` VERTS (Local = Build).
-* Commit `4791848` déjà poussé. Aucun bump, aucune publication, surface non.
-* Rapport `.agents/sessions/005-cnv-21-2-rollout-conventions-0.0.56.adoc`.
+* **IMG-3a** : `ImageProvider`, `ImageGenerationException`, `ImageHttp` +
+  `JavaImageHttp`, `ImageGenerator`, `ProviderKeyPool`, `ImageBudget`,
+  `ImageCacheKey`.
+* **IMG-3b** : 5 providers (Pollinations free-first, HuggingFace + Qwen partagés,
+  Cloudflare FLUX, Gemini) + `ImageProviderResolver` free-first.
+* **IMG-3c** : `FalImageProvider` — POST génération **non retentable**
+  (timeout/HTTP → `ImageGenerationException`), GET téléchargement retry borné
+  (3 tentatives, backoff, 429/5xx/IO), `FAL_KEY`, `image_size` + `seed`.
+* **IMG-3d** : pool `_1.._9`, budget par tentative, cache key provider+modèle,
+  fallback ordonné.
+* **Dépendances** : `kotlinx.serialization` 1.7.3 + plugin serialization ;
+  zéro `groovy.json`, zéro Ktor.
+* **Preuves** : `compileKotlin` + `compileTestKotlin` + `ktlint` VERTS ;
+  61 nouveaux tests (80 total), zéro réseau (`FakeImageHttp`) ; tests délégués
+  à la CI (Local = Build).
+* Rapport `.agents/sessions/007-img3-provider-port-adapters.adoc`.
+* Cadrage S-006 : `.agents/CADRAGE_EPIC_IMG.adoc` §4ter (D10→D16).
 
-== Session 004 terminée — CI de validation en manuel (vague S-430)
+== Sessions précédentes (résumé)
 
-* `.github/workflows/test.yml` : déclencheur `workflow_dispatch` seul.
-* Les workflows de déploiement conservent `push` filtré (`paths` / `paths-ignore`).
+* **S-006** — cadrage IMG-3 : fal.ai 6ᵉ provider opt-in + politique de retry.
+* **S-005** — CNV-21-2 : rollout conventions 0.0.56 (5 pins, commit `4791848`).
+* **S-004** — CI de validation en manuel (`workflow_dispatch`, vague S-430).
+* **S-003** — décisions IMG-1b (D1→D9) + IMG-2 domaine pur (17 unit).
+* **S-002** — topo de l'existant (bakery `BKY-ARTICLE-IMAGES`, 217 cards
+  Pillow, ComfyUI, écarts cadrage ↔ code).
+* **S-001** — architecture 0124 (racine consommateur + `image-plugin/`).
+* **S-000** — bootstrap gouvernance + licence Apache 2.0.
 
-== Session 003 terminée — décisions IMG-1b + IMG-2 (domaine pur)
+== Prochaine mission (session 008)
 
-* Décisions D1→D9 dans `CADRAGE_EPIC_IMG.adoc` **§4bis**.
-* Domaine `image` : `ImageFormat`, `ImageDimensions` (+ `centerCropTo`),
-  `ImageCrop`, `ImagePurpose`, `ImageRequest`, `ImageAsset` ; 17 unit.
-* Preuve : `compileKotlin` + `compileTestKotlin` VERTS ; CI verte `49573335365`.
-* Rapport `.agents/sessions/003-img2-domaine-pur.adoc`.
-
-== Session 002 terminée — topo « génération d'image » ajouté au cadrage
-
-* Recherche workspace complète (code, tests, rapports, assets, sites, datasets).
-* **Travail existant identifié** :
-  - bakery `BKY-ARTICLE-IMAGES` (S-284→S-287, 5/5 + option Qwen) : **5
-    providers** (Cloudflare FLUX, HuggingFace, Gemini, Qwen-Image, Pollinations),
-    pipeline `generateArticleImages`, cache/manifeste, tests (31 unit + 2 FT +
-    4 BDD), dogfooding Pollinations 2/2 ;
-  - cheroliv.com : **217 cards OG Pillow 1200×630** (script hors dépôt) sur le
-    **même chemin** `assets/og-images/…` que bakery (collision) ;
-  - ComfyUI Docker CPU exploré (S-292, non intégré) ; révisions abandonnées.
-* `.agents/CADRAGE_EPIC_IMG.adoc` créé : inventaire, écarts cadrage ↔ code,
-  9 questions à trancher.
-* Zéro code, zéro test, zéro publication, zéro secret.
-
-== Prochaine mission (session 006)
-
-. Démarrer **IMG-3** (port `ImageProvider` + adapters extraits de bakery, pool
-   de clés + budget + fallback + cache, tests fake HTTP) en baby-step
-   DDD/TDD/BDD.
+. Démarrer **IMG-4** : tâche `generateImage` (DSL + CLI) + dérivés (cartes OG,
+   miniatures) ; bakery devient 1er consommateur, en baby-step DDD/TDD/BDD.
 
 == Rappels
 
 - Architecture 0124 : le root **consomme**, `image-plugin/` **se build**.
 - Licence Apache 2.0, English only dans le code.
-- Local = Build, Tests = CI ; zéro secret.
+- Local = Build, Tests = CI ; zéro secret (`FAL_KEY` par env uniquement).
 - Extraction à 2 consommateurs (doctrine S-195) — bakery + image-gradle (puis
   slider/capsule/document).
 
