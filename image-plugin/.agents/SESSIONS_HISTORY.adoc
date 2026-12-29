@@ -115,3 +115,5 @@ total). **IMG-5 (début)** : feature `image.feature` 6 scénarios `@image` +
 steps + runner Cucumber, FT TestKit 3 tests, `ci/run.sh test` = `./gradlew
 check`. Compile ×3 + ktlint ×3 VERTS ; `publishToMavenLocal` + racine `tasks`
 VERTS. Rapport `.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`.
+
+[2026-12-29] Session 009 — **CNV-21-4 rollout settings plugin `build.workspace`** : `settings.gradle.kts` factorisé (conventions `0.0.57`, catalogue `0.0.268`, `workspaceConventions`), plugins conventions sans version ; compileKotlin + compileTestKotlin + ktlintCheck + validatePlugins VERTS ; aucun bump/publication ; surface consommateur non modifiée. Rapport `.agents/sessions/009-cnv-21-4-settings-plugin-rollout.adoc`.

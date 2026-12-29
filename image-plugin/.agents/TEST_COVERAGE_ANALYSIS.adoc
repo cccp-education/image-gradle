@@ -85,3 +85,7 @@
 retenté sur timeout, GET retry 429/503, ordre free-first, budget, dérivé OG).
 **FT TestKit** : `GenerateImageFunctionalTest` 3 tests (tâches, prompt vide,
 provider sans credentials). **CI** : `ci/run.sh test` exécute `./gradlew check`.
+
+== Session 009 — CNV-21-4 rollout settings plugin build.workspace
+
+* Aucun test modifié.

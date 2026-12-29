@@ -43,3 +43,7 @@
   retiré (couvert par conventions 0.0.56). `compileKotlin` + `validatePlugins`
   VERTS ; commit `4791848` ; aucun bump/publication, surface non. Rapport
   `.agents/sessions/005-cnv-21-2-rollout-conventions-0.0.56.adoc`.
+
+== Session 009 — CNV-21-4 rollout settings plugin build.workspace
+
+* Settings plugin 0.0.57 + catalogue 0.268, compiles + ktlint + validatePlugins VERTS.
