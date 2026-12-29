@@ -92,9 +92,9 @@ class ImageSteps(
         world.http.enqueue(imageResponse(status = status))
     }
 
-    @Given("the generation call fails with an I/O timeout")
-    fun theGenerationTimesOut() {
-        world.http.enqueueFailure(IOException("request timed out"))
+    @Given("the generation call fails with {string}")
+    fun theGenerationTimesOut(reason: String) {
+        world.http.enqueueFailure(IOException(reason))
     }
 
     @When("I generate an image for {string}")
