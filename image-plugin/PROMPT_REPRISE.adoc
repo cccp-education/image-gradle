@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — image-gradle — Session 007 (close) — IMG-3 TERMINÉ
 :session: 8
 :date: 2026-12-29
-:etat: ✅ S-007 — IMG-3a→3d livrés (port, 6 providers, pool/budget/cache, fal.ai), compile + ktlint VERTS
+:etat: ✅ S-007 — IMG-3a→3d livrés (port, 6 providers, pool/budget/cache, fal.ai), CI verte `52448872407` (commit `64ba618`)
 :epic_actif: IMG (GBL-015) — IMG-2 ✅ ; IMG-3 ✅ TERMINÉ
 :epic_suivant: IMG-4 — tâche `generateImage` (DSL + CLI) + dérivés + bakery 1er consommateur
 
@@ -20,8 +20,8 @@
 * **Dépendances** : `kotlinx.serialization` 1.7.3 + plugin serialization ;
   zéro `groovy.json`, zéro Ktor.
 * **Preuves** : `compileKotlin` + `compileTestKotlin` + `ktlint` VERTS ;
-  61 nouveaux tests (80 total), zéro réseau (`FakeImageHttp`) ; tests délégués
-  à la CI (Local = Build).
+  61 nouveaux tests (80 total), zéro réseau (`FakeImageHttp`) ; **CI verte
+  `52448872407`** (commit `64ba618`, `workflow_dispatch` manuel).
 * Rapport `.agents/sessions/007-img3-provider-port-adapters.adoc`.
 * Cadrage S-006 : `.agents/CADRAGE_EPIC_IMG.adoc` §4ter (D10→D16).
 

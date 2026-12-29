@@ -66,8 +66,9 @@ dont le provider **fal.ai** (D10→D16).
 * 61 nouveaux tests (unit, zéro réseau via `FakeImageHttp`) : domaine 18
   (cache/clés/budget/générateur) + providers 35 (Pollinations 4, HF/Qwen 6,
   Cloudflare 6, Gemini 6, fal 13) + résolveur 8. Total 80 tests.
-* Tests non exécutés en local (Local = Build, Tests = CI) ; preuve finale =
-  run CI du commit poussé.
+* Tests non exécutés en local (Local = Build, Tests = CI).
+* **CI verte `52448872407`** (commit `64ba618`, `workflow_dispatch` manuel,
+  job `Build & Test (unit + ktlint)` 1m26s — `./gradlew test` + ktlint).
 
 == Backlog / gouvernance
 

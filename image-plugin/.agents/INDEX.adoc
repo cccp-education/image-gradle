@@ -87,4 +87,5 @@ image-gradle/                  ← racine consommateur (dogfood)
 * **S-006** — cadrage IMG-3 : fal.ai 6ᵉ provider opt-in + politique de retry
   (D10→D16, US 3a→3d) (`.agents/sessions/006-cadrage-fal-provider.adoc`).
 * **S-007** — IMG-3 TERMINÉ (IMG-3a→3d) : port + seam HTTP, 6 providers,
-  pool/budget/cache, fal non-retry POST / retry GET (`.agents/sessions/007-img3-provider-port-adapters.adoc`).
+  pool/budget/cache, fal non-retry POST / retry GET, CI verte `52448872407`
+  (`.agents/sessions/007-img3-provider-port-adapters.adoc`).

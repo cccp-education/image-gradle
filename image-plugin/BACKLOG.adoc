@@ -127,7 +127,8 @@
 * **IMG-3d** : pool `_1.._9`, budget consommé par tentative, cache key
   provider+modèle, fallback ordonné.
 * Preuves : `compileKotlin`/`compileTestKotlin` + `ktlint` VERTS ; 61 nouveaux
-  tests (80 total) ; zéro réseau (FakeImageHttp). Rapport
+  tests (80 total) ; zéro réseau (FakeImageHttp) ; **CI verte `52448872407`**
+  (commit `64ba618`). Rapport
   `.agents/sessions/007-img3-provider-port-adapters.adoc`.
 
 == Prochaine session (008)

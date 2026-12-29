@@ -68,3 +68,5 @@
   skip sans credentials, provider explicite, env configurable).
 
 **Compile + ktlint** VERTS (Local = Build) ; tests délégués à la CI.
+* **Preuve CI verte `52448872407`** (commit `64ba618`, job `Build & Test
+  (unit + ktlint)` 1m26s, `./gradlew test` + ktlint).
