@@ -45,7 +45,8 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-3 | Port `ImageProvider` + adapters bakery + pool/budget ; **fal.ai 6ᵉ provider opt-in** + retry (D10→D16) | 5 | ✅ TERMINÉ (S-007 — 6 providers, 61 tests) |
 | IMG-4 | Tâche `generateImage` + dérivés ; bakery 1er consommateur | 5 | ✅ TERMINÉ (S-008 — DSL/CLI + dérivés ; adoption bakery en IMG-5) |
 | IMG-5 | BDD + dogfooding réel + migration OG | 5 | ✅ TERMINÉ (S-010 — migration no-op 217/217 conformes) |
-| IMG-6 | Release `image-plugin` (Central+Portal, tag, DAG MEMPHIS) + adoption | 5 | 🟡 EN COURS (S-011 — 0.0.2 publié Central+Portal+tag ; reste MEMPHIS + adoption) |
+| IMG-6 | Release `image-plugin` (Central+Portal, tag, DAG MEMPHIS) + adoption | 5 | 🟡 EN COURS (S-013 — 0.0.2 publié + MEMPHIS 0.0.269 ; adoption bakery en cours) |
+| IMG-7 | Banques d'images libres (CC / royalty-free) — zéro génération | 5 | 🔲 CADRÉ (S-013 — `.agents/CADRAGE_EPIC_IMG_BANKS.adoc`) |
 |===
 
 == Cadrage

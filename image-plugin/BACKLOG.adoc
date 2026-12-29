@@ -58,10 +58,17 @@
 | Release `image-plugin` (Central + Portal, tag, DAG MEMPHIS catalogue/BOM +
   `sources.yml`) + adoption bakery/slider/capsule/document
 | 5
-| 🟡 EN COURS (S-012) — 0.0.2 publié Central (propagation 200) + Portal + tag
-  `v0.0.2` ; **MEMPHIS 0.0.269 fait** (catalogue/BOM + provenance + train,
-  bundle `7af7b7a4`, tag `v0.0.269`) ; reste **adoption** bakery/slider/
-  capsule/document
+| 🟡 EN COURS (S-013) — 0.0.2 publié Central + Portal + tag `v0.0.2` ;
+  MEMPHIS 0.0.269 fait ; **adoption bakery en cours** (puis slider/capsule/
+  document)
+
+| IMG-7
+| **Banques d'images libres (CC / royalty-free) — zéro génération** : port
+  `ImageBank` distinct de `ImageProvider`, Openverse/Wikimedia/Unsplash/
+  Pexels/Pixabay, `LicensePolicy` + sidecar d'attribution, tâche `sourceImage`
+  (DSL/CLI)
+| 5
+| 🔲 CADRÉ (S-013) — `.agents/CADRAGE_EPIC_IMG_BANKS.adoc` (US 7a→7d)
 |===
 
 == Constat d'ouverture (S-000)
@@ -202,3 +209,7 @@ Finir **IMG-6** : adoption **bakery** (1er consommateur — remplacer
 `bakery.image.provider.*` par `image.ImageProvider`, `generateArticleImages`
 délègue, `OG_CARD` 1200×630), puis slider/capsule/document via
 `ws.versions.image-plugin`.
+
+Puis **IMG-7** (cadré `.agents/CADRAGE_EPIC_IMG_BANKS.adoc`) : sourcing dans
+les banques Creative Commons / royalty-free sans génération IA (port
+`ImageBank`, `LicensePolicy`, sidecar d'attribution, tâche `sourceImage`).

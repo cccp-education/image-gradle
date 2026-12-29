@@ -1,0 +1,70 @@
+= Cadrage — EPIC IMG-7 : banques d'images libres (CC / royalty-free) — zéro génération
+:session: 013
+:date: 2026-12-29
+:statut: 🟡 CADRÉ — demande pilote explicite (sourcer sans générer d'image)
+
+== Objet
+
+Ajouter à `image-gradle` une capacité de **sourcing d'images existantes** dans des
+banques **Creative Commons / domaine public / royalty-free**, **sans génération
+IA** (zéro coût de génération, zéro prompt). Distinct de la génération :
+`ImageProvider` reste le port de génération ; le sourcing utilise un **port
+dédié `ImageBank`** (recherche → candidats → licence → téléchargement).
+
+== Décisions actées
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| B1
+| **Deux ports distincts** : `ImageProvider` (génération) vs `ImageBank`
+  (recherche d'images existantes). Aucune banque ne passe par un LLM ni par
+  `ImageProvider`. `ImageNormalizer` (dimensions/format) reste partagé.
+
+| B2
+| **Domaine pur `image.bank`** : `ImageSourceQuery` (texte, `ImagePurpose`,
+  `ImageDimensions`, langue, filtres), `StockImageCandidate` (id, banque,
+  titre, auteur, page source, URL téléchargement, dimensions, `ImageLicense`),
+  `ImageLicense` (`CC0`, `PUBLIC_DOMAIN`, `CC_BY`, `CC_BY_SA`, `ROYALTY_FREE`)
+  + `LicensePolicy` (filtre commercial/attribution, exige ou non une
+  attribution, refuse NC/ND par défaut).
+
+| B3
+| **Banques ciblées (adapters N2, seam HTTP injectable fakeable)** :
+  **Openverse** (agrégateur CC, sans clé), **Wikimedia Commons** (API, sans
+  clé), **Unsplash**, **Pexels**, **Pixabay** (clés par env
+  `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`, `PIXABAY_API_KEY`) ; option
+  domaine public NASA/ESA. Zéro clé commitée, zéro secret dans les inputs de
+  cache (`@Internal`).
+
+| B4
+| **Tâche `sourceImage`** (DSL + CLI, symétrique de `generateImage`) :
+  requête → résolution des banques (ordre configurable, sans clé → skip) →
+  premier candidat compatible `LicensePolicy` → téléchargement → normalisation
+  dimensions/format → `ImageAsset` + **sidecar d'attribution** (JSON :
+  auteur, licence, URL licence, URL source, banque, id) → cache par clé
+  `banque + id + purpose + dimensions + format` (Économie d'encre : skip si
+  déjà téléchargé). `-Pimage.source.query`, `-Pimage.source.bank`, etc.
+
+| B5
+| **Conformité licence** : `LicensePolicy` refuse par défaut NC/ND ; toute
+  licence exigeant attribution produit le sidecar obligatoire (auteur + URL
+  source + licence) ; la garde échoue explicitement si l'attribution manque.
+  Aucune image n'est utilisée sans licence vérifiable.
+
+| B6
+| **Tests zéro réseau** sur seam HTTP fake (recherche, filtre licence,
+  téléchargement, normalisation, sidecar, cache, fallback multi-banques) ;
+  BDD `@image @bank` ; FT TestKit ; dogfooding réel sur un site (cards OG /
+  illustrations) avec banque gratuite.
+|===
+
+== Découpage US (~5 pts)
+
+* **IMG-7a** — domaine pur `image.bank` + `LicensePolicy` + tests unit.
+* **IMG-7b** — port `ImageBank` + seam HTTP + adapters Openverse/Wikimedia
+  (sans clé) puis Unsplash/Pexels/Pixabay (clés env) + tests fake HTTP.
+* **IMG-7c** — tâche `sourceImage` (DSL/CLI) + résolution/fallback + cache +
+  sidecar d'attribution + FT.
+* **IMG-7d** — BDD `@image @bank` + doc + dogfooding réel.
