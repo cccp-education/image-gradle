@@ -25,7 +25,7 @@ private const val HASH_LENGTH = 12
  *  - `deriveImage` — non-destructive derivative (OG card, thumbnail) of the
  *    generated asset.
  */
-class ImagePlugin : Plugin<Project> {
+public class ImagePlugin : Plugin<Project> {
     override fun apply(project: Project) {
         val extension = project.extensions.create("image", ImageExtension::class.java)
         configureDefaults(extension)

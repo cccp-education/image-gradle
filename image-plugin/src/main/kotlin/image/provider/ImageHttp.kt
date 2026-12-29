@@ -16,32 +16,32 @@ internal object HttpStatus {
     fun isSuccess(status: Int): Boolean = status in SUCCESS_MIN..SUCCESS_MAX
 }
 
-data class ImageHttpResponse(
-    val status: Int,
-    val body: ByteArray,
-    val contentType: String,
-    val headers: Map<String, String> = emptyMap(),
+public data class ImageHttpResponse(
+    public val status: Int,
+    public val body: ByteArray,
+    public val contentType: String,
+    public val headers: Map<String, String> = emptyMap(),
 )
 
-fun ImageHttpResponse.header(name: String): String? {
+public fun ImageHttpResponse.header(name: String): String? {
     val entry = headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }
     return entry?.value
 }
 
-interface ImageHttp {
-    fun get(
+public interface ImageHttp {
+    public fun get(
         url: String,
         headers: Map<String, String> = emptyMap(),
     ): ImageHttpResponse
 
-    fun postJson(
+    public fun postJson(
         url: String,
         headers: Map<String, String> = emptyMap(),
         body: String,
     ): ImageHttpResponse
 }
 
-class JavaImageHttp(
+public class JavaImageHttp(
     timeoutSeconds: Long = 60,
 ) : ImageHttp {
     private val client =

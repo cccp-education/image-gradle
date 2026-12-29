@@ -20,42 +20,42 @@ import org.gradle.work.DisableCachingByDefault
 import java.io.File
 
 @DisableCachingByDefault(because = "Searches external image banks; attribution sidecar tracks provenance")
-abstract class SourceImageTask : DefaultTask() {
+public abstract class SourceImageTask : DefaultTask() {
     @get:Input
-    abstract val query: Property<String>
+    public abstract val query: Property<String>
 
     @get:Input
-    abstract val purpose: Property<String>
+    public abstract val purpose: Property<String>
 
     @get:Input
-    abstract val bankName: Property<String>
+    public abstract val bankName: Property<String>
 
     @get:Input
-    abstract val bankOrder: ListProperty<String>
+    public abstract val bankOrder: ListProperty<String>
 
     @get:Input
-    abstract val unsplashUtmSource: Property<String>
+    public abstract val unsplashUtmSource: Property<String>
 
     @get:Input
-    abstract val unsplashOrderBy: Property<String>
+    public abstract val unsplashOrderBy: Property<String>
 
     @get:Input
-    abstract val unsplashContentFilter: Property<String>
+    public abstract val unsplashContentFilter: Property<String>
 
     @get:Input
-    abstract val unsplashLang: Property<String>
+    public abstract val unsplashLang: Property<String>
 
     @get:OutputFile
-    abstract val output: RegularFileProperty
+    public abstract val output: RegularFileProperty
 
     @get:Internal
-    var http: ImageHttp? = null
+    public var http: ImageHttp? = null
 
     @get:Internal
-    var env: ((String) -> String?)? = null
+    public var env: ((String) -> String?)? = null
 
     @TaskAction
-    fun source() {
+    public fun source() {
         val rawQuery = query.get()
         if (rawQuery.isBlank()) {
             throw GradleException(

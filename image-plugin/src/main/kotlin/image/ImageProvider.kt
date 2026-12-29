@@ -6,8 +6,8 @@ package image
  * Implementations live in `image.provider` and perform the remote call; the
  * domain stays free of transport and JSON concerns.
  */
-interface ImageProvider {
-    val id: String
+public interface ImageProvider {
+    public val id: String
 
-    fun generate(request: ImageRequest): ImageAsset
+    public fun generate(request: ImageRequest): ImageAsset
 }

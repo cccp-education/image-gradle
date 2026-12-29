@@ -1,9 +1,9 @@
 package image
 
 /** Pixel dimensions of an image (strictly positive). */
-data class ImageDimensions(
-    val width: Int,
-    val height: Int,
+public data class ImageDimensions(
+    public val width: Int,
+    public val height: Int,
 ) {
     init {
         require(width > 0) { "width must be positive: $width" }
@@ -11,14 +11,14 @@ data class ImageDimensions(
     }
 
     /** `width / height`. */
-    val aspectRatio: Double get() = width.toDouble() / height.toDouble()
+    public val aspectRatio: Double get() = width.toDouble() / height.toDouble()
 
     /**
      * Center-crops this source to [target]'s aspect ratio (the same geometry as
      * the bakery engine). It never scales: it returns the source region that
      * covers the target ratio, centred, for a renderer to resize afterwards.
      */
-    fun centerCropTo(target: ImageDimensions): ImageCrop {
+    public fun centerCropTo(target: ImageDimensions): ImageCrop {
         val targetRatio = target.aspectRatio
         val cropWidth = if (aspectRatio > targetRatio) (height * targetRatio).toInt() else width
         val cropHeight = if (aspectRatio > targetRatio) height else (width / targetRatio).toInt()
@@ -30,7 +30,7 @@ data class ImageDimensions(
         )
     }
 
-    companion object {
+    public companion object {
         private const val OG_CARD_WIDTH = 1200
         private const val OG_CARD_HEIGHT = 630
         private const val WIDE_WIDTH = 1024
@@ -38,12 +38,12 @@ data class ImageDimensions(
         private const val SQUARE_SIZE = 1024
 
         /** Open Graph card — the 1200×630 standard. */
-        fun ogCard(): ImageDimensions = ImageDimensions(OG_CARD_WIDTH, OG_CARD_HEIGHT)
+        public fun ogCard(): ImageDimensions = ImageDimensions(OG_CARD_WIDTH, OG_CARD_HEIGHT)
 
         /** Wide 16:9 card (1024×576), the alternative to [ogCard]. */
-        fun ogCardWide(): ImageDimensions = ImageDimensions(WIDE_WIDTH, WIDE_HEIGHT)
+        public fun ogCardWide(): ImageDimensions = ImageDimensions(WIDE_WIDTH, WIDE_HEIGHT)
 
         /** Square illustration — the bakery engine default (1024×1024). */
-        fun square(): ImageDimensions = ImageDimensions(SQUARE_SIZE, SQUARE_SIZE)
+        public fun square(): ImageDimensions = ImageDimensions(SQUARE_SIZE, SQUARE_SIZE)
     }
 }

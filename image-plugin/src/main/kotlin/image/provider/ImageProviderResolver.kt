@@ -3,8 +3,8 @@ package image.provider
 import image.ImageProvider
 import image.ProviderKeyPool
 
-object ImageProviderResolver {
-    fun resolve(
+public object ImageProviderResolver {
+    public fun resolve(
         config: ImageProvidersConfig,
         env: (String) -> String?,
         http: ImageHttp,

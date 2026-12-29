@@ -2,11 +2,11 @@ package image.bank
 
 import image.provider.ImageHttp
 
-class ImageSourcer(
+public class ImageSourcer(
     private val banks: List<ImageBank>,
     private val policy: LicensePolicy = LicensePolicy(),
 ) {
-    fun source(query: ImageSourceQuery): SourcedImage {
+    public fun source(query: ImageSourceQuery): SourcedImage {
         if (banks.isEmpty()) throw ImageBankException("no image bank configured")
         val failures = mutableListOf<String>()
         for (bank in banks) {
@@ -38,12 +38,12 @@ class ImageSourcer(
     }
 }
 
-class ImageBankResolver(
+public class ImageBankResolver(
     private val config: ImageBanksConfig,
     private val env: (String) -> String?,
     private val http: ImageHttp,
 ) {
-    fun resolve(): List<ImageBank> {
+    public fun resolve(): List<ImageBank> {
         val ids =
             if (config.bank.trim().equals("auto", ignoreCase = true)) {
                 config.bankOrder

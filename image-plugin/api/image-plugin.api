@@ -1,0 +1,646 @@
+public final class image/ImageAsset {
+	public fun <init> (Limage/ImageFormat;Limage/ImageDimensions;[BLjava/lang/String;Ljava/lang/String;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public final fun getDimensions ()Limage/ImageDimensions;
+	public final fun getFormat ()Limage/ImageFormat;
+	public final fun getPrompt ()Ljava/lang/String;
+	public final fun getProvider ()Ljava/lang/String;
+	public final fun getSizeBytes ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/ImageBudget {
+	public fun <init> (I)V
+	public final fun getDailyLimit ()I
+	public final fun getRemaining ()I
+	public final fun getUsedCount ()I
+	public final fun tryConsume ()Z
+}
+
+public final class image/ImageCacheKey {
+	public static final field INSTANCE Limage/ImageCacheKey;
+	public final fun forRequest (Limage/ImageRequest;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public final fun sha256 ([Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class image/ImageCrop {
+	public fun <init> (IIII)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (IIII)Limage/ImageCrop;
+	public static synthetic fun copy$default (Limage/ImageCrop;IIIIILjava/lang/Object;)Limage/ImageCrop;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public final fun getX ()I
+	public final fun getY ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/ImageDimensions {
+	public static final field Companion Limage/ImageDimensions$Companion;
+	public fun <init> (II)V
+	public final fun centerCropTo (Limage/ImageDimensions;)Limage/ImageCrop;
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun copy (II)Limage/ImageDimensions;
+	public static synthetic fun copy$default (Limage/ImageDimensions;IIILjava/lang/Object;)Limage/ImageDimensions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAspectRatio ()D
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/ImageDimensions$Companion {
+	public final fun ogCard ()Limage/ImageDimensions;
+	public final fun ogCardWide ()Limage/ImageDimensions;
+	public final fun square ()Limage/ImageDimensions;
+}
+
+public abstract interface class image/ImageExtension {
+	public abstract fun getDailyImageBudget ()Lorg/gradle/api/provider/Property;
+	public abstract fun getFormat ()Lorg/gradle/api/provider/Property;
+	public abstract fun getHeight ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOutputDir ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPrompt ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProvider ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProviderOrder ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getPurpose ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSeed ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceBank ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceBankOrder ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getSourcePurpose ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceQuery ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceUnsplashContentFilter ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceUnsplashLang ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceUnsplashOrderBy ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceUnsplashUtmSource ()Lorg/gradle/api/provider/Property;
+	public abstract fun getWidth ()Lorg/gradle/api/provider/Property;
+}
+
+public final class image/ImageFormat : java/lang/Enum {
+	public static final field Companion Limage/ImageFormat$Companion;
+	public static final field JPEG Limage/ImageFormat;
+	public static final field PNG Limage/ImageFormat;
+	public static final field WEBP Limage/ImageFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getExtension ()Ljava/lang/String;
+	public final fun getMimeType ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Limage/ImageFormat;
+	public static fun values ()[Limage/ImageFormat;
+}
+
+public final class image/ImageFormat$Companion {
+	public final fun fromExtension (Ljava/lang/String;)Limage/ImageFormat;
+	public final fun fromMimeType (Ljava/lang/String;)Limage/ImageFormat;
+}
+
+public final class image/ImageGenerationException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class image/ImageGenerator {
+	public fun <init> (Ljava/util/List;Limage/ImageBudget;)V
+	public synthetic fun <init> (Ljava/util/List;Limage/ImageBudget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun generate (Limage/ImageRequest;)Limage/ImageAsset;
+}
+
+public final class image/ImageNormalizer {
+	public static final field INSTANCE Limage/ImageNormalizer;
+	public final fun normalize ([BLimage/ImageDimensions;Limage/ImageFormat;)[B
+}
+
+public final class image/ImagePlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public abstract interface class image/ImageProvider {
+	public abstract fun generate (Limage/ImageRequest;)Limage/ImageAsset;
+	public abstract fun getId ()Ljava/lang/String;
+}
+
+public final class image/ImagePurpose : java/lang/Enum {
+	public static final field ARTICLE Limage/ImagePurpose;
+	public static final field OG_CARD Limage/ImagePurpose;
+	public static final field THUMBNAIL Limage/ImagePurpose;
+	public final fun getDefaultDimensions ()Limage/ImageDimensions;
+	public final fun getDefaultFormat ()Limage/ImageFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Limage/ImagePurpose;
+	public static fun values ()[Limage/ImagePurpose;
+}
+
+public final class image/ImageRasterDeriver {
+	public static final field INSTANCE Limage/ImageRasterDeriver;
+	public final fun derive ([BLimage/ImageDimensions;Limage/ImageFormat;)[B
+}
+
+public final class image/ImageRequest {
+	public static final field Companion Limage/ImageRequest$Companion;
+	public fun <init> (Ljava/lang/String;Limage/ImageDimensions;Limage/ImageFormat;Limage/ImagePurpose;Ljava/lang/Long;)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/ImageDimensions;Limage/ImageFormat;Limage/ImagePurpose;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Limage/ImageDimensions;
+	public final fun component3 ()Limage/ImageFormat;
+	public final fun component4 ()Limage/ImagePurpose;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun copy (Ljava/lang/String;Limage/ImageDimensions;Limage/ImageFormat;Limage/ImagePurpose;Ljava/lang/Long;)Limage/ImageRequest;
+	public static synthetic fun copy$default (Limage/ImageRequest;Ljava/lang/String;Limage/ImageDimensions;Limage/ImageFormat;Limage/ImagePurpose;Ljava/lang/Long;ILjava/lang/Object;)Limage/ImageRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDimensions ()Limage/ImageDimensions;
+	public final fun getFormat ()Limage/ImageFormat;
+	public final fun getPrompt ()Ljava/lang/String;
+	public final fun getPurpose ()Limage/ImagePurpose;
+	public final fun getSeed ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/ImageRequest$Companion {
+	public final fun forPurpose (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/Long;)Limage/ImageRequest;
+	public static synthetic fun forPurpose$default (Limage/ImageRequest$Companion;Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/Long;ILjava/lang/Object;)Limage/ImageRequest;
+}
+
+public final class image/ProviderKeyPool {
+	public static final field Companion Limage/ProviderKeyPool$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun getSize ()I
+	public final fun isEmpty ()Z
+	public final fun next ()Ljava/lang/String;
+}
+
+public final class image/ProviderKeyPool$Companion {
+	public final fun fromEnv (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Limage/ProviderKeyPool;
+}
+
+public final class image/bank/ImageAttribution {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Limage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Limage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Limage/bank/ImageLicense;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Limage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Limage/bank/ImageAttribution;
+	public static synthetic fun copy$default (Limage/bank/ImageAttribution;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Limage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Limage/bank/ImageAttribution;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthor ()Ljava/lang/String;
+	public final fun getAuthorProfileUrl ()Ljava/lang/String;
+	public final fun getBank ()Ljava/lang/String;
+	public final fun getCandidateId ()Ljava/lang/String;
+	public final fun getDownloadLocationUrl ()Ljava/lang/String;
+	public final fun getDownloadUrl ()Ljava/lang/String;
+	public final fun getLicense ()Limage/bank/ImageLicense;
+	public final fun getLicenseUrl ()Ljava/lang/String;
+	public final fun getSourcePageUrl ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class image/bank/ImageBank {
+	public abstract fun download (Limage/bank/StockImageCandidate;)[B
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun search (Limage/bank/ImageSourceQuery;)Ljava/util/List;
+}
+
+public final class image/bank/ImageBankException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class image/bank/ImageBankResolver {
+	public fun <init> (Limage/bank/ImageBanksConfig;Lkotlin/jvm/functions/Function1;Limage/provider/ImageHttp;)V
+	public final fun resolve ()Ljava/util/List;
+}
+
+public final class image/bank/ImageBanksConfig {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Limage/bank/LicensePolicy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Limage/bank/LicensePolicy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()I
+	public final fun component17 ()J
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Limage/bank/LicensePolicy;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Limage/bank/LicensePolicy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJ)Limage/bank/ImageBanksConfig;
+	public static synthetic fun copy$default (Limage/bank/ImageBanksConfig;Ljava/lang/String;Ljava/util/List;Limage/bank/LicensePolicy;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJILjava/lang/Object;)Limage/bank/ImageBanksConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBank ()Ljava/lang/String;
+	public final fun getBankOrder ()Ljava/util/List;
+	public final fun getLicensePolicy ()Limage/bank/LicensePolicy;
+	public final fun getOpenverseBaseUrl ()Ljava/lang/String;
+	public final fun getPexelsApiKeyEnv ()Ljava/lang/String;
+	public final fun getPexelsBaseUrl ()Ljava/lang/String;
+	public final fun getPixabayApiKeyEnv ()Ljava/lang/String;
+	public final fun getPixabayBaseUrl ()Ljava/lang/String;
+	public final fun getRetryBaseDelayMillis ()J
+	public final fun getRetryMaxAttempts ()I
+	public final fun getUnsplashAccessKeyEnv ()Ljava/lang/String;
+	public final fun getUnsplashBaseUrl ()Ljava/lang/String;
+	public final fun getUnsplashContentFilter ()Ljava/lang/String;
+	public final fun getUnsplashLang ()Ljava/lang/String;
+	public final fun getUnsplashOrderBy ()Ljava/lang/String;
+	public final fun getUnsplashUtmSource ()Ljava/lang/String;
+	public final fun getWikimediaBaseUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/bank/ImageBanksConfigKt {
+	public static final fun getDEFAULT_IMAGE_BANK_ORDER ()Ljava/util/List;
+}
+
+public final class image/bank/ImageLicense : java/lang/Enum {
+	public static final field CC0 Limage/bank/ImageLicense;
+	public static final field CC_BY Limage/bank/ImageLicense;
+	public static final field CC_BY_NC Limage/bank/ImageLicense;
+	public static final field CC_BY_ND Limage/bank/ImageLicense;
+	public static final field CC_BY_SA Limage/bank/ImageLicense;
+	public static final field Companion Limage/bank/ImageLicense$Companion;
+	public static final field OTHER Limage/bank/ImageLicense;
+	public static final field PUBLIC_DOMAIN Limage/bank/ImageLicense;
+	public static final field ROYALTY_FREE Limage/bank/ImageLicense;
+	public final fun getCommercialAllowed ()Z
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getRequiresAttribution ()Z
+	public static fun valueOf (Ljava/lang/String;)Limage/bank/ImageLicense;
+	public static fun values ()[Limage/bank/ImageLicense;
+}
+
+public final class image/bank/ImageLicense$Companion {
+	public final fun fromCode (Ljava/lang/String;)Limage/bank/ImageLicense;
+}
+
+public final class image/bank/ImageSourceQuery {
+	public fun <init> (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;I)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Limage/ImagePurpose;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;I)Limage/bank/ImageSourceQuery;
+	public static synthetic fun copy$default (Limage/bank/ImageSourceQuery;Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IILjava/lang/Object;)Limage/bank/ImageSourceQuery;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getLimit ()I
+	public final fun getPurpose ()Limage/ImagePurpose;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/bank/ImageSourcer {
+	public fun <init> (Ljava/util/List;Limage/bank/LicensePolicy;)V
+	public synthetic fun <init> (Ljava/util/List;Limage/bank/LicensePolicy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun source (Limage/bank/ImageSourceQuery;)Limage/bank/SourcedImage;
+}
+
+public final class image/bank/LicensePolicy {
+	public static final field Companion Limage/bank/LicensePolicy$Companion;
+	public fun <init> ()V
+	public fun <init> (ZZZ)V
+	public synthetic fun <init> (ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun allows (Limage/bank/ImageLicense;)Z
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (ZZZ)Limage/bank/LicensePolicy;
+	public static synthetic fun copy$default (Limage/bank/LicensePolicy;ZZZILjava/lang/Object;)Limage/bank/LicensePolicy;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAttributionAllowed ()Z
+	public final fun getAttributionRequired ()Z
+	public final fun getCommercialUse ()Z
+	public fun hashCode ()I
+	public final fun requiresAttribution (Limage/bank/ImageLicense;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/bank/LicensePolicy$Companion {
+	public final fun unsplash ()Limage/bank/LicensePolicy;
+}
+
+public final class image/bank/OpenverseImageBank : image/bank/ImageBank {
+	public fun <init> (Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun download (Limage/bank/StockImageCandidate;)[B
+	public fun getId ()Ljava/lang/String;
+	public fun search (Limage/bank/ImageSourceQuery;)Ljava/util/List;
+}
+
+public final class image/bank/PexelsImageBank : image/bank/ImageBank {
+	public fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun download (Limage/bank/StockImageCandidate;)[B
+	public fun getId ()Ljava/lang/String;
+	public fun search (Limage/bank/ImageSourceQuery;)Ljava/util/List;
+}
+
+public final class image/bank/PixabayImageBank : image/bank/ImageBank {
+	public fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun download (Limage/bank/StockImageCandidate;)[B
+	public fun getId ()Ljava/lang/String;
+	public fun search (Limage/bank/ImageSourceQuery;)Ljava/util/List;
+}
+
+public abstract class image/bank/SourceImageTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getBankName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getBankOrder ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getEnv ()Lkotlin/jvm/functions/Function1;
+	public final fun getHttp ()Limage/provider/ImageHttp;
+	public abstract fun getOutput ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPurpose ()Lorg/gradle/api/provider/Property;
+	public abstract fun getQuery ()Lorg/gradle/api/provider/Property;
+	public abstract fun getUnsplashContentFilter ()Lorg/gradle/api/provider/Property;
+	public abstract fun getUnsplashLang ()Lorg/gradle/api/provider/Property;
+	public abstract fun getUnsplashOrderBy ()Lorg/gradle/api/provider/Property;
+	public abstract fun getUnsplashUtmSource ()Lorg/gradle/api/provider/Property;
+	public final fun setEnv (Lkotlin/jvm/functions/Function1;)V
+	public final fun setHttp (Limage/provider/ImageHttp;)V
+	public final fun source ()V
+}
+
+public final class image/bank/SourcedImage {
+	public fun <init> (Limage/bank/StockImageCandidate;[B)V
+	public final fun attribution ()Limage/bank/ImageAttribution;
+	public final fun component1 ()Limage/bank/StockImageCandidate;
+	public final fun component2 ()[B
+	public final fun copy (Limage/bank/StockImageCandidate;[B)Limage/bank/SourcedImage;
+	public static synthetic fun copy$default (Limage/bank/SourcedImage;Limage/bank/StockImageCandidate;[BILjava/lang/Object;)Limage/bank/SourcedImage;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBytes ()[B
+	public final fun getCandidate ()Limage/bank/StockImageCandidate;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/bank/StockImageCandidate {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILimage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILimage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()I
+	public final fun component8 ()I
+	public final fun component9 ()Limage/bank/ImageLicense;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILimage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Limage/bank/StockImageCandidate;
+	public static synthetic fun copy$default (Limage/bank/StockImageCandidate;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILimage/bank/ImageLicense;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Limage/bank/StockImageCandidate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAuthor ()Ljava/lang/String;
+	public final fun getAuthorProfileUrl ()Ljava/lang/String;
+	public final fun getBank ()Ljava/lang/String;
+	public final fun getDownloadLocationUrl ()Ljava/lang/String;
+	public final fun getDownloadUrl ()Ljava/lang/String;
+	public final fun getHeight ()I
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLicense ()Limage/bank/ImageLicense;
+	public final fun getLicenseUrl ()Ljava/lang/String;
+	public final fun getSourcePageUrl ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/bank/UnsplashImageBank : image/bank/ImageBank {
+	public static final field Companion Limage/bank/UnsplashImageBank$Companion;
+	public fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Limage/bank/ImageBanksConfig;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Limage/bank/ImageBanksConfig;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun download (Limage/bank/StockImageCandidate;)[B
+	public fun getId ()Ljava/lang/String;
+	public fun search (Limage/bank/ImageSourceQuery;)Ljava/util/List;
+}
+
+public final class image/bank/UnsplashImageBank$Companion {
+	public final fun orientationFor (Limage/ImagePurpose;)Ljava/lang/String;
+	public final fun withImgixParams (Ljava/lang/String;II)Ljava/lang/String;
+	public final fun withUnsplashUtm (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class image/bank/WikimediaCommonsImageBank : image/bank/ImageBank {
+	public fun <init> (Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun download (Limage/bank/StockImageCandidate;)[B
+	public fun getId ()Ljava/lang/String;
+	public fun search (Limage/bank/ImageSourceQuery;)Ljava/util/List;
+}
+
+public final class image/provider/CloudflareFluxProvider : image/ImageProvider {
+	public fun <init> (Ljava/lang/String;Limage/ProviderKeyPool;Ljava/lang/String;ILimage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/ProviderKeyPool;Ljava/lang/String;ILimage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun generate (Limage/ImageRequest;)Limage/ImageAsset;
+	public fun getId ()Ljava/lang/String;
+}
+
+public abstract class image/provider/DeriveImageTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun derive ()V
+	public abstract fun getFormat ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOutput ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPurpose ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSource ()Lorg/gradle/api/file/RegularFileProperty;
+}
+
+public final class image/provider/FalImageProvider : image/ImageProvider {
+	public fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;IJLkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;IJLkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun generate (Limage/ImageRequest;)Limage/ImageAsset;
+	public fun getId ()Ljava/lang/String;
+}
+
+public final class image/provider/GeminiImageProvider : image/ImageProvider {
+	public fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun generate (Limage/ImageRequest;)Limage/ImageAsset;
+	public fun getId ()Ljava/lang/String;
+}
+
+public abstract class image/provider/GenerateImageTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun generate ()V
+	public abstract fun getDailyImageBudget ()Lorg/gradle/api/provider/Property;
+	public final fun getEnv ()Lkotlin/jvm/functions/Function1;
+	public abstract fun getFormat ()Lorg/gradle/api/provider/Property;
+	public abstract fun getHeight ()Lorg/gradle/api/provider/Property;
+	public final fun getHttp ()Limage/provider/ImageHttp;
+	public abstract fun getOutput ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPrompt ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProviderName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProviderOrder ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getPurpose ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSeed ()Lorg/gradle/api/provider/Property;
+	public abstract fun getWidth ()Lorg/gradle/api/provider/Property;
+	public final fun setEnv (Lkotlin/jvm/functions/Function1;)V
+	public final fun setHttp (Limage/provider/ImageHttp;)V
+}
+
+public class image/provider/HfInferenceImageProvider : image/ImageProvider {
+	public fun <init> (Ljava/lang/String;Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun generate (Limage/ImageRequest;)Limage/ImageAsset;
+	public final fun getId ()Ljava/lang/String;
+}
+
+public final class image/provider/HuggingFaceImageProvider : image/provider/HfInferenceImageProvider {
+	public fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public abstract interface class image/provider/ImageHttp {
+	public abstract fun get (Ljava/lang/String;Ljava/util/Map;)Limage/provider/ImageHttpResponse;
+	public static synthetic fun get$default (Limage/provider/ImageHttp;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Limage/provider/ImageHttpResponse;
+	public abstract fun postJson (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)Limage/provider/ImageHttpResponse;
+	public static synthetic fun postJson$default (Limage/provider/ImageHttp;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)Limage/provider/ImageHttpResponse;
+}
+
+public final class image/provider/ImageHttp$DefaultImpls {
+	public static synthetic fun get$default (Limage/provider/ImageHttp;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Limage/provider/ImageHttpResponse;
+	public static synthetic fun postJson$default (Limage/provider/ImageHttp;Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)Limage/provider/ImageHttpResponse;
+}
+
+public final class image/provider/ImageHttpKt {
+	public static final fun header (Limage/provider/ImageHttpResponse;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class image/provider/ImageHttpResponse {
+	public fun <init> (I[BLjava/lang/String;Ljava/util/Map;)V
+	public synthetic fun <init> (I[BLjava/lang/String;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()[B
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/Map;
+	public final fun copy (I[BLjava/lang/String;Ljava/util/Map;)Limage/provider/ImageHttpResponse;
+	public static synthetic fun copy$default (Limage/provider/ImageHttpResponse;I[BLjava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Limage/provider/ImageHttpResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBody ()[B
+	public final fun getContentType ()Ljava/lang/String;
+	public final fun getHeaders ()Ljava/util/Map;
+	public final fun getStatus ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/provider/ImageProviderResolver {
+	public static final field INSTANCE Limage/provider/ImageProviderResolver;
+	public final fun resolve (Limage/provider/ImageProvidersConfig;Lkotlin/jvm/functions/Function1;Limage/provider/ImageHttp;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public static synthetic fun resolve$default (Limage/provider/ImageProviderResolver;Limage/provider/ImageProvidersConfig;Lkotlin/jvm/functions/Function1;Limage/provider/ImageHttp;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class image/provider/ImageProvidersConfig {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJ)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Ljava/lang/String;
+	public final fun component19 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component20 ()Ljava/lang/String;
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()Ljava/lang/String;
+	public final fun component23 ()I
+	public final fun component24 ()J
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()I
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJ)Limage/provider/ImageProvidersConfig;
+	public static synthetic fun copy$default (Limage/provider/ImageProvidersConfig;Ljava/lang/String;Ljava/util/List;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IJILjava/lang/Object;)Limage/provider/ImageProvidersConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCloudflareAccountIdEnv ()Ljava/lang/String;
+	public final fun getCloudflareBaseUrl ()Ljava/lang/String;
+	public final fun getCloudflareModel ()Ljava/lang/String;
+	public final fun getCloudflareSteps ()I
+	public final fun getCloudflareTokenEnv ()Ljava/lang/String;
+	public final fun getDailyImageBudget ()I
+	public final fun getDownloadBackoffMillis ()J
+	public final fun getDownloadMaxAttempts ()I
+	public final fun getFalApiKeyEnv ()Ljava/lang/String;
+	public final fun getFalBaseUrl ()Ljava/lang/String;
+	public final fun getFalModel ()Ljava/lang/String;
+	public final fun getGeminiApiKeyEnv ()Ljava/lang/String;
+	public final fun getGeminiBaseUrl ()Ljava/lang/String;
+	public final fun getGeminiModel ()Ljava/lang/String;
+	public final fun getHuggingFaceBaseUrl ()Ljava/lang/String;
+	public final fun getHuggingFaceModel ()Ljava/lang/String;
+	public final fun getHuggingFaceTokenEnv ()Ljava/lang/String;
+	public final fun getPollinationsBaseUrl ()Ljava/lang/String;
+	public final fun getPollinationsModel ()Ljava/lang/String;
+	public final fun getProvider ()Ljava/lang/String;
+	public final fun getProviderOrder ()Ljava/util/List;
+	public final fun getQwenApiKeyEnv ()Ljava/lang/String;
+	public final fun getQwenBaseUrl ()Ljava/lang/String;
+	public final fun getQwenModel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class image/provider/ImageProvidersConfigKt {
+	public static final fun getDEFAULT_IMAGE_PROVIDER_ORDER ()Ljava/util/List;
+}
+
+public final class image/provider/JavaImageHttp : image/provider/ImageHttp {
+	public fun <init> ()V
+	public fun <init> (J)V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun get (Ljava/lang/String;Ljava/util/Map;)Limage/provider/ImageHttpResponse;
+	public fun postJson (Ljava/lang/String;Ljava/util/Map;Ljava/lang/String;)Limage/provider/ImageHttpResponse;
+}
+
+public final class image/provider/PollinationsImageProvider : image/ImageProvider {
+	public fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun generate (Limage/ImageRequest;)Limage/ImageAsset;
+	public fun getId ()Ljava/lang/String;
+}
+
+public final class image/provider/QwenImageProvider : image/provider/HfInferenceImageProvider {
+	public fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;)V
+	public synthetic fun <init> (Limage/ProviderKeyPool;Ljava/lang/String;Limage/provider/ImageHttp;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+

@@ -1,8 +1,8 @@
 package image.bank
 
-enum class ImageLicense(
-    val requiresAttribution: Boolean,
-    val commercialAllowed: Boolean,
+public enum class ImageLicense(
+    public val requiresAttribution: Boolean,
+    public val commercialAllowed: Boolean,
 ) {
     CC0(false, true),
     PUBLIC_DOMAIN(false, true),
@@ -14,8 +14,8 @@ enum class ImageLicense(
     OTHER(true, false),
     ;
 
-    companion object {
-        fun fromCode(raw: String?): ImageLicense {
+    public companion object {
+        public fun fromCode(raw: String?): ImageLicense {
             val value =
                 raw
                     .orEmpty()
@@ -37,33 +37,33 @@ enum class ImageLicense(
     }
 }
 
-data class LicensePolicy(
-    val commercialUse: Boolean = true,
-    val attributionAllowed: Boolean = true,
-    val attributionRequired: Boolean = false,
+public data class LicensePolicy(
+    public val commercialUse: Boolean = true,
+    public val attributionAllowed: Boolean = true,
+    public val attributionRequired: Boolean = false,
 ) {
-    fun allows(license: ImageLicense): Boolean =
+    public fun allows(license: ImageLicense): Boolean =
         license != ImageLicense.OTHER &&
             (!commercialUse || license.commercialAllowed) &&
             (attributionAllowed || !requiresAttribution(license))
 
-    fun requiresAttribution(license: ImageLicense): Boolean = attributionRequired || license.requiresAttribution
+    public fun requiresAttribution(license: ImageLicense): Boolean = attributionRequired || license.requiresAttribution
 
-    companion object {
+    public companion object {
         /** Unsplash guidelines: commercial use allowed, credit required in practice. */
-        fun unsplash(): LicensePolicy = LicensePolicy(attributionRequired = true)
+        public fun unsplash(): LicensePolicy = LicensePolicy(attributionRequired = true)
     }
 }
 
-data class ImageAttribution(
-    val bank: String,
-    val candidateId: String,
-    val title: String,
-    val author: String,
-    val license: ImageLicense,
-    val licenseUrl: String?,
-    val sourcePageUrl: String,
-    val downloadUrl: String,
-    val authorProfileUrl: String? = null,
-    val downloadLocationUrl: String? = null,
+public data class ImageAttribution(
+    public val bank: String,
+    public val candidateId: String,
+    public val title: String,
+    public val author: String,
+    public val license: ImageLicense,
+    public val licenseUrl: String?,
+    public val sourcePageUrl: String,
+    public val downloadUrl: String,
+    public val authorProfileUrl: String? = null,
+    public val downloadLocationUrl: String? = null,
 )

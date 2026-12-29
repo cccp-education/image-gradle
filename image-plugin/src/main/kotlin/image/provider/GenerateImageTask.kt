@@ -20,48 +20,48 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 
 @DisableCachingByDefault(because = "Calls external image providers; up-to-date checks handle repeats")
-abstract class GenerateImageTask : DefaultTask() {
+public abstract class GenerateImageTask : DefaultTask() {
     @get:Input
-    abstract val prompt: Property<String>
+    public abstract val prompt: Property<String>
 
     @get:Input
-    abstract val purpose: Property<String>
+    public abstract val purpose: Property<String>
 
     @get:Input
-    abstract val format: Property<String>
+    public abstract val format: Property<String>
 
     @get:Input
-    abstract val providerName: Property<String>
+    public abstract val providerName: Property<String>
 
     @get:Input
-    abstract val providerOrder: ListProperty<String>
-
-    @get:Input
-    @get:Optional
-    abstract val width: Property<Int>
+    public abstract val providerOrder: ListProperty<String>
 
     @get:Input
     @get:Optional
-    abstract val height: Property<Int>
+    public abstract val width: Property<Int>
 
     @get:Input
     @get:Optional
-    abstract val seed: Property<Long>
+    public abstract val height: Property<Int>
 
     @get:Input
-    abstract val dailyImageBudget: Property<Int>
+    @get:Optional
+    public abstract val seed: Property<Long>
+
+    @get:Input
+    public abstract val dailyImageBudget: Property<Int>
 
     @get:OutputFile
-    abstract val output: RegularFileProperty
+    public abstract val output: RegularFileProperty
 
     @get:Internal
-    var http: ImageHttp? = null
+    public var http: ImageHttp? = null
 
     @get:Internal
-    var env: ((String) -> String?)? = null
+    public var env: ((String) -> String?)? = null
 
     @TaskAction
-    fun generate() {
+    public fun generate() {
         val rawPrompt = prompt.get()
         if (rawPrompt.isBlank()) {
             throw GradleException("image prompt must not be blank (set image { prompt } or -Pimage.prompt)")

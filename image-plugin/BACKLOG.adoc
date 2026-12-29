@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-29 (S-016 — IMG-7 ✅ + IMG-8 ✅ : banques libres et Unsplash conforme terminés)
+:last_update: 2026-12-29 (S-017 — CNV-21-4 ✅ : convention `quality` adoptée — explicit API, ABI, locking)
 
 == EPICs
 
@@ -83,6 +83,15 @@
   Unsplash ✅ ; 8b `UnsplashImageBank` conforme (tracking, imgix, UTM, sidecar
   enrichi) ✅ ; 8c BDD `@unsplash` + doc + dogfooding (clé pilote absente → skip
   propre) ✅ ; 23 nouveaux tests ; CI verte `52468078320`
+
+| CNV-21-4
+| Adoption de la convention gelée `education.cccp.build.quality`
+  (conventions 0.0.57) : `allWarningsAsErrors`, API explicite stricte,
+  validation ABI Kotlin (`api/image-plugin.api`), verrouillage des dépendances
+  (`gradle.lockfile`, `settings-gradle.lockfile`)
+| 2
+| ✅ TERMINÉ (S-017) — convention appliquée, explicit API + warnings corrigés,
+  ABI + lockfiles générés, gates statiques VERTS, CI verte
 |===
 
 == Constat d'ouverture (S-000)
@@ -247,9 +256,19 @@
 * Local = Build : compile ×3 + ktlint + detekt + validatePlugins VERTS.
   CI `52468078320` (run manuel).
 
-== Prochaine session (017)
+== Session 017 — CNV-21-4 convention `quality` adoptée
 
-Tous les EPICs IMG-0→IMG-8 sont **TERMINÉS**. Candidat train (instruction
-pilote explicite requise) : release `image-plugin 0.0.3` (surface consommateur
-modifiée : banques libres `sourceImage` + Unsplash conforme, non publiées
-depuis 0.0.2), puis MEMPHIS catalogue/BOM et adoption consommateurs.
+* Convention `education.cccp.build.quality` (0.0.57) appliquée dans
+  `image-plugin/build.gradle.kts` : `allWarningsAsErrors`, API explicite stricte,
+  validation ABI Kotlin, verrouillage des dépendances.
+* `public` ajouté sur 38 fichiers `src/main/kotlin/image/**` (~243 modificateurs),
+  comportement identique ; `api/image-plugin.api`, `gradle.lockfile`,
+  `settings-gradle.lockfile` générés.
+* Gates statiques VERTS ; aucun bump/publication/tag ; surface consommateur **non**.
+
+== Prochaine session (018)
+
+Tous les EPICs IMG-0→IMG-8 et CNV-21-4 sont **TERMINÉS**. Candidat train
+(instruction pilote explicite requise) : release `image-plugin 0.0.3` (surface
+consommateur modifiée : banques libres `sourceImage` + Unsplash conforme, non
+publiées depuis 0.0.2), puis MEMPHIS catalogue/BOM et adoption consommateurs.

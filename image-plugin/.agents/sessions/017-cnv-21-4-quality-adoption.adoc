@@ -1,0 +1,35 @@
+= Session 017 — CNV-21-4 : adoption de la convention `quality`
+:session: 017
+:date: 2026-12-29
+:borough: Dakar — image-gradle (N2)
+:type: adoption convention gelée (conventions 0.0.57)
+
+== Livré
+
+* Convention `education.cccp.build.quality` (0.0.57) appliquée dans
+  `image-plugin/build.gradle.kts` (`plugins {}`), sans autre changement de build :
+  `allWarningsAsErrors`, API explicite stricte (`-Xexplicit-api=strict`),
+  validation ABI Kotlin, verrouillage des dépendances.
+* API explicite : `public` ajouté sur les déclarations publiques de
+  `src/main/kotlin/image/**` (38 fichiers, ~243 modificateurs `public`) —
+  classes, interfaces, objets, enums, propriétés, fonctions, companion objects.
+  Comportement strictement identique (aucun changement de logique).
+* Warnings : `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin`
+  déjà propres sous `allWarningsAsErrors` (aucun warning à corriger).
+* ABI : `api/image-plugin.api` généré (`updateKotlinAbi`) et à commiter.
+* Verrouillage : `gradle.lockfile` (242 lignes) + `settings-gradle.lockfile`
+  (catalogue `workspace-catalog:0.0.268`) générés par
+  `dependencies --write-locks`.
+* Cadrage `.agents/CADRAGE_CNV_21_4_QUALITY.adoc` ; BACKLOG `CNV-21-4`.
+
+== Vérifications locales (Local = Build, aucun test local)
+
+* `compileKotlin` / `compileTestKotlin` / `compileFunctionalTestKotlin` VERTS.
+* `ktlintCheck` / `validatePlugins` / `checkKotlinAbi` VERTS.
+* Aucun bump de version, aucune publication, aucun tag.
+* Surface consommateur modifiée ? **non** (outillage interne du build).
+
+== Preuve CI
+
+* Run CI manuel `test.yml` (`ci/run.sh test` = `./gradlew check`) : à compléter
+  après push (résultat reporté ci-dessous).

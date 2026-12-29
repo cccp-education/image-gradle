@@ -4,7 +4,7 @@ import image.provider.HttpStatus
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
-class OpenverseImageBank(
+public class OpenverseImageBank(
     private val http: ImageHttp,
     private val baseUrl: String = "https://api.openverse.org",
 ) : ImageBank {

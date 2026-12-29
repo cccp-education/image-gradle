@@ -29,7 +29,7 @@ private data class CloudflareResponse(
     val result: CloudflareResult? = null,
 )
 
-class CloudflareFluxProvider(
+public class CloudflareFluxProvider(
     private val accountId: String,
     private val tokens: ProviderKeyPool,
     private val model: String = "@cf/black-forest-labs/flux-1-schnell",

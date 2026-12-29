@@ -6,19 +6,19 @@ package image
  * [bytes] is raw image content; equality and hashing are content-based so two
  * assets generated identically compare equal.
  */
-class ImageAsset(
-    val format: ImageFormat,
-    val dimensions: ImageDimensions,
-    val bytes: ByteArray,
-    val provider: String,
-    val prompt: String,
+public class ImageAsset(
+    public val format: ImageFormat,
+    public val dimensions: ImageDimensions,
+    public val bytes: ByteArray,
+    public val provider: String,
+    public val prompt: String,
 ) {
     init {
         require(provider.isNotBlank()) { "provider must not be blank" }
         require(prompt.isNotBlank()) { "prompt must not be blank" }
     }
 
-    val sizeBytes: Int get() = bytes.size
+    public val sizeBytes: Int get() = bytes.size
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

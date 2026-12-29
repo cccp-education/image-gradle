@@ -4,8 +4,8 @@ import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
 /** Enforces the requested dimensions and format on a provider image. */
-object ImageNormalizer {
-    fun normalize(
+public object ImageNormalizer {
+    public fun normalize(
         sourceBytes: ByteArray,
         target: ImageDimensions,
         format: ImageFormat,

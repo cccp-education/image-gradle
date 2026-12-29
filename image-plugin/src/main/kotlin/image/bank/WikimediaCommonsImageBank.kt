@@ -4,7 +4,7 @@ import image.provider.HttpStatus
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
-class WikimediaCommonsImageBank(
+public class WikimediaCommonsImageBank(
     private val http: ImageHttp,
     private val baseUrl: String = "https://commons.wikimedia.org",
 ) : ImageBank {

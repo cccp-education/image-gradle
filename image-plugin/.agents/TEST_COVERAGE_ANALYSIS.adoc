@@ -161,3 +161,13 @@ attestés ; Unsplash non exécuté (clé absente, skip propre vérifié
 
 **Preuve** : Local = Build (compile ×3 + ktlint + detekt + validatePlugins
 VERTS) ; CI `52468078320`.
+
+== Session 017 — CNV-21-4 convention `quality` (outillage build)
+
+* Aucun test ajouté/modifié/supprimé ; aucun comportement modifié.
+* `public` ajouté sur les déclarations publiques de `src/main` (38 fichiers,
+  ~243 modificateurs) pour l'API explicite stricte ; `api/image-plugin.api` +
+  lockfiles générés.
+* Gates statiques (Local = Build) : `compileKotlin`, `compileTestKotlin`,
+  `compileFunctionalTestKotlin`, `ktlintCheck`, `validatePlugins`,
+  `checkKotlinAbi` VERTS. Preuve = CI manuelle `test.yml`.

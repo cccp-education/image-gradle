@@ -2,16 +2,16 @@ package image.bank
 
 import image.ImagePurpose
 
-class ImageBankException(
+public class ImageBankException(
     message: String,
     cause: Throwable? = null,
 ) : RuntimeException(message, cause)
 
-data class ImageSourceQuery(
-    val text: String,
-    val purpose: ImagePurpose = ImagePurpose.OG_CARD,
-    val language: String? = null,
-    val limit: Int = 10,
+public data class ImageSourceQuery(
+    public val text: String,
+    public val purpose: ImagePurpose = ImagePurpose.OG_CARD,
+    public val language: String? = null,
+    public val limit: Int = 10,
 ) {
     init {
         require(text.isNotBlank()) { "text must not be blank" }
@@ -19,34 +19,34 @@ data class ImageSourceQuery(
     }
 }
 
-data class StockImageCandidate(
-    val id: String,
-    val bank: String,
-    val title: String,
-    val author: String,
-    val sourcePageUrl: String,
-    val downloadUrl: String,
-    val width: Int,
-    val height: Int,
-    val license: ImageLicense,
-    val licenseUrl: String? = null,
-    val authorProfileUrl: String? = null,
-    val downloadLocationUrl: String? = null,
+public data class StockImageCandidate(
+    public val id: String,
+    public val bank: String,
+    public val title: String,
+    public val author: String,
+    public val sourcePageUrl: String,
+    public val downloadUrl: String,
+    public val width: Int,
+    public val height: Int,
+    public val license: ImageLicense,
+    public val licenseUrl: String? = null,
+    public val authorProfileUrl: String? = null,
+    public val downloadLocationUrl: String? = null,
 )
 
-interface ImageBank {
-    val id: String
+public interface ImageBank {
+    public val id: String
 
-    fun search(query: ImageSourceQuery): List<StockImageCandidate>
+    public fun search(query: ImageSourceQuery): List<StockImageCandidate>
 
-    fun download(candidate: StockImageCandidate): ByteArray
+    public fun download(candidate: StockImageCandidate): ByteArray
 }
 
-data class SourcedImage(
-    val candidate: StockImageCandidate,
-    val bytes: ByteArray,
+public data class SourcedImage(
+    public val candidate: StockImageCandidate,
+    public val bytes: ByteArray,
 ) {
-    fun attribution(): ImageAttribution =
+    public fun attribution(): ImageAttribution =
         ImageAttribution(
             bank = candidate.bank,
             candidateId = candidate.id,

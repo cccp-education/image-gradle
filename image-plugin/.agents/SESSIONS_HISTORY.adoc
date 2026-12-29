@@ -239,3 +239,18 @@ Local = Build : compile ×3 + ktlint + detekt + validatePlugins VERTS ;
 PROMPT_REPRISE, TEST_COVERAGE, cadrages, archive). Rapport
 `.agents/sessions/016-img7d-img8-unsplash.adoc`. Candidat train : release
 `image-plugin 0.0.3` (surface consommateur modifiée, non exécutée).
+
+'''
+
+== Session 017 — CNV-21-4 convention `quality` adoptée (2026-12-29)
+
+Convention gelée `education.cccp.build.quality` (conventions 0.0.57) appliquée
+dans `image-plugin/build.gradle.kts` : `allWarningsAsErrors`, API explicite
+stricte, `abiValidation()`, `dependencyLocking.lockAllConfigurations()`.
+`public` ajouté sur les déclarations publiques de `src/main/kotlin/image/**`
+(38 fichiers, ~243 modificateurs `public`), comportement strictement identique.
+`api/image-plugin.api`, `gradle.lockfile` et `settings-gradle.lockfile` générés.
+Local = Build : `compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin`,
+`ktlintCheck`, `validatePlugins`, `checkKotlinAbi` VERTS ; aucun test local.
+Aucun bump/publication/tag ; surface consommateur modifiée ? **non**. Rapport
+`.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.

@@ -6,18 +6,18 @@ package image
  * [extension] is the canonical file extension; [fromExtension] also accepts the
  * common aliases (`jpeg`).
  */
-enum class ImageFormat(
-    val mimeType: String,
-    val extension: String,
+public enum class ImageFormat(
+    public val mimeType: String,
+    public val extension: String,
 ) {
     PNG("image/png", "png"),
     JPEG("image/jpeg", "jpg"),
     WEBP("image/webp", "webp"),
     ;
 
-    companion object {
+    public companion object {
         /** Resolves a format from a file extension (case-insensitive, leading dot ignored). */
-        fun fromExtension(extension: String): ImageFormat? =
+        public fun fromExtension(extension: String): ImageFormat? =
             when (extension.removePrefix(".").lowercase()) {
                 "png" -> PNG
                 "jpg", "jpeg" -> JPEG
@@ -26,7 +26,7 @@ enum class ImageFormat(
             }
 
         /** Resolves a format from an HTTP content type (parameters ignored). */
-        fun fromMimeType(mimeType: String): ImageFormat? =
+        public fun fromMimeType(mimeType: String): ImageFormat? =
             when (mimeType.substringBefore(";").trim().lowercase()) {
                 "image/png" -> PNG
                 "image/jpeg", "image/jpg" -> JPEG

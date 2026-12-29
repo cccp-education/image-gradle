@@ -1,0 +1,51 @@
+= Cadrage — CNV-21-4 : adoption de la convention `quality` (conventions 0.0.57)
+:session: 017
+:date: 2026-12-29
+:statut: 🟡 CADRÉ — application en session 017
+
+== 1. Objet
+
+Adopter la convention gelée `education.cccp.build.quality` (conventions 0.0.57)
+dans le build autonome `image-plugin/`, suivant le patron pilote
+(`document-gradle`, `bureau-gradle`). La convention gèle une politique unique,
+sans knob par build :
+
+* `kotlin.compilerOptions.allWarningsAsErrors = true` ;
+* API explicite stricte (`-Xexplicit-api=strict`) sur `compileKotlin` (main) ;
+* validation ABI Kotlin (`abiValidation()`, `updateKotlinAbi` → `api/*.api`) ;
+* verrouillage des dépendances (`dependencyLocking.lockAllConfigurations()`).
+
+== 2. État de départ (S-016)
+
+* `image-plugin/build.gradle.kts` applique `gradle-plugin`, `publishing`, `lint`,
+  `functional-test`, `cucumber` — **pas** `quality`.
+* `image-plugin/settings.gradle.kts` utilise déjà le settings plugin
+  `education.cccp.build.workspace` 0.0.57 (catalogue 0.0.268, JitPack 0.0.136).
+* 38 fichiers Kotlin `src/main/kotlin/image/**` (~2 374 lignes), 26 tests unit,
+  1 test fonctionnel, 1 scénario BDD. Aucun `api/` ni lockfile présent.
+* Estimation conventions : ~98 erreurs d'API explicite avant préparation
+  (mécanique : `public` + types explicites, comportement identique).
+
+== 3. Plan d'exécution
+
+. Ajouter `id("education.cccp.build.quality")` au bloc `plugins {}` (aucun autre
+   changement de build, versions déclarées sans version via le settings plugin).
+. `./gradlew compileKotlin` : ajouter `public` + types de retour/propriétés
+   explicites sur les déclarations publiques de `src/main/kotlin` jusqu'au vert.
+. `./gradlew compileKotlin compileTestKotlin` (+ `compileFunctionalTestKotlin`) :
+   corriger les warnings (traités en erreurs) dans main et tests.
+. `./gradlew updateKotlinAbi` : générer et commiter `api/image-plugin.api`.
+. `./gradlew dependencies --write-locks` : générer `gradle.lockfile` +
+   `settings-gradle.lockfile` (repli `help --write-locks` si besoin).
+. Gates statiques (Local = Build, aucun test local) :
+   `compileKotlin compileTestKotlin`, `ktlintCheck`, `validatePlugins`,
+   `checkKotlinAbi`.
+
+== 4. Invariants
+
+* Local = Build, Tests = CI : jamais `test`/`check`/`build` en local.
+* Comportement identique : uniquement visibilité/types explicites et
+  corrections de warnings ; zéro changement fonctionnel.
+* Zéro bump de version, zéro publication, zéro tag.
+* Surface consommateur modifiée : **non** (outillage interne du build).
+* Preuve de validité : CI manuelle `test.yml` (`ci/run.sh test` = `check`).

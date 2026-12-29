@@ -3,11 +3,11 @@ package image
 import java.io.IOException
 
 /** Tries the resolved providers in order, first success wins. */
-class ImageGenerator(
+public class ImageGenerator(
     private val providers: List<ImageProvider>,
     private val budget: ImageBudget? = null,
 ) {
-    fun generate(request: ImageRequest): ImageAsset {
+    public fun generate(request: ImageRequest): ImageAsset {
         if (providers.isEmpty()) throw ImageGenerationException("no image provider configured")
         val failures = mutableListOf<String>()
         for (provider in providers) {

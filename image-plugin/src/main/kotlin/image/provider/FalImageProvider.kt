@@ -43,7 +43,7 @@ private data class DownloadOutcome(
     val error: String?,
 )
 
-class FalImageProvider(
+public class FalImageProvider(
     private val keys: ProviderKeyPool,
     private val model: String = "fal-ai/flux/schnell",
     private val http: ImageHttp,

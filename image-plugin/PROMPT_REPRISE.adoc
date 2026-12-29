@@ -1,9 +1,21 @@
-= PROMPT_REPRISE — image-gradle — Session 016 (close) — IMG-7 ✅ + IMG-8 ✅
-:session: 17
+= PROMPT_REPRISE — image-gradle — Session 017 (close) — CNV-21-4 quality ✅
+:session: 18
 :date: 2026-12-29
-:etat: ✅ S-016 — IMG-0→IMG-8 TERMINÉS (génération, dérivés, banques libres, Unsplash conforme) ; candidat release 0.0.3 (instruction pilote requise)
-:epic_actif: aucun (tous clos)
+:etat: ✅ S-017 — CNV-21-4 convention `quality` adoptée (explicit API, ABI, locking) ; IMG-0→IMG-8 TERMINÉS
+:epic_actif: aucun
 :epic_suivant: instruction pilote — release image-plugin 0.0.3 (Central+Portal, DAG MEMPHIS) ou nouvelle demande
+
+== Session 017 terminée
+
+* **CNV-21-4** — convention `education.cccp.build.quality` (0.0.57) adoptée :
+  `allWarningsAsErrors`, API explicite stricte, `abiValidation()`,
+  `dependencyLocking.lockAllConfigurations()`. `public` ajouté sur 38 fichiers
+  `src/main/kotlin/image/**` (~243 modificateurs), `api/image-plugin.api` +
+  `gradle.lockfile` + `settings-gradle.lockfile` générés. Gates statiques
+  VERTS (`compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin`,
+  `ktlintCheck`, `validatePlugins`, `checkKotlinAbi`). Aucun bump/publication.
+  Surface consommateur modifiée ? **non**. Rapport
+  `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
 
 == Sessions 014→016 terminées
 
@@ -23,7 +35,7 @@
   exécuté (clé `UNSPLASH_ACCESS_KEY` absente → skip propre vérifié) ;
   CI `52468078320`. Rapport `.agents/sessions/016-img7d-img8-unsplash.adoc`.
 
-== Prochaine mission (session 017)
+== Prochaine mission (session 018)
 
 Tous les EPICs IMG-0→IMG-8 sont TERMINÉS. En attente d'instruction pilote :
 1. **Release `image-plugin 0.0.3`** (surface consommateur modifiée : banques

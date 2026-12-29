@@ -3,8 +3,8 @@ package image
 import java.security.MessageDigest
 
 /** Content-addressed cache key for a generation request against a resolved provider. */
-object ImageCacheKey {
-    fun sha256(vararg values: String): String {
+public object ImageCacheKey {
+    public fun sha256(vararg values: String): String {
         val digest = MessageDigest.getInstance("SHA-256")
         values.forEach {
             digest.update(it.toByteArray(Charsets.UTF_8))
@@ -13,7 +13,7 @@ object ImageCacheKey {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    fun forRequest(
+    public fun forRequest(
         request: ImageRequest,
         providerId: String,
         model: String,

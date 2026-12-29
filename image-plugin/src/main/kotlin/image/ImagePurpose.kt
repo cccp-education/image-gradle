@@ -4,9 +4,9 @@ package image
  * The intended usage of a generated image; it fixes the default dimensions and
  * format so a caller only has to provide a prompt.
  */
-enum class ImagePurpose(
-    val defaultDimensions: ImageDimensions,
-    val defaultFormat: ImageFormat,
+public enum class ImagePurpose(
+    public val defaultDimensions: ImageDimensions,
+    public val defaultFormat: ImageFormat,
 ) {
     /** Illustration embedded in an article — square, PNG (bakery default). */
     ARTICLE(ImageDimensions.square(), ImageFormat.PNG),

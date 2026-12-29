@@ -3,26 +3,26 @@ package image
 import java.util.concurrent.atomic.AtomicInteger
 
 /** A pool of API keys (`BASE`, `BASE_1`..`BASE_9`) served round-robin. */
-class ProviderKeyPool(
+public class ProviderKeyPool(
     keys: List<String>,
 ) {
     private val keys: List<String> = keys.filter { it.isNotBlank() }
     private val cursor = AtomicInteger(0)
 
-    val isEmpty: Boolean get() = keys.isEmpty()
+    public val isEmpty: Boolean get() = keys.isEmpty()
 
-    val size: Int get() = keys.size
+    public val size: Int get() = keys.size
 
-    fun next(): String? {
+    public fun next(): String? {
         if (keys.isEmpty()) return null
         val index = Math.floorMod(cursor.getAndIncrement(), keys.size)
         return keys[index]
     }
 
-    companion object {
+    public companion object {
         private const val MAX_NUMBERED_KEYS = 9
 
-        fun fromEnv(
+        public fun fromEnv(
             baseName: String,
             env: (String) -> String?,
         ): ProviderKeyPool {

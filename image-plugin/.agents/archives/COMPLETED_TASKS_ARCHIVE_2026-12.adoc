@@ -73,3 +73,12 @@
   config Unsplash, `UnsplashImageBank` conforme (tracking download, imgix,
   UTM, sidecar enrichi, `LicensePolicy.unsplash()`), BDD `@unsplash` ;
   23 nouveaux tests ; CI `52468078320`. Candidat release 0.0.3 (non publié).
+
+== Session 017 — 2026-12-29 — CNV-21-4 convention `quality` (explicit API, ABI, locking)
+
+* Convention `education.cccp.build.quality` (0.0.57) adoptée : `allWarningsAsErrors`,
+  API explicite stricte, `abiValidation()`, `dependencyLocking.lockAllConfigurations()`.
+* `public` sur 38 fichiers `src/main/kotlin/image/**` (~243 modificateurs) ;
+  `api/image-plugin.api` + `gradle.lockfile` + `settings-gradle.lockfile` générés.
+* Gates statiques VERTS ; aucun bump/publication ; surface consommateur **non**.
+  Rapport `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.

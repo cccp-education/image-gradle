@@ -4,7 +4,7 @@ import image.provider.HttpStatus
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
-class PixabayImageBank(
+public class PixabayImageBank(
     private val apiKey: String,
     private val http: ImageHttp,
     private val baseUrl: String = "https://pixabay.com",

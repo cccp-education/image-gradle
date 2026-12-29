@@ -4,7 +4,7 @@ import image.provider.HttpStatus
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
-class PexelsImageBank(
+public class PexelsImageBank(
     private val apiKey: String,
     private val http: ImageHttp,
     private val baseUrl: String = "https://api.pexels.com",

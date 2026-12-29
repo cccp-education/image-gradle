@@ -4,7 +4,7 @@ import image.ImagePurpose
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
-class UnsplashImageBank(
+public class UnsplashImageBank(
     private val accessKey: String,
     private val http: ImageHttp,
     private val config: ImageBanksConfig = ImageBanksConfig(),
@@ -76,16 +76,16 @@ class UnsplashImageBank(
         return mapOf("Authorization" to authorization, "Accept-Version" to "v1")
     }
 
-    companion object {
+    public companion object {
         /** Maps an image purpose to the Unsplash `orientation` search parameter. */
-        fun orientationFor(purpose: ImagePurpose): String =
+        public fun orientationFor(purpose: ImagePurpose): String =
             when (purpose) {
                 ImagePurpose.OG_CARD, ImagePurpose.THUMBNAIL -> "landscape"
                 ImagePurpose.ARTICLE -> "squarish"
             }
 
         /** Appends the imgix sizing parameters (`w`, `h`, `fit=crop`) to a raw URL. */
-        fun withImgixParams(
+        public fun withImgixParams(
             url: String,
             width: Int,
             height: Int,
@@ -95,7 +95,7 @@ class UnsplashImageBank(
         }
 
         /** Appends the Unsplash-recommended UTM tracking parameters to a page URL. */
-        fun withUnsplashUtm(
+        public fun withUnsplashUtm(
             url: String,
             utmSource: String,
         ): String {

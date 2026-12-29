@@ -7,7 +7,7 @@ import image.ImageProvider
 import image.ImageRequest
 import java.net.URLEncoder
 
-class PollinationsImageProvider(
+public class PollinationsImageProvider(
     private val model: String = "flux",
     private val http: ImageHttp,
     private val baseUrl: String = "https://image.pollinations.ai",

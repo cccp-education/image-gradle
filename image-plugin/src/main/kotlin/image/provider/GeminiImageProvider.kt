@@ -62,7 +62,7 @@ private data class GeminiInline(
     @SerialName("mime_type") val mimeTypeSnake: String? = null,
 )
 
-class GeminiImageProvider(
+public class GeminiImageProvider(
     private val keys: ProviderKeyPool,
     private val model: String = "gemini-2.5-flash-image",
     private val http: ImageHttp,

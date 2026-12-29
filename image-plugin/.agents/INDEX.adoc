@@ -1,5 +1,5 @@
 = INDEX — image-gradle
-_Session 016 (2026-12-29)_ : IMG-7d (doc + dogfooding Openverse) + IMG-8 (Unsplash conforme 8a/8b/8c) TERMINÉS ; 23 nouveaux tests + BDD `@unsplash` ; CI `52468078320` ; rapport `.agents/sessions/016-img7d-img8-unsplash.adoc`.
+_Session 017 (2026-12-29)_ : CNV-21-4 convention `quality` (0.0.57) adoptée — explicit API, ABI (`api/image-plugin.api`), lockfiles ; gates statiques VERTS ; rapport `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
 :toc: left
 :toclevels: 3
 :icons: font
@@ -14,7 +14,7 @@ _Session 016 (2026-12-29)_ : IMG-7d (doc + dogfooding Openverse) + IMG-8 (Unspla
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | ✅ S-016 — IMG-0→IMG-8 TERMINÉS (génération + dérivés + banques libres + Unsplash conforme) ; release 0.0.3 candidate (instruction pilote requise) |
+| Statut | ✅ S-017 — CNV-21-4 convention `quality` adoptée ; IMG-0→IMG-8 TERMINÉS ; release 0.0.3 candidate (instruction pilote requise) |
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -48,6 +48,7 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-6 | Release `image-plugin` (Central+Portal, tag, DAG MEMPHIS) + adoption | 5 | ✅ TERMINÉ (S-011→S-013 — 0.0.2 publié + MEMPHIS 0.0.269 + adoption bakery `c83644ad`) |
 | IMG-7 | Banques d'images libres (CC / royalty-free) — zéro génération | 5 | ✅ TERMINÉ (S-014 + S-016 — 7a/7b/7c + BDD + doc + dogfooding Openverse) |
 | IMG-8 | Support Unsplash complet (API officielle, tracking, attribution UTM, quotas) | 5 | ✅ TERMINÉ (S-016 — 8a/8b/8c : headers/retry, adapter conforme, BDD/doc, dogfooding skip sans clé) |
+| CNV-21-4 | Convention `education.cccp.build.quality` (explicit API, ABI, locking) | 2 | ✅ TERMINÉ (S-017 — 38 fichiers, `api/image-plugin.api`, lockfiles, gates statiques VERTS) |
 |===
 
 == Cadrage
@@ -122,3 +123,7 @@ image-gradle/                  ← racine consommateur (dogfood)
   IMG-8 8a/8b/8c (headers HTTP + retry borné + config, `UnsplashImageBank`
   conforme tracking/imgix/UTM/sidecar, BDD `@unsplash`, doc) — 23 nouveaux
   tests, CI `52468078320` (`.agents/sessions/016-img7d-img8-unsplash.adoc`).
+* **S-017** — CNV-21-4 : convention `education.cccp.build.quality` (0.0.57)
+  adoptée — `public` sur 38 fichiers main, `api/image-plugin.api`,
+  `gradle.lockfile` + `settings-gradle.lockfile`, gates statiques VERTS
+  (`.agents/sessions/017-cnv-21-4-quality-adoption.adoc`).

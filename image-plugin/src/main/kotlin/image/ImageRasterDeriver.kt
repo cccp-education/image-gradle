@@ -7,8 +7,8 @@ import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 
 /** Non-destructive raster derivative: center-crop to the target ratio, then scale. */
-object ImageRasterDeriver {
-    fun derive(
+public object ImageRasterDeriver {
+    public fun derive(
         sourceBytes: ByteArray,
         target: ImageDimensions,
         format: ImageFormat,

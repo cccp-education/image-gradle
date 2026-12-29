@@ -22,7 +22,7 @@ private data class HfRequest(
  * answers with the image bytes directly (a binary image content type).
  * HuggingFace and Qwen-Image only differ by id and model.
  */
-open class HfInferenceImageProvider(
+public open class HfInferenceImageProvider(
     private val providerId: String,
     private val tokens: ProviderKeyPool,
     private val model: String,
@@ -69,14 +69,14 @@ open class HfInferenceImageProvider(
     }
 }
 
-class HuggingFaceImageProvider(
+public class HuggingFaceImageProvider(
     tokens: ProviderKeyPool,
     model: String = "black-forest-labs/FLUX.1-schnell",
     http: ImageHttp,
     baseUrl: String = "https://api-inference.huggingface.co/models",
 ) : HfInferenceImageProvider("huggingface", tokens, model, http, baseUrl)
 
-class QwenImageProvider(
+public class QwenImageProvider(
     tokens: ProviderKeyPool,
     model: String = "Qwen/Qwen-Image",
     http: ImageHttp,

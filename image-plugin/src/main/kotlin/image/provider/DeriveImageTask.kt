@@ -16,22 +16,22 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
 @CacheableTask
-abstract class DeriveImageTask : DefaultTask() {
+public abstract class DeriveImageTask : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val source: RegularFileProperty
+    public abstract val source: RegularFileProperty
 
     @get:Input
-    abstract val purpose: Property<String>
+    public abstract val purpose: Property<String>
 
     @get:Input
-    abstract val format: Property<String>
+    public abstract val format: Property<String>
 
     @get:OutputFile
-    abstract val output: RegularFileProperty
+    public abstract val output: RegularFileProperty
 
     @TaskAction
-    fun derive() {
+    public fun derive() {
         val imagePurpose = parsePurpose(purpose.get())
         val imageFormat = parseFormat(format.get())
         val sourceBytes = source.get().asFile.readBytes()

@@ -1,20 +1,20 @@
 package image
 
 /** A provider-agnostic request to generate one image. */
-data class ImageRequest(
-    val prompt: String,
-    val dimensions: ImageDimensions,
-    val format: ImageFormat,
-    val purpose: ImagePurpose,
-    val seed: Long? = null,
+public data class ImageRequest(
+    public val prompt: String,
+    public val dimensions: ImageDimensions,
+    public val format: ImageFormat,
+    public val purpose: ImagePurpose,
+    public val seed: Long? = null,
 ) {
     init {
         require(prompt.isNotBlank()) { "prompt must not be blank" }
     }
 
-    companion object {
+    public companion object {
         /** Builds a request using [purpose]'s default dimensions and format. */
-        fun forPurpose(
+        public fun forPurpose(
             prompt: String,
             purpose: ImagePurpose,
             seed: Long? = null,
