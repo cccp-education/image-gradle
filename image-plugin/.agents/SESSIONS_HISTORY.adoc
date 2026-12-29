@@ -168,3 +168,16 @@ Rapport `.agents/sessions/011-img6-publication-0.0.2.adoc`.
 gardes locales vertes, CI guards `52461190979`. Rapport
 `.agents/sessions/012-img6-memphis-0.0.269.adoc`. Reste IMG-6 : adoption
 bakery/slider/capsule/document.
+
+'''
+
+== Session 013 — IMG-6 adoption bakery + cadrage IMG-7 banques libres (2026-12-29)
+
+Adoption bakery (1er consommateur) : catalogue/BOM 0.0.269 + `ws.image.plugin`,
+`GenerateArticleImagesTask` délègue à `image.provider.ImageProviderResolver` +
+`image.ImageGenerator` + `ImageRequest.forPurpose(OG_CARD)` + `ImageNormalizer`
+(1200×630), doublons provider supprimés, `providerOrder` free-first ; compile ×3
++ ktlint + detekt + validatePlugins VERTS (commit bakery `c83644ad`). Cadrage
+IMG-7 (`.agents/CADRAGE_EPIC_IMG_BANKS.adoc`) : banques CC/royalty-free sans
+génération IA (port `ImageBank`, `LicensePolicy`, sidecar d'attribution, tâche
+`sourceImage`). Rapport `.agents/sessions/013-img6-adoption-bakery-img7-banks.adoc`.

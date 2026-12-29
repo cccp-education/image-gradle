@@ -58,9 +58,8 @@
 | Release `image-plugin` (Central + Portal, tag, DAG MEMPHIS catalogue/BOM +
   `sources.yml`) + adoption bakery/slider/capsule/document
 | 5
-| 🟡 EN COURS (S-013) — 0.0.2 publié Central + Portal + tag `v0.0.2` ;
-  MEMPHIS 0.0.269 fait ; **adoption bakery en cours** (puis slider/capsule/
-  document)
+| 🟡 EN COURS (S-013) — 0.0.2 publié + MEMPHIS 0.0.269 + **adoption bakery ✅**
+  (commit `c83644ad`) ; reste slider/capsule/document
 
 | IMG-7
 | **Banques d'images libres (CC / royalty-free) — zéro génération** : port

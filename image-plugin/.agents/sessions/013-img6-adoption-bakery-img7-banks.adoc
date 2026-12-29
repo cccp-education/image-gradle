@@ -1,0 +1,26 @@
+= Session 013 — IMG-6 : adoption bakery + cadrage IMG-7 (banques libres)
+:session: 013
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — adoption bakery livrée (compile ×3 + lint + detekt + validatePlugins)
+:epic: IMG-6 + IMG-7 (GBL-015)
+
+== IMG-6 — adoption bakery (1er consommateur)
+
+* bakery `gradle.properties` : catalogue/BOM `0.0.269` ; `implementation(ws.image.plugin)`.
+* `GenerateArticleImagesTask` délègue à `image.provider.ImageProviderResolver` +
+  `image.ImageGenerator` + `image.ImageRequest.forPurpose(OG_CARD)` +
+  `image.ImageNormalizer` (PNG 1200×630) ; doublons `bakery/image/provider/*` +
+  `ImageGenerator` supprimés ; `ImagesConfig.providerOrder` free-first ;
+  BDD/tests migrés sur `image.*`.
+* Preuves bakery : compile ×3 + ktlint + detekt + validatePlugins VERTS ;
+  commit bakery `c83644ad` ; CI bakery à déclencher après propagation Central
+  0.0.269.
+* Reste IMG-6 : slider/capsule/document (via `ws.versions.image-plugin`).
+
+== IMG-7 — cadrage banques d'images libres (demande pilote)
+
+* `.agents/CADRAGE_EPIC_IMG_BANKS.adoc` créé : sourcing Creative Commons /
+  domaine public / royalty-free **sans génération IA** ; port `ImageBank`
+  distinct d'`ImageProvider` ; banques Openverse, Wikimedia, Unsplash, Pexels,
+  Pixabay ; `LicensePolicy` + sidecar d'attribution ; tâche `sourceImage`
+  (DSL/CLI) ; US 7a→7d (~5 pts).
