@@ -11,7 +11,7 @@ Feature: Image generation behind a provider pool
 
   Scenario: fal generation is not retried when the POST times out
     Given a fal provider with the key from the environment
-    And the generation call fails with "an I/O timeout"
+    And the generation call fails with an I/O timeout
     When I generate an image for "a red fox"
     Then the generation fails with "fal generation failed"
     And exactly 1 HTTP request was made
