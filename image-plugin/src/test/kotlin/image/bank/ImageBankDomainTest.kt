@@ -84,7 +84,7 @@ class ImageBankDomainTest {
 
         assertEquals("by", sourced.candidate.id)
         assertEquals(ImageLicense.CC_BY, sourced.candidate.license)
-        assertEquals("bank", sourced.attribution().bank)
+        assertEquals("test", sourced.attribution().bank)
     }
 
     @Test

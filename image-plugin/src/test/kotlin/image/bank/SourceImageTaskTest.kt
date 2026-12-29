@@ -95,6 +95,7 @@ class SourceImageTaskTest {
         val project = project()
         val extension = project.extensions.getByType(ImageExtension::class.java)
         extension.sourceQuery.set("forest")
+        extension.sourceBank.set("openverse")
         val task = project.tasks.getByName("sourceImage") as SourceImageTask
         task.output.set(File(project.projectDir, "build/images/nc.png"))
         val http = FakeImageHttp()
