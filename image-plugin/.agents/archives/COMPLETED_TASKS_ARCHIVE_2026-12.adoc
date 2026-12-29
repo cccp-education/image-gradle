@@ -47,3 +47,20 @@
 == Session 009 — CNV-21-4 rollout settings plugin build.workspace
 
 * Settings plugin 0.0.57 + catalogue 0.268, compiles + ktlint + validatePlugins VERTS.
+
+== Session 006→009 — IMG-3, IMG-4, IMG-5 (clôture consolidée)
+
+* IMG-3 (S-007) : port `ImageProvider`, 6 providers (Pollinations, HuggingFace,
+  Qwen, Cloudflare, Gemini, fal.ai), pool/budget/cache ; CI `52448872407`.
+* IMG-4 (S-008) : `generateImage` + `deriveImage` (DSL/CLI), DSL étendu,
+  `ImageRasterDeriver` ; BDD 6 + FT 3 ; dogfooding réel.
+* IMG-5 (S-009/010) : `ImageNormalizer`, migration 217 cards OG (no-op,
+  217/217 1200×630) ; CI `52455754234`.
+
+== Session 011→015 — IMG-6 release/adoption, IMG-7 banques libres, IMG-8 cadré
+
+* IMG-6 (S-011→013) : image-plugin 0.0.2 Central+Portal+tag `v0.0.2`,
+  MEMPHIS 0.0.269, adoption bakery (CI `52462648090`).
+* IMG-7 (S-014) : banques CC/royalty-free (7a/7b/7c ✅, BDD ✅) ; CI
+  `52463386438` puis `52463745999` ; reste doc + dogfooding.
+* IMG-8 (S-015) : cadrage support Unsplash conforme (US 8a→8c).

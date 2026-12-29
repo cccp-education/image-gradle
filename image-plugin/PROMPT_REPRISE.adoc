@@ -1,37 +1,36 @@
-= PROMPT_REPRISE — image-gradle — Session 014 (close) — IMG-6 ✅ + IMG-7 7a/7b/7c ✅
-:session: 15
+= PROMPT_REPRISE — image-gradle — Session 015 (close) — IMG-6 ✅, IMG-7 (7a-d BDD), IMG-8 cadré
+:session: 16
 :date: 2026-12-29
-:etat: ✅ S-014 — IMG-6 TERMINÉ ; IMG-7 domaine + 5 banques + tâche `sourceImage` livrés (123 unit)
-:epic_actif: IMG-7 🟡 EN COURS (7a/7b/7c ✅ ; reste 7d)
-:epic_suivant: IMG-7d — BDD `@image @bank` + doc + dogfooding réel
+:etat: ✅ S-015 — IMG-6 TERMINÉ ; IMG-7 🟡 7a/7b/7c ✅ + BDD ✅ (reste doc + dogfooding) ; IMG-8 🔲 CADRÉ (Unsplash conforme)
+:epic_actif: IMG-7 🟡 (reste 7d doc/dogfooding) ; IMG-8 🔲 CADRÉ
+:epic_suivant: IMG-7d doc + dogfooding réel (Openverse) puis IMG-8a (headers HTTP + quotas + config Unsplash)
 
-== Session 014 terminée — IMG-7a/7b/7c
+== Sessions 011→015 terminées (clôture consolidée)
 
-* **7a** domaine `image.bank` : `ImageLicense` + `LicensePolicy`,
-  `ImageSourceQuery`, `StockImageCandidate`, `ImageAttribution`, port
-  `ImageBank`, `ImageSourcer`.
-* **7b** 5 banques derrière `ImageHttp` : Openverse, Wikimedia Commons
-  (sans clé), Unsplash, Pexels, Pixabay (clés env) + `ImageBankResolver`
-  free-first.
-* **7c** tâche `sourceImage` (DSL + CLI) : normalisation `ImageNormalizer`,
-  sidecar `<nom>.attribution.json`, cache/skip non encore implémenté.
-* 21 nouveaux tests (123 unit) ; compile ×3 + ktlint + detekt + validatePlugins
-  VERTS ; rapport `.agents/sessions/014-img7-banques-images-libres.adoc`.
+* **S-011** — `image-plugin 0.0.2` publié Central (bundle `96ef0bdd`, propagation
+  200) + Portal + tag `v0.0.2` (`0.0.1` Portal préexistant → bump) ; CI `52459432695`.
+* **S-012** — MEMPHIS `0.0.269` : catalogue/BOM (`image-plugin 0.0.2`, alias
+  `image`, module, `api(bom.image.plugin)`), `sources.yml`/`sources.lock.yml`,
+  bump + train 29 artefacts (bundle `7af7b7a4`, tag `v0.0.269`), CI guards
+  `52461190979` verte, propagation 200.
+* **S-013** — IMG-6 adoption **bakery** (`ws.image.plugin`, délégation
+  `ImageProviderResolver`/`ImageGenerator`/`ImageNormalizer`, doublons
+  supprimés) ; **CI bakery verte `52462648090`** ; IMG-7 cadré.
+* **S-014** — IMG-7a/7b/7c : domaine `image.bank`, 5 banques (Openverse,
+  Wikimedia, Unsplash, Pexels, Pixabay), tâche `sourceImage` + sidecar
+  d'attribution ; 21 nouveaux tests ; **CI verte `52463386438`** ; BDD
+  `image_banks.feature` (2 scénarios) **CI verte `52463745999`**.
+* **S-015** — cadrage **IMG-8 support Unsplash conforme**
+  (`.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc`, US 8a→8c) ; gouvernance seule.
 
-== IMG-6 — TERMINÉ (S-013)
+== Prochaine mission (session 016)
 
-* `image-plugin 0.0.2` publié Central + Portal + tag `v0.0.2` ; MEMPHIS
-  0.0.269 ; adoption **bakery** (commit `c83644ad`, doublons supprimés) ;
-  slider/capsule/document sans chemin de génération d'image (grep 0).
-
-== Prochaine mission (session 015)
-
-. **IMG-7d** : BDD `@image @bank` + documentation + dogfooding réel (banque
-   gratuite).
+. **IMG-7d** : documentation + dogfooding réel (banque gratuite Openverse).
+. **IMG-8a/8b/8c** : headers HTTP + quotas, adapter Unsplash conforme,
+   BDD/doc/dogfooding.
 
 == Rappels
 
 - Architecture 0124 ; Apache 2.0 ; English only dans le code.
-- Local = Build, Tests = CI ; zéro secret (`FAL_KEY` env uniquement).
-- IMG-7 : sourcing CC/royalty-free **sans génération IA**, port `ImageBank`
-  distinct d'`ImageProvider`, attribution obligatoire selon licence.
+- Local = Build, Tests = CI ; zéro secret (`FAL_KEY`, `UNSPLASH_ACCESS_KEY` env).
+- IMG-7/8 : sourcing CC/royalty-free **sans génération IA**, port `ImageBank`.
