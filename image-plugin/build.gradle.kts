@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "education.cccp"
-version = "0.0.1"
+version = "0.0.2"
 
 dependencies {
     implementation(libs.kotlin.gradle.plugin)
