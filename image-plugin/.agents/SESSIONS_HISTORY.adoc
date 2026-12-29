@@ -54,3 +54,22 @@ enterré). **IMG-2 livré** : `ImageFormat`, `ImageDimensions` (+ `centerCropTo`
 `ImageCrop`, `ImagePurpose`, `ImageRequest`, `ImageAsset` (égalité par contenu),
 17 unit ; `compileKotlin`/`compileTestKotlin` VERTS. Rapport
 `.agents/sessions/003-img2-domaine-pur.adoc`.
+
+'''
+
+== Session 004 — CI de validation en manuel (2026-12-17)
+
+CI de validation déclenchée uniquement par `workflow_dispatch` (vague S-430) ;
+les workflows de déploiement conservent `push` filtré. Rapport
+`.agents/sessions/004-ci-manuelle.adoc`.
+
+'''
+
+== Session 005 — CNV-21-2 rollout conventions 0.0.56 (2026-12-29)
+
+Adoption `conventions-plugin` `0.0.32 → 0.0.56` (5 pins dans
+`image-plugin/build.gradle.kts`) et suppression du bloc `cucumberTest`
+`failOnNoDiscoveredTests = false` (couvert par conventions 0.0.56).
+`compileKotlin` + `validatePlugins` VERTS ; commit `4791848` ; aucun bump,
+aucune publication, surface consommateur non. Rapport
+`.agents/sessions/005-cnv-21-2-rollout-conventions-0.0.56.adoc`.

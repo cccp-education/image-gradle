@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-10 (S-002 — topo de l'existant « génération d'image »)
+:last_update: 2026-12-29 (S-005 — CNV-21-2 rollout conventions 0.0.56)
 
 == EPICs
 
@@ -85,7 +85,19 @@
   contrat, providers/budget, dimensions/migration, prompt LLM, tests,
   publication, ComfyUI).
 
-== Prochaine session (003)
+== Session 003 — décisions IMG-1b + IMG-2
 
-Trancher les décisions du cadrage (`CADRAGE_EPIC_IMG.adoc` §4), puis démarrer
-IMG-2 (domaine pur).
+* 9 décisions actées (`CADRAGE_EPIC_IMG.adoc` §4bis) ; IMG-2 livré (17 unit).
+* CI ajoutée (`ci/run.sh` + `test.yml`), verte `49573335365`.
+
+== Session 005 — CNV-21-2 rollout conventions 0.0.56
+
+* 5 pins `education.cccp.build.*` `0.0.32 → 0.0.56` ; bloc `cucumberTest`
+  `failOnNoDiscoveredTests = false` retiré (couvert par conventions 0.0.56).
+* `compileKotlin` + `validatePlugins` VERTS ; commit `4791848` ; aucun bump,
+  aucune publication, surface consommateur non.
+
+== Prochaine session (006)
+
+Démarrer **IMG-3** : port `ImageProvider` + adapters (free-first, pool, budget,
+fallback, cache) + tests fake HTTP, en baby-step DDD/TDD/BDD.

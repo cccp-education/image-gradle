@@ -1,19 +1,32 @@
-= PROMPT_REPRISE — image-gradle — Session 003 (close) — Décisions + IMG-2
-:session: 4
-:date: 2026-12-15
-:etat: ✅ S-003 — 9 décisions IMG-1b actées + **IMG-2 (domaine pur `image`) livré** (17 unit, CI verte `49573335365`, CI ajoutée)
+= PROMPT_REPRISE — image-gradle — Session 005 (close) — CNV-21-2 conventions 0.0.56
+:session: 6
+:date: 2026-12-29
+:etat: ✅ S-005 — rollout conventions 0.0.56 (5 pins, bloc cucumber retiré, commit `4791848`, aucun bump/publication)
 :epic_actif: IMG (GBL-015) — IMG-2 ✅
 :epic_suivant: IMG-3 — port `ImageProvider` + adapters (free-first, pool, budget, fallback, cache) + tests fake HTTP
 
+== Session 005 terminée — CNV-21-2 rollout conventions 0.0.56
+
+* `image-plugin/build.gradle.kts` : 5 pins `0.0.32 → 0.0.56` (`gradle-plugin`,
+  `publishing`, `lint`, `functional-test`, `cucumber`).
+* Suppression du bloc `cucumberTest` `failOnNoDiscoveredTests = false`
+  (redondant, couvert par `conventions 0.0.56`).
+* Preuves : `compileKotlin` + `validatePlugins` VERTS (Local = Build).
+* Commit `4791848` déjà poussé. Aucun bump, aucune publication, surface non.
+* Rapport `.agents/sessions/005-cnv-21-2-rollout-conventions-0.0.56.adoc`.
+
+== Session 004 terminée — CI de validation en manuel (vague S-430)
+
+* `.github/workflows/test.yml` : déclencheur `workflow_dispatch` seul.
+* Les workflows de déploiement conservent `push` filtré (`paths` / `paths-ignore`).
+
 == Session 003 terminée — décisions IMG-1b + IMG-2 (domaine pur)
 
-* Décisions D1→D9 dans `CADRAGE_EPIC_IMG.adoc` **§4bis** (domaine générique,
-  boundary bakery/image, contrat, providers, sorties, prompt, tests, publication,
-  ComfyUI enterré).
-* Domaine `image` : `ImageFormat`, `ImageDimensions` (+ `centerCropTo`), `ImageCrop`,
-  `ImagePurpose`, `ImageRequest`, `ImageAsset` (égalité par contenu) ; 17 unit.
-* Preuve : `compileKotlin` + `compileTestKotlin` VERTS (Local = Build).
-* Prochaine : IMG-3. Rapport `.agents/sessions/003-img2-domaine-pur.adoc`.
+* Décisions D1→D9 dans `CADRAGE_EPIC_IMG.adoc` **§4bis**.
+* Domaine `image` : `ImageFormat`, `ImageDimensions` (+ `centerCropTo`),
+  `ImageCrop`, `ImagePurpose`, `ImageRequest`, `ImageAsset` ; 17 unit.
+* Preuve : `compileKotlin` + `compileTestKotlin` VERTS ; CI verte `49573335365`.
+* Rapport `.agents/sessions/003-img2-domaine-pur.adoc`.
 
 == Session 002 terminée — topo « génération d'image » ajouté au cadrage
 
@@ -25,19 +38,16 @@
     4 BDD), dogfooding Pollinations 2/2 ;
   - cheroliv.com : **217 cards OG Pillow 1200×630** (script hors dépôt) sur le
     **même chemin** `assets/og-images/…` que bakery (collision) ;
-  - ComfyUI Docker CPU exploré (S-292, non intégré) ; révisions abandonnées
-    (Gemini-first, renderer Java2D, SVG par LLM).
+  - ComfyUI Docker CPU exploré (S-292, non intégré) ; révisions abandonnées.
 * `.agents/CADRAGE_EPIC_IMG.adoc` créé : inventaire, écarts cadrage ↔ code,
   9 questions à trancher.
-* `BACKLOG.adoc` / `.agents/INDEX.adoc` / `.agents/SESSIONS_HISTORY.adoc` mis à jour.
 * Zéro code, zéro test, zéro publication, zéro secret.
 
-== Prochaine mission (session 003)
+== Prochaine mission (session 006)
 
-. Trancher le §4 du cadrage : périmètre (extraction vs re-domaine), boundary
-   bakery → image, contrat `ImageRequest`/`ImageAsset` + purposes, providers +
-   budget, dimensions/migration des 217 cards, prompt LLM, tests, publication.
-. Puis démarrer IMG-2 (domaine pur) en baby-step DDD/TDD/BDD.
+. Démarrer **IMG-3** (port `ImageProvider` + adapters extraits de bakery, pool
+   de clés + budget + fallback + cache, tests fake HTTP) en baby-step
+   DDD/TDD/BDD.
 
 == Rappels
 

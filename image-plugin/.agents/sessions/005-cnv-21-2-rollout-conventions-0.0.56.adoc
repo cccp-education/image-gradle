@@ -1,0 +1,28 @@
+= Session 005 — CNV-21-2 : adoption conventions 0.0.56 (rollout)
+:session: 005
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — gouvernance seule, aucun code métier, aucun bump
+:commit: 4791848
+
+== Fait
+
+* Adoption de `conventions-plugin` **0.0.56** : les 5 pins de
+  `image-plugin/build.gradle.kts` passent `0.0.32 → 0.0.56`
+  (`gradle-plugin`, `publishing`, `lint`, `functional-test`, `cucumber`).
+* Suppression du bloc `tasks.withType<Test>().matching { it.name == "cucumberTest"
+  }.configureEach { failOnNoDiscoveredTests = false }` : il ne contournait le
+  fail-on-no-discovered-tests que pour l'absence de `.feature` (IMG-1), désormais
+  couvert nativement par `conventions 0.0.56`.
+* Commit déjà poussé : `4791848` — `refactor(image): adopt conventions 0.0.56 and
+  remove redundant cucumber task block (CNV-21, S-097)`.
+
+== Preuves
+
+* `compileKotlin` + `validatePlugins` **VERTS** (Local = Build).
+* Aucun test local, aucune CI déclenchée (documentation/rollout build).
+
+== Périmètre
+
+* Aucune modification de code métier (surface consommateur : **non**).
+* Aucun bump de version, aucune publication, aucun tag.
+* Zéro secret.

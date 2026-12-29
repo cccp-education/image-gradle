@@ -36,3 +36,11 @@
 - `ImageAssetTest` (4) : égalité/hash par contenu, bytes différents, `sizeBytes`, provider blanc rejeté.
 
 **Preuve** : CI `image-gradle` verte `49573335365` (`test` + `ktlintCheck`).
+
+== Session 005 — CNV-21-2 conventions 0.0.56 (gouvernance seule)
+
+* Aucun test ajouté/modifié/supprimé ; aucun code métier modifié.
+* Rollout build-only : 5 pins `0.0.32 → 0.0.56`, suppression du bloc
+  `cucumberTest` `failOnNoDiscoveredTests = false` (couvert par conventions
+  0.0.56). Preuves : `compileKotlin` + `validatePlugins` VERTS (Local = Build).
+* Surface consommateur : non ; aucun bump, aucune publication.
