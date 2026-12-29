@@ -64,3 +64,12 @@
 * IMG-7 (S-014) : banques CC/royalty-free (7a/7b/7c ✅, BDD ✅) ; CI
   `52463386438` puis `52463745999` ; reste doc + dogfooding.
 * IMG-8 (S-015) : cadrage support Unsplash conforme (US 8a→8c).
+
+== Session 016 — 2026-12-29 — IMG-7d + IMG-8 (Unsplash conforme) TERMINÉS
+
+* IMG-7d : doc `doc/SOURCING_IMAGES.adoc`, dogfooding Openverse réel
+  (PNG 1200×630 + sidecar attribution).
+* IMG-8 : headers HTTP + retry borné 429/5xx/Retry-After, 401/403 sans retry,
+  config Unsplash, `UnsplashImageBank` conforme (tracking download, imgix,
+  UTM, sidecar enrichi, `LicensePolicy.unsplash()`), BDD `@unsplash` ;
+  23 nouveaux tests ; CI `52468078320`. Candidat release 0.0.3 (non publié).

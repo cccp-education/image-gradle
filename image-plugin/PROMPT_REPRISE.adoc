@@ -1,36 +1,41 @@
-= PROMPT_REPRISE — image-gradle — Session 015 (close) — IMG-6 ✅, IMG-7 (7a-d BDD), IMG-8 cadré
-:session: 16
+= PROMPT_REPRISE — image-gradle — Session 016 (close) — IMG-7 ✅ + IMG-8 ✅
+:session: 17
 :date: 2026-12-29
-:etat: ✅ S-015 — IMG-6 TERMINÉ ; IMG-7 🟡 7a/7b/7c ✅ + BDD ✅ (reste doc + dogfooding) ; IMG-8 🔲 CADRÉ (Unsplash conforme)
-:epic_actif: IMG-7 🟡 (reste 7d doc/dogfooding) ; IMG-8 🔲 CADRÉ
-:epic_suivant: IMG-7d doc + dogfooding réel (Openverse) puis IMG-8a (headers HTTP + quotas + config Unsplash)
+:etat: ✅ S-016 — IMG-0→IMG-8 TERMINÉS (génération, dérivés, banques libres, Unsplash conforme) ; candidat release 0.0.3 (instruction pilote requise)
+:epic_actif: aucun (tous clos)
+:epic_suivant: instruction pilote — release image-plugin 0.0.3 (Central+Portal, DAG MEMPHIS) ou nouvelle demande
 
-== Sessions 011→015 terminées (clôture consolidée)
+== Sessions 014→016 terminées
 
-* **S-011** — `image-plugin 0.0.2` publié Central (bundle `96ef0bdd`, propagation
-  200) + Portal + tag `v0.0.2` (`0.0.1` Portal préexistant → bump) ; CI `52459432695`.
-* **S-012** — MEMPHIS `0.0.269` : catalogue/BOM (`image-plugin 0.0.2`, alias
-  `image`, module, `api(bom.image.plugin)`), `sources.yml`/`sources.lock.yml`,
-  bump + train 29 artefacts (bundle `7af7b7a4`, tag `v0.0.269`), CI guards
-  `52461190979` verte, propagation 200.
-* **S-013** — IMG-6 adoption **bakery** (`ws.image.plugin`, délégation
-  `ImageProviderResolver`/`ImageGenerator`/`ImageNormalizer`, doublons
-  supprimés) ; **CI bakery verte `52462648090`** ; IMG-7 cadré.
 * **S-014** — IMG-7a/7b/7c : domaine `image.bank`, 5 banques (Openverse,
   Wikimedia, Unsplash, Pexels, Pixabay), tâche `sourceImage` + sidecar
-  d'attribution ; 21 nouveaux tests ; **CI verte `52463386438`** ; BDD
-  `image_banks.feature` (2 scénarios) **CI verte `52463745999`**.
-* **S-015** — cadrage **IMG-8 support Unsplash conforme**
-  (`.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc`, US 8a→8c) ; gouvernance seule.
+  d'attribution ; CI `52463386438` puis `52463745999` (BDD 2 scénarios).
+* **S-015** — cadrage IMG-8 Unsplash conforme (`.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc`).
+* **S-016** — **IMG-7d** doc française `doc/SOURCING_IMAGES.adoc` + READMEs +
+  dogfooding réel Openverse (PNG 1200×630 + sidecar `.attribution.json`) ;
+  **IMG-8** : `ImageHttpResponse.headers`, `ImageBankHttp` (retry borné 429/5xx,
+  401/403 sans retry, `Retry-After`/`X-Ratelimit-*`), `ImageBanksConfig`
+  Unsplash (`utmSource`, `orderBy`, `contentFilter`, `lang`, retry),
+  `UnsplashImageBank` conforme (orientation du purpose, `content_filter=high`,
+  tracking `/photos/:id/download` avant l'image, imgix `w/h/fit=crop`,
+  attribution profil + UTM, `LicensePolicy.unsplash()`, sidecar enrichi),
+  BDD `@unsplash` (2 scénarios), 23 nouveaux tests ; dogfooding Unsplash non
+  exécuté (clé `UNSPLASH_ACCESS_KEY` absente → skip propre vérifié) ;
+  CI `52468078320`. Rapport `.agents/sessions/016-img7d-img8-unsplash.adoc`.
 
-== Prochaine mission (session 016)
+== Prochaine mission (session 017)
 
-. **IMG-7d** : documentation + dogfooding réel (banque gratuite Openverse).
-. **IMG-8a/8b/8c** : headers HTTP + quotas, adapter Unsplash conforme,
-   BDD/doc/dogfooding.
+Tous les EPICs IMG-0→IMG-8 sont TERMINÉS. En attente d'instruction pilote :
+1. **Release `image-plugin 0.0.3`** (surface consommateur modifiée : banques
+   `sourceImage` + Unsplash conforme, non publiées depuis 0.0.2) — DAG
+   Central+Portal, tag `v0.0.3`, puis MEMPHIS catalogue/BOM, puis adoption
+   éventuelle des consommateurs.
+2. Ou nouvelle demande pilote.
 
 == Rappels
 
-- Architecture 0124 ; Apache 2.0 ; English only dans le code.
-- Local = Build, Tests = CI ; zéro secret (`FAL_KEY`, `UNSPLASH_ACCESS_KEY` env).
+- Architecture 0124 ; Apache 2.0 ; English only dans le code/tests/Gherkin.
+- Local = Build, Tests = CI ; zéro secret (clés providers/banques par env).
 - IMG-7/8 : sourcing CC/royalty-free **sans génération IA**, port `ImageBank`.
+- Surface consommateur modifiée en S-014/S-016 : **oui** → candidat train
+  (release 0.0.3, non exécutée sans instruction explicite — GBL-022 D22.7).

@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-29 (S-012 — IMG-6 : DAG MEMPHIS fait — catalogue/BOM 0.0.269, image-plugin 0.0.2 ; reste adoption)
+:last_update: 2026-12-29 (S-016 — IMG-7 ✅ + IMG-8 ✅ : banques libres et Unsplash conforme terminés)
 
 == EPICs
 
@@ -68,8 +68,9 @@
   Pexels/Pixabay, `LicensePolicy` + sidecar d'attribution, tâche `sourceImage`
   (DSL/CLI)
 | 5
-| 🟡 EN COURS (S-014) — 7a domaine ✅ + 7b 5 banques ✅ + 7c `sourceImage` ✅
-  + BDD 2 scénarios ; reste 7d doc + dogfooding
+| ✅ TERMINÉ (S-014 + S-016) — 7a domaine + 7b 5 banques + 7c `sourceImage`
+  + BDD 2 scénarios + **7d** doc (`doc/SOURCING_IMAGES.adoc`) + dogfooding réel
+  Openverse (PNG 1200×630 + sidecar attribution)
 
 | IMG-8
 | **Support Unsplash complet (API officielle, conforme guidelines)** : auth
@@ -78,7 +79,10 @@
   attribution profil + UTM, quotas/`X-Ratelimit`/`Retry-After`, config
   dédiée, tests fake HTTP + BDD + dogfooding
 | 5
-| 🔲 CADRÉ (S-015) — `.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc` (US 8a→8c)
+| ✅ TERMINÉ (S-016) — 8a headers HTTP + retry borné 429/5xx + config
+  Unsplash ✅ ; 8b `UnsplashImageBank` conforme (tracking, imgix, UTM, sidecar
+  enrichi) ✅ ; 8c BDD `@unsplash` + doc + dogfooding (clé pilote absente → skip
+  propre) ✅ ; 23 nouveaux tests ; CI verte `52468078320`
 |===
 
 == Constat d'ouverture (S-000)
@@ -213,13 +217,39 @@
 * Gardes locales vertes ; CI guards `52461190979`.
 * Rapport `.agents/sessions/012-img6-memphis-0.0.269.adoc`.
 
-== Prochaine session (013)
+== Session 016 — IMG-7d + IMG-8 TERMINÉS
 
-Finir **IMG-6** : adoption **bakery** (1er consommateur — remplacer
-`bakery.image.provider.*` par `image.ImageProvider`, `generateArticleImages`
-délègue, `OG_CARD` 1200×630), puis slider/capsule/document via
-`ws.versions.image-plugin`.
+* **IMG-7d** : documentation française `doc/SOURCING_IMAGES.adoc` (DSL/CLI,
+  banques, licences, sidecar, Unsplash conforme, dogfooding) + READMEs ;
+  dogfooding réel Openverse (sans clé) : `./gradlew publishToMavenLocal` puis
+  racine `./gradlew sourceImage -Pimage.source.query="forest mountain"` →
+  PNG normalisé **1200×630** + sidecar `.attribution.json` (Openverse, auteur,
+  CC BY-SA, URL licence, page source, URL téléchargement).
+* **IMG-8a** : `ImageHttpResponse.headers` (+ `header()` insensible à la casse,
+  `JavaImageHttp` expose les headers) ; `ImageBankHttp` (retry borné 3 tentatives
+  sur 429/5xx avec `Retry-After`/backoff, 401/403 sans retry, métadonnées
+  `X-Ratelimit-*` dans les échecs, aucune fuite de clé) ; `ImageBanksConfig`
+  (`unsplashUtmSource=cccp-education`, `unsplashOrderBy=relevant`,
+  `unsplashContentFilter=high`, `unsplashLang=en`, `retryMaxAttempts=3`,
+  `retryBaseDelayMillis=500`).
+* **IMG-8b** : `UnsplashImageBank` conforme — orientation mappée du `purpose`
+  (`landscape` OG_CARD/THUMBNAIL, `squarish` ARTICLE), `content_filter`, `order_by`,
+  `lang`, `page=1` ; URL imgix paramétrée `w/h/fit=crop` ; tracking
+  `GET /photos/:id/download` (ou `links.download_location`) avant l'image ;
+  attribution profil `user.links.html` + UTM `?utm_source=…&utm_medium=referral` ;
+  `LicensePolicy.unsplash()` (attribution obligatoire) ; sidecar enrichi
+  (`authorProfileUrl`, `downloadLocationUrl`) ; DSL/CLI `image.source.unsplash.*`.
+* **IMG-8c** : BDD `@image @bank @unsplash` (`image_unsplash.feature`,
+  2 scénarios) ; `ImageBankHttpTest` (11) + `UnsplashImageBankTest` (11) +
+  `SourceImageTaskTest` (+1) = 23 nouveaux tests ; dogfooding Unsplash non
+  exécuté (clé `UNSPLASH_ACCESS_KEY` absente → skip propre vérifié : banque
+  ignorée / échec explicite `no image bank configured`).
+* Local = Build : compile ×3 + ktlint + detekt + validatePlugins VERTS.
+  CI `52468078320` (run manuel).
 
-Puis **IMG-7d** (reste doc + dogfooding) et **IMG-8** (cadré
-`.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc`) : support Unsplash conforme
-(API officielle, endpoint de tracking, attribution UTM, quotas).
+== Prochaine session (017)
+
+Tous les EPICs IMG-0→IMG-8 sont **TERMINÉS**. Candidat train (instruction
+pilote explicite requise) : release `image-plugin 0.0.3` (surface consommateur
+modifiée : banques libres `sourceImage` + Unsplash conforme, non publiées
+depuis 0.0.2), puis MEMPHIS catalogue/BOM et adoption consommateurs.

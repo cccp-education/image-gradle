@@ -206,3 +206,36 @@ en intégration conforme (clé env, filtres de recherche, endpoint
 `/photos/:id/download`, attribution UTM, quotas/`Retry-After`, sidecar
 enrichi, BDD + dogfooding) ; US 8a→8c. Rapport
 `.agents/sessions/015-cadrage-img8-unsplash.adoc`. Gouvernance seule.
+
+'''
+
+== Session 016 — IMG-7d + IMG-8 Unsplash conforme TERMINÉS (2026-12-29)
+
+**IMG-7d** : doc française `doc/SOURCING_IMAGES.adoc` (DSL/CLI, 5 banques,
+licences, sidecar, Unsplash conforme, dogfooding) + READMEs ; dogfooding réel
+Openverse (sans clé) : PNG normalisé 1200×630 + sidecar
+`source-<hash>.attribution.json` (Openverse, auteur, CC BY-SA, URL licence,
+page source, URL téléchargement).
+**IMG-8a** : `ImageHttpResponse.headers` + `header()` insensible à la casse
+(`JavaImageHttp` expose les headers) ; `ImageBankHttp` retry borné 3 tentatives
+sur 429/5xx (`Retry-After` ou backoff), 401/403 sans retry avec métadonnées
+`X-Ratelimit-*`, aucune fuite de clé ; `ImageBanksConfig` (`unsplashUtmSource`
+`cccp-education`, `unsplashOrderBy` `relevant`, `unsplashContentFilter` `high`,
+`unsplashLang` `en`, retry 3/500ms).
+**IMG-8b** : `UnsplashImageBank` conforme — `orientation` mappée du purpose
+(`landscape` OG_CARD/THUMBNAIL, `squarish` ARTICLE), `content_filter`, `order_by`,
+`lang`, `page=1` ; URL imgix `w/h/fit=crop` ; tracking
+`GET /photos/:id/download` (ou `links.download_location`) avant l'image ;
+attribution profil `user.links.html` + UTM ; `LicensePolicy.unsplash()` ;
+sidecar enrichi (`authorProfileUrl`, `downloadLocationUrl`) ; DSL/CLI
+`image.source.unsplash.*`.
+**IMG-8c** : BDD `image_unsplash.feature` `@image @bank @unsplash`
+(2 scénarios) + `UnsplashBankSteps` ; `ImageBankHttpTest` (11) +
+`UnsplashImageBankTest` (11) + `SourceImageTaskTest` (+1) = 23 nouveaux tests ;
+dogfooding Unsplash skip propre (clé `UNSPLASH_ACCESS_KEY` absente : banque
+ignorée / échec explicite `no image bank configured`).
+Local = Build : compile ×3 + ktlint + detekt + validatePlugins VERTS ;
+**CI `52468078320`**. Gouvernance synchronisée (BACKLOG IMG-7/IMG-8 ✅, INDEX,
+PROMPT_REPRISE, TEST_COVERAGE, cadrages, archive). Rapport
+`.agents/sessions/016-img7d-img8-unsplash.adoc`. Candidat train : release
+`image-plugin 0.0.3` (surface consommateur modifiée, non exécutée).

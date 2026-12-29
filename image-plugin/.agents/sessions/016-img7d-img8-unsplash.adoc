@@ -1,0 +1,96 @@
+= Session 016 — IMG-7d (doc + dogfooding) + IMG-8 (Unsplash conforme)
+:session: 016
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — IMG-7 ✅ + IMG-8 ✅ ; Local = Build vert ; CI `52468078320`
+:epic: IMG-7, IMG-8 (GBL-015)
+
+== Mission
+
+Session fraîche Dakar (image-gradle) : finir **IMG-7d** (documentation +
+dogfooding Openverse) et **IMG-8** (support Unsplash conforme, US 8a→8c).
+
+== IMG-7d — documentation + dogfooding réel Openverse
+
+* Documentation française : `doc/SOURCING_IMAGES.adoc` (objet, tâche
+  `sourceImage`, DSL/CLI, 5 banques, licences et `LicensePolicy`, sidecar
+  d'attribution, Unsplash conforme, dogfooding) ; READMEs racine et plugin
+  mis à jour (usage `sourceImage`, pointeur doc, statut).
+* Dogfooding réel Openverse (sans clé) :
+  `image-plugin/./gradlew publishToMavenLocal` puis racine
+  `./gradlew sourceImage -Pimage.source.query="forest mountain"` ;
+  résultat : `build/images/source-48c1260850b9.png` **PNG 1200×630** normalisé
+  + sidecar `source-48c1260850b9.attribution.json` (Openverse, `candidateId`,
+  titre, auteur `driver Photographer`, licence `CC_BY_SA`, URL licence, page
+  source Flickr, URL de téléchargement).
+
+== IMG-8a — headers HTTP + quotas/retry + config Unsplash
+
+* `ImageHttpResponse.headers: Map<String, String> = emptyMap()` (additif) +
+  extension `ImageHttpResponse.header(name)` insensible à la casse ;
+  `JavaImageHttp` collecte les headers de réponse.
+* `BankHttp.kt` : `parseRetryAfterSeconds`, `rateLimitSuffix`
+  (`X-Ratelimit-Remaining`/`X-Ratelimit-Limit`/`Retry-After`) et
+  `ImageBankHttp` — retry **borné** (3 tentatives par défaut) sur **429** et
+  **5xx** (honore `Retry-After` sinon backoff croissant), **401** échec immédiat
+  (`unauthorized`, aucune fuite de clé), **403** échec immédiat avec métadonnées
+  de quota, 404/autres non retentés.
+* `ImageBanksConfig` : `unsplashUtmSource` (`cccp-education`),
+  `unsplashOrderBy` (`relevant`), `unsplashContentFilter` (`high`),
+  `unsplashLang` (`en`), `retryMaxAttempts` (3), `retryBaseDelayMillis` (500)
+  avec validation.
+* `ImageBankHttpTest` 11 tests (zéro réseau).
+
+== IMG-8b — `UnsplashImageBank` conforme
+
+* Recherche `GET /search/photos` : `query`, `per_page`, `page=1`, `orientation`
+  mappée du `ImagePurpose` (`OG_CARD`/`THUMBNAIL` → `landscape`, `ARTICLE` →
+  `squarish`), `content_filter`, `order_by`, `lang` (langue de requête sinon
+  config) ; auth `Authorization: Client-ID <UNSPLASH_ACCESS_KEY>` +
+  `Accept-Version: v1`.
+* URL imgix paramétrée : `urls.raw` (ou `urls.full`) + `w=<largeur>&h=<hauteur>&fit=crop`
+  selon le purpose.
+* Téléchargement : `GET /photos/:id/download` (ou `links.download_location`)
+  **avant** l'image (auth API uniquement ; l'image imgix est récupérée sans
+  clé) ; retry borné hérité de `ImageBankHttp`.
+* Attribution : auteur (`user.name`), profil (`user.links.html`), page
+  Unsplash avec UTM (`?utm_source=<unsplashUtmSource>&utm_medium=referral`),
+  `ROYALTY_FREE`, `https://unsplash.com/license` ; `StockImageCandidate`
+  étendu (`authorProfileUrl`, `downloadLocationUrl`) ; `ImageAttribution`
+  étendu et **sidecar enrichi** (`authorProfileUrl`, `downloadLocationUrl`).
+* `LicensePolicy.unsplash()` : attribution obligatoire (auteur + page source),
+  réservée au domaine (défaut inchangé).
+* DSL/CLI : `ImageExtension.sourceUnsplash*` + `SourceImageTask` inputs
+  (`unsplashUtmSource`, `unsplashOrderBy`, `unsplashContentFilter`,
+  `unsplashLang`) + propriétés Gradle `image.source.unsplash.*`.
+* `UnsplashImageBankTest` 11 tests + `SourceImageTaskTest` +1 test.
+
+== IMG-8c — BDD, doc, dogfooding
+
+* BDD `image_unsplash.feature` (`@image @bank @unsplash`, 2 scénarios) +
+  `UnsplashBankSteps` : mapping orientation/filtres ; tracking → imgix →
+  attribution UTM.
+* Documentation `doc/SOURCING_IMAGES.adoc` (section Unsplash conforme).
+* Dogfooding Unsplash : **clé `UNSPLASH_ACCESS_KEY` absente** dans
+  l'environnement → skip propre vérifié (banque ignorée par le résolveur ;
+  `-Pimage.source.bank=unsplash` sans clé échoue explicitement
+  `no image bank configured`). Aucune clé commitée.
+
+== Preuves
+
+* Local = Build : `./gradlew compileKotlin compileTestKotlin
+  compileFunctionalTestKotlin ktlintCheck detekt validatePlugins` VERTS ;
+  `publishToMavenLocal` VERT.
+* CI manuelle : `gh workflow run test.yml --repo cccp-education/image-gradle
+  -f note="IMG-7d + IMG-8 Unsplash validation"` → run `52468078320`
+  (commit `a1f3852`) **VERT**.
+* Zéro secret : `grep` = noms de variables d'environnement uniquement.
+
+== Gouvernance
+
+* BACKLOG : IMG-7 ✅ TERMINÉ (S-014 + S-016), IMG-8 ✅ TERMINÉ (S-016),
+  session 016 documentée ; INDEX (statut, roadmap, sessions) ; PROMPT_REPRISE
+  S-017 ; TEST_COVERAGE_ANALYSIS ; SESSIONS_HISTORY ; archive 2026-12 ;
+  cadrages IMG-7/IMG-8 passés ✅ TERMINÉ.
+* Surface consommateur modifiée : **oui** (nouvelle surface banques/Unsplash,
+  non publiée depuis 0.0.2) → **candidat train release `image-plugin 0.0.3`**,
+  non exécuté sans instruction explicite du pilote (GBL-022 D22.7).
