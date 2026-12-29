@@ -1,0 +1,80 @@
+= Cadrage — EPIC IMG-8 : support Unsplash (API officielle, conforme guidelines)
+:session: 015
+:date: 2026-12-29
+:statut: 🟡 CADRÉ — demande pilote explicite (support de Unsplash)
+
+== Objet
+
+`IMG-7b` a livré un adaptateur **Unsplash minimal** (`UnsplashImageBank` :
+recherche `/search/photos`, téléchargement de `urls.raw`/`urls.full`,
+`License.ROYALTY_FREE`). Cet EPIC porte l'**intégration Unsplash complète et
+conforme aux guidelines** (API officielle, attribution, tracking de
+téléchargement, quotas, filtres), sans jamais committer de clé.
+
+== Décisions actées
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| U1
+| **Auth** : clé `UNSPLASH_ACCESS_KEY` par variable d'environnement
+  uniquement (header `Authorization: Client-ID <clé>`), jamais dans le code,
+  les logs ou les inputs de cache (`@Internal`). Absence de clé → banque
+  ignorée par le résolveur (déjà le cas IMG-7b).
+
+| U2
+| **Recherche conforme** : `GET /search/photos` avec `query`, `per_page`,
+  `page`, `orientation` (mappée de `ImagePurpose` : `landscape` pour OG_CARD/
+  THUMBNAIL, `squarish`/`portrait` pour ARTICLE), `content_filter=high`,
+  `order_by` configurable (`relevant`/`latest`), `lang`. Candidats typés
+  (`StockImageCandidate`) sans perte des métadonnées Unsplash.
+
+| U3
+| **Téléchargement tracking** : avant/avec le téléchargement, appeler
+  l'endpoint officiel `GET /photos/:id/download` (ou `links.download_location`)
+  pour enregistrer le téléchargement conformément aux guidelines ; l'image
+  elle-même est récupérée via `urls.raw` paramétré imgix
+  (`w`/`h`/`fit=crop` selon le purpose), puis normalisée par
+  `ImageNormalizer`. Ne pas contourner le tracking.
+
+| U4
+| **Attribution Unsplash** : `ImageAttribution` enrichi — nom du photographe
+  (`user.name`), URL profil (`user.links.html`), lien Unsplash avec UTM
+  (`?utm_source=<app>&utm_medium=referral`), `license=ROYALTY_FREE`,
+  `licenseUrl=https://unsplash.com/license`. Sidecar JSON
+  `<nom>.attribution.json` contient ces champs ; `LicensePolicy` commercial
+  autorise, attribution recommandée mais non bloquante (guidelines
+  Unsplash = crédit obligatoire en pratique → policy dédiée).
+
+| U5
+| **Quotas / erreurs** : gérer 401 (clé invalide), 403 (rate limit), 429
+  avec `X-Ratelimit-Remaining` / `X-Ratelimit-Limit` et `Retry-After` ;
+  `ImageHttpResponse` étendu avec **headers** (ou méthode dédiée) pour
+  exposer ces métadonnées ; retry **borné** sur 429/5xx (GET uniquement,
+  jamais de retry infini) ; échec explicite 401 sans nouvelle tentative ;
+  cacher la métadonnée de recherche (Économie d'encre).
+
+| U6
+| **Config** : `ImageBanksConfig` — `unsplashAccessKeyEnv`,
+  `unsplashBaseUrl`, `unsplashUtmSource` (défaut `cccp-education`),
+  `unsplashOrderBy`, `unsplashContentFilter`, `unsplashLang` ; CLI/DSL
+  exposés via `sourceImage`.
+
+| U7
+| **Tests zéro réseau** (fake HTTP, headers inclus) : mapping des paramètres
+  (`orientation`, `content_filter`, `lang`), appel `/photos/:id/download`
+  avant l'image, URL UTM d'attribution, sidecar enrichi, 401 sans retry,
+  429 retry borné + `Retry-After`, clé absente → banque skip. BDD
+  `@image @bank @unsplash` + doc + dogfooding réel (clé pilote requise).
+|===
+
+== Découpage US (~5 pts)
+
+* **IMG-8a** — `ImageHttpResponse.headers` + gestion 429/`Retry-After` +
+  config Unsplash (`unsplashUtmSource`, filtres) + tests.
+* **IMG-8b** — `UnsplashImageBank` conforme : paramètres de recherche,
+  endpoint `/photos/:id/download`, URL imgix, attribution (profil + UTM),
+  sidecar enrichi + tests fake HTTP.
+* **IMG-8c** — BDD `@unsplash` + documentation + dogfooding réel (clé
+  `UNSPLASH_ACCESS_KEY` fournie par le pilote, hors CI).

@@ -1,0 +1,28 @@
+= Session 015 — Cadrage EPIC IMG-8 : support Unsplash conforme
+:session: 015
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — gouvernance seule, aucun code, aucun bump
+:epic: IMG-8 (GBL-015)
+
+== Demande pilote
+
+« ajoute une epic pour le support de unsplash ».
+
+== Livré
+
+* `.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc` : l'adaptateur minimal IMG-7b
+  (`UnsplashImageBank`) est étendu en **support Unsplash complet conforme aux
+  guidelines** — clé `UNSPLASH_ACCESS_KEY` par env, paramètres de recherche
+  (`orientation`, `content_filter=high`, `lang`, `order_by`), endpoint de
+  tracking `GET /photos/:id/download`, URL imgix paramétrée, attribution
+  profil + UTM (`unsplashUtmSource`), gestion `X-Ratelimit-*`/`Retry-After`
+  (401 sans retry, 429 retry borné), sidecar enrichi, tests fake HTTP +
+  BDD `@unsplash` + dogfooding réel.
+* US : IMG-8a (headers HTTP + quotas + config), IMG-8b (adapter conforme),
+  IMG-8c (BDD + doc + dogfooding).
+* BACKLOG + INDEX synchronisés.
+
+== Preuves
+
+* Gouvernance seule : aucun fichier source, aucun test, aucun build.
+* Surface consommateur : non ; aucun bump, aucune publication.

@@ -195,3 +195,14 @@ detekt + validatePlugins VERTS. Reste 7d : BDD + doc + dogfooding. Rapport
 `.agents/sessions/014-img7-banques-images-libres.adoc`.
 * **CI verte `52463386438`** (commit `b0f59e0`, IMG-7 7a/7b/7c).
 * **IMG-7d (partiel)** : BDD `image_banks.feature` (2 scénarios : refus NC → CC0, mapping Openverse + auteur) ; doc/dogfooding restants.
+
+'''
+
+== Session 015 — Cadrage EPIC IMG-8 support Unsplash (2026-12-29)
+
+Demande pilote : ajouter une EPIC pour le support de Unsplash. Cadrage
+`.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc` : étend l'adaptateur minimal IMG-7b
+en intégration conforme (clé env, filtres de recherche, endpoint
+`/photos/:id/download`, attribution UTM, quotas/`Retry-After`, sidecar
+enrichi, BDD + dogfooding) ; US 8a→8c. Rapport
+`.agents/sessions/015-cadrage-img8-unsplash.adoc`. Gouvernance seule.
