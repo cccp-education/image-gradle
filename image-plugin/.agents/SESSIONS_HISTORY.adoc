@@ -155,3 +155,16 @@ d'instruction explicite pilote (GBL-022 D22.7). Rapport
 `f769a94`) ; Central nmcp AUTOMATIC bundle `96ef0bdd-0470-47b4-a7f5-81244270bd0b`
 + Portal `publishPlugins` OK (marker 0.0.2 200) + tag annoté `v0.0.2` poussé.
 Rapport `.agents/sessions/011-img6-publication-0.0.2.adoc`.
+
+'''
+
+== Session 012 — IMG-6 : MEMPHIS 0.0.269 (image-plugin 0.0.2) (2026-12-29)
+
+`image-plugin 0.0.2` propagation Central 200 ; MEMPHIS `0.0.269` ajoute
+`image-plugin 0.0.2` (version, alias plugin `image`, module, contrainte
+`api(bom.image.plugin)`), `sources.yml`/`sources.lock.yml` 29,
+`workspaceBump`, `workspaceTrainPlan` 29 (tag `v0.0.2`, ref `f769a94`), commit
+`a70b78a`, tag `v0.0.269`, Central bundle `7af7b7a4-a42b-4308-88e2-7ed752e9e12f` ;
+gardes locales vertes, CI guards `52461190979`. Rapport
+`.agents/sessions/012-img6-memphis-0.0.269.adoc`. Reste IMG-6 : adoption
+bakery/slider/capsule/document.

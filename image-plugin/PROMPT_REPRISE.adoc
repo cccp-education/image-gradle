@@ -1,46 +1,42 @@
-= PROMPT_REPRISE — image-gradle — Session 011 (close) — publication 0.0.2
-:session: 12
+= PROMPT_REPRISE — image-gradle — Session 012 (close) — IMG-6 : MEMPHIS 0.0.269
+:session: 13
 :date: 2026-12-29
-:etat: ✅ S-011 — `image-plugin 0.0.2` publié Central + Portal + tag `v0.0.2` ; IMG-6 🟡 reste MEMPHIS + adoption
-:epic_actif: IMG (GBL-015) — IMG-5 ✅ TERMINÉ ; IMG-6 🟡 EN COURS
-:epic_suivant: IMG-6 fin — entrée MEMPHIS catalogue/BOM + `sources.yml` + train, puis adoption bakery/slider/capsule/document
+:etat: ✅ S-012 — image-plugin 0.0.2 publié (propagation 200) + DAG MEMPHIS 0.0.269 fait ; reste adoption
+:epic_actif: IMG (GBL-015) — IMG-6 🟡 EN COURS
+:epic_suivant: IMG-6 fin — adoption bakery (1er consommateur), puis slider/capsule/document
 
-== Session 011 terminée — publication 0.0.2
+== Session 012 terminée — DAG MEMPHIS 0.0.269
 
-* `0.0.1` Portal déjà pris (squelette 2026-12-11) → **bump 0.0.2**
-  (`image-plugin/build.gradle.kts` + catalogue racine).
-* CI pré-publication **verte `52459432695`** (commit `f769a94`).
-* **Maven Central** nmcp AUTOMATIC bundle `96ef0bdd-0470-47b4-a7f5-81244270bd0b`
-  (`education.cccp:image-plugin:0.0.2` + marker).
-* **Gradle Plugin Portal** `publishPlugins` OK (marker 0.0.2 HTTP 200).
-* **Tag annoté `v0.0.2`** poussé.
-* Rapport `.agents/sessions/011-img6-publication-0.0.2.adoc`.
+* `image-plugin 0.0.2` propagation Central **200** (POM/JAR/module/marker) +
+  Portal 200 + tag `v0.0.2`.
+* MEMPHIS `0.0.269` : catalogue/BOM (version `0.0.2`, alias plugin `image`,
+  module, `api(bom.image.plugin)`), `sources.yml`/`sources.lock.yml` 29,
+  `workspaceBump`, `workspaceTrainPlan` 29 (tag `v0.0.2`, ref `f769a94`),
+  commit `a70b78a`, tag `v0.0.269`, Central bundle
+  `7af7b7a4-a42b-4308-88e2-7ed752e9e12f`, gardes locales vertes, CI guards
+  `52461190979`.
+* Rapport `.agents/sessions/012-img6-memphis-0.0.269.adoc` ; MEMPHIS
+  `.agents/sessions/460-train-0.0.269-image-plugin.adoc`.
 
 == Sessions précédentes (résumé)
 
+* **S-011** — publication `image-plugin 0.0.2` (Central `96ef0bdd` + Portal +
+  tag `v0.0.2`) ; `0.0.1` Portal préexistant → bump.
 * **S-010** — IMG-5 TERMINÉ (migration 217 cards no-op) + cadrage IMG-6.
-* **S-009** — normalisation format/dimensions (`ImageNormalizer`), CI `52455754234`.
-* **S-008** — IMG-4 TERMINÉ (`generateImage`/`deriveImage`) ; IMG-5 BDD/FT.
-* **S-007** — IMG-3 TERMINÉ (port + 6 providers dont fal.ai, pool/budget/cache).
-* **S-006** — cadrage IMG-3 (D10→D16).
-* **S-005** — conventions 0.0.56 ; **S-003** — IMG-2 (17 unit) ;
-  **S-001** — architecture 0124 ; **S-000** — bootstrap.
+* **S-009** — normalisation format/dimensions (`ImageNormalizer`).
+* **S-008** — IMG-4 (`generateImage`/`deriveImage`) ; **S-007** — IMG-3
+  (6 providers, fal.ai) ; **S-003** — IMG-2 ; **S-001** — architecture 0124.
 
-== Prochaine mission (session 012)
+== Prochaine mission (session 013)
 
-. Finir **IMG-6** : ajouter `image-plugin 0.0.2` à MEMPHIS (toml + alias plugin
-   + module + BOM + `sources.yml` + `build.gradle.kts` + train/locks), puis
-   adoption bakery puis slider/capsule/document.
+Adoption **bakery** (1er consommateur) : dépendre de `image-plugin 0.0.2` via
+`ws.versions.image-plugin`, remplacer `bakery.image.provider.*` par
+`image.ImageProvider` + resolver, déléguer `generateArticleImages` (OG_CARD
+1200×630), puis slider/capsule/document.
 
 == Rappels
 
-- Architecture 0124 : le root **consomme**, `image-plugin/` **se build**.
-- Licence Apache 2.0, English only dans le code.
+- Architecture 0124 ; Apache 2.0 ; English only dans le code.
 - Local = Build, Tests = CI ; zéro secret (`FAL_KEY` par env uniquement).
-- `0.0.1` = legacy Portal (squelette 2026-12-11), ne pas utiliser ; 0.0.2 =
-  release de référence.
-
-== Kotlin 2.5.0 alignment (cross-borough)
-
-* Toml + conventions alignés `2.5.0` / `0.0.28` ; compiles + CI du push.
-* Cadrage kernel : `foundry/public/asciidoc-kernel-gradle/asciidoc-kernel-plugin/.agents/CADRAGE_EPIC_ASCIIDOC_KERNEL.adoc` (document `0.0.28`).
+- `0.0.1` = legacy Portal (squelette 2026-12-11) ; `0.0.2` = release de
+  référence (Central + Portal + MEMPHIS 0.0.269).

@@ -116,3 +116,10 @@ Dogfooding re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576.
 
 * Aucun test modifié ; CI pré-publication verte `52459432695` (commit
   `f769a94`).
+
+== Session 012 — DAG MEMPHIS 0.0.269 (release/gouvernance)
+
+* Aucun test modifié dans image-gradle ; gardes MEMPHIS locales vertes
+  (`verifySourceManifest`, `verifySourceRefsPinned` 29, `verifyTrainLockMatchesTags`
+  29/29, `verifyTagCommitIdentity` 19 repos, `verifyVersionPinned`,
+  `verifyCatalogueChannels`) ; CI guards `52461190979`.

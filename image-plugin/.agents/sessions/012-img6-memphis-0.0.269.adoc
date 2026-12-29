@@ -1,0 +1,40 @@
+= Session 012 — IMG-6 : intégration MEMPHIS `0.0.269` (image-plugin 0.0.2)
+:session: 012
+:date: 2026-12-29
+:statut: ✅ TERMINÉ — DAG MEMPHIS fait, adoption consommateurs restante
+:epic: IMG-6 (GBL-015)
+
+== Objectif
+
+Enchainer après la publication : entrée `image-plugin 0.0.2` dans MEMPHIS
+(catalogue/BOM + provenance + train).
+
+== Propagation image-plugin 0.0.2
+
+* Central : POM, JAR, module et marker **HTTP 200** (propagation confirmée).
+* Portal : marker 0.0.2 HTTP 200.
+
+== MEMPHIS `0.0.269`
+
+* `gradle/libs.versions.toml` : `image-plugin = "0.0.2"`, alias plugin
+  `image`, module `com.github.cccp-education.image-gradle:image-plugin`.
+* `gradle/central/libs.versions.toml` : projection
+  `education.cccp:image-plugin:0.0.2`.
+* `build.gradle.kts` : contrainte `api(bom.image.plugin)`.
+* `sources.yml` : `image-plugin` (N2, repo `cccp-education/image-gradle`,
+  subdir `image-plugin`) ; `sources.lock.yml` 29 artefacts.
+* `workspaceBump` : `workspace-bom 0.0.268 → 0.0.269` + `release/pending.yml`.
+* `workspaceTrainPlan -Pworkspace.train=0.0.269` : 29 artefacts,
+  `image-plugin` tag `v0.0.2` ref `f769a94` → `release/release.lock.yml`.
+* Gardes locales vertes : `verifySourceManifest`, `verifySourceRefsPinned` 29,
+  `verifyTrainLockMatchesTags` 29/29, `verifyTagCommitIdentity` 19 repos,
+  `verifyVersionPinned`, `verifyCatalogueChannels`.
+* Commit `a70b78a`, tag `v0.0.269` poussé ; Central BOM + catalogue `0.0.269`
+  (nmcp AUTOMATIC bundle `7af7b7a4-a42b-4308-88e2-7ed752e9e12f`), propagation
+  en cours ; CI guards `52461190979` (workspace-bom).
+* Rapport MEMPHIS `.agents/sessions/460-train-0.0.269-image-plugin.adoc`.
+
+== Reste IMG-6
+
+* Adoption consommateurs : bakery (1er consommateur), puis
+  slider/capsule/document.

@@ -14,7 +14,7 @@ _Session 009 (2026-12-29)_ : CNV-21-4 rollout — settings plugin `build.workspa
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | 🟡 S-011 — IMG-6 🟡 image-plugin 0.0.2 publié Central + Portal + tag ; reste MEMPHIS + adoption |
+| Statut | 🟡 S-012 — IMG-6 : 0.0.2 publié + MEMPHIS 0.0.269 fait ; reste adoption bakery/slider/capsule/document |
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -104,3 +104,6 @@ image-gradle/                  ← racine consommateur (dogfood)
 * **S-011** — IMG-6 : publication `image-plugin 0.0.2` (Central bundle
   `96ef0bdd`, Portal, tag `v0.0.2`) ; `0.0.1` Portal préexistant → bump
   (`.agents/sessions/011-img6-publication-0.0.2.adoc`).
+* **S-012** — IMG-6 : MEMPHIS `0.0.269` (catalogue/BOM + provenance + train,
+  bundle `7af7b7a4`, tag `v0.0.269`) ; reste adoption
+  (`.agents/sessions/012-img6-memphis-0.0.269.adoc`).
