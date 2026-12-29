@@ -5,6 +5,8 @@ import image.provider.DeriveImageTask
 import image.provider.GenerateImageTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.RegularFile
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.TaskProvider
 import java.io.File
 
@@ -60,32 +62,7 @@ class ImagePlugin : Plugin<Project> {
                 .gradleProperty("image.dailyBudget")
                 .map { it.toInt() }
                 .orElse(extension.dailyImageBudget)
-        val outputFileProvider =
-            project.layout
-                .file(props.gradleProperty("image.output").map { project.file(it) })
-                .orElse(
-                    project.layout.file(
-                        project.providers.provider {
-                            val dir =
-                                project.file(
-                                    props.gradleProperty("image.outputDir").orElse(extension.outputDir).get(),
-                                )
-                            val format = formatProvider.get()
-                            val parts =
-                                listOf(
-                                    promptProvider.orNull ?: "",
-                                    purposeProvider.get(),
-                                    format,
-                                    seedProvider.orNull?.toString() ?: "",
-                                    widthProvider.orNull?.toString() ?: "",
-                                    heightProvider.orNull?.toString() ?: "",
-                                )
-                            val hash = ImageCacheKey.sha256(*parts.toTypedArray()).take(HASH_LENGTH)
-                            val extensionName = ImageFormat.fromExtension(format)?.extension ?: format.lowercase()
-                            File(dir, "image-$hash.$extensionName")
-                        },
-                    ),
-                )
+        val outputFileProvider = generateOutputProvider(project, extension)
         return project.tasks.register("generateImage", GenerateImageTask::class.java) { task ->
             task.group = "image"
             task.description = "Generates one image from a prompt behind the provider pool"
@@ -102,33 +79,72 @@ class ImagePlugin : Plugin<Project> {
         }
     }
 
+    private fun generateOutputProvider(
+        project: Project,
+        extension: ImageExtension,
+    ): Provider<RegularFile> {
+        val props = project.providers
+        val projectDir = project.layout.projectDirectory.asFile
+        val prompt = props.gradleProperty("image.prompt").orElse(extension.prompt)
+        val purpose = props.gradleProperty("image.purpose").orElse(extension.purpose)
+        val format = props.gradleProperty("image.format").orElse(extension.format)
+        val seed = props.gradleProperty("image.seed").map { it.toLong() }.orElse(extension.seed)
+        val width = props.gradleProperty("image.width").map { it.toInt() }.orElse(extension.width)
+        val height = props.gradleProperty("image.height").map { it.toInt() }.orElse(extension.height)
+        val outputDir = props.gradleProperty("image.outputDir").orElse(extension.outputDir)
+        val defaultOutput =
+            project.layout.file(
+                project.providers.provider {
+                    val dir = resolvePath(projectDir, outputDir.get())
+                    val imageFormat = format.get()
+                    val parts =
+                        listOf(
+                            prompt.orNull ?: "",
+                            purpose.get(),
+                            imageFormat,
+                            seed.orNull?.toString() ?: "",
+                            width.orNull?.toString() ?: "",
+                            height.orNull?.toString() ?: "",
+                        )
+                    val hash = ImageCacheKey.sha256(*parts.toTypedArray()).take(HASH_LENGTH)
+                    val extensionName = ImageFormat.fromExtension(imageFormat)?.extension ?: imageFormat.lowercase()
+                    File(dir, "image-$hash.$extensionName")
+                },
+            )
+        val requested =
+            project.layout.file(
+                props.gradleProperty("image.output").map { path -> resolvePath(projectDir, path) },
+            )
+        return requested.orElse(defaultOutput)
+    }
+
     private fun registerDeriveTask(
         project: Project,
         generateTask: TaskProvider<GenerateImageTask>,
     ) {
         val props = project.providers
+        val projectDir = project.layout.projectDirectory.asFile
         val derivePurpose = props.gradleProperty("image.derive.purpose").orElse("OG_CARD")
         val deriveFormat = props.gradleProperty("image.derive.format").orElse("PNG")
-        val deriveOutputProvider =
-            project.layout
-                .file(props.gradleProperty("image.derive.output").map { project.file(it) })
-                .orElse(
-                    project.layout.file(
-                        project.providers.provider {
-                            val source =
-                                generateTask
-                                    .get()
-                                    .output
-                                    .get()
-                                    .asFile
-                            val purpose = derivePurpose.get()
-                            val extensionName =
-                                ImageFormat.fromExtension(deriveFormat.get())?.extension ?: "png"
-                            val fileName = "${source.nameWithoutExtension}-${purpose.lowercase()}.$extensionName"
-                            File(source.parentFile, fileName)
-                        },
-                    ),
-                )
+        val derivedBase =
+            generateTask
+                .flatMap { it.output }
+                .zip(derivePurpose) { source, purpose ->
+                    val file = source.asFile
+                    file.parentFile to "${file.nameWithoutExtension}-${purpose.lowercase()}"
+                }
+        val defaultDeriveOutput =
+            project.layout.file(
+                derivedBase.zip(deriveFormat) { (parent, base), format ->
+                    val extensionName = ImageFormat.fromExtension(format)?.extension ?: "png"
+                    File(parent, "$base.$extensionName")
+                },
+            )
+        val requested =
+            project.layout.file(
+                props.gradleProperty("image.derive.output").map { path -> resolvePath(projectDir, path) },
+            )
+        val deriveOutputProvider = requested.orElse(defaultDeriveOutput)
         project.tasks.register("deriveImage", DeriveImageTask::class.java) { task ->
             task.group = "image"
             task.description = "Derives an Open Graph card or thumbnail from the generated image"
@@ -137,5 +153,13 @@ class ImagePlugin : Plugin<Project> {
             task.format.set(deriveFormat)
             task.output.set(deriveOutputProvider)
         }
+    }
+
+    private fun resolvePath(
+        projectDir: File,
+        path: String,
+    ): File {
+        val file = File(path)
+        return if (file.isAbsolute) file else File(projectDir, path)
     }
 }
