@@ -91,5 +91,6 @@ image-gradle/                  ← racine consommateur (dogfood)
   pool/budget/cache, fal non-retry POST / retry GET, CI verte `52448872407`
   (`.agents/sessions/007-img3-provider-port-adapters.adoc`).
 * **S-008** — IMG-4 TERMINÉ (`generateImage` + `deriveImage`, DSL/CLI) +
-  IMG-5 BDD/FT/CI (`image.feature` 6 scénarios, FT 3, `ci/run.sh check`)
+  IMG-5 BDD/FT/CI (`image.feature` 6 scénarios, FT 3, `ci/run.sh check`),
+  CI verte `52454421219`
   (`.agents/sessions/008-img4-task-derivatives-img5-bdd.adoc`).

@@ -89,3 +89,6 @@ provider sans credentials). **CI** : `ci/run.sh test` exécute `./gradlew check`
 == Session 009 — CNV-21-4 rollout settings plugin build.workspace
 
 * Aucun test modifié.
+* **CI verte `52454421219`** (commit `2243a81`, job `Build & Test` 1m39s,
+  `./gradlew check` : unit 95 + functionalTest 3 + cucumberTest 6 scénarios +
+  ktlint + detekt + validatePlugins).

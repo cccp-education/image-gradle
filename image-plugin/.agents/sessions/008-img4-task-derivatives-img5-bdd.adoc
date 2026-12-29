@@ -47,7 +47,14 @@ dérivés) puis démarrer **IMG-5** (BDD Cucumber, FT TestKit, CI).
   `ktlintFunctionalTestSourceSetCheck` VERTS.
 * `publishToMavenLocal` VERT ; racine consommateur `./gradlew tasks` voit
   `generateImage` et `deriveImage`.
-* Tests délégués à la CI (Local = Build, Tests = CI).
+* `detekt` + `validatePlugins` VERTS (fixes : `@DisableCachingByDefault` sur
+  `GenerateImageTask`, `@CacheableTask` + `@PathSensitive(RELATIVE)` sur
+  `DeriveImageTask`, constantes magiques, helpers ≤ 2 throws, `HttpStatus`).
+* 3 itérations CI (échec → correctifs) : `52450808270` (detekt/validatePlugins),
+  `52453875377`/`52454112906` (étapes Cucumber non quotées + `/` dans une
+  Cucumber Expression) → **CI verte `52454421219`** (commit `2243a81`, job
+  `Build & Test` 1m39s : `./gradlew check` = unit + functionalTest +
+  cucumberTest + ktlint + detekt + validatePlugins).
 
 == Reste (IMG-5)
 
