@@ -104,3 +104,5 @@ inchangé, dimensions recadrées, format réencodé, octets invalides),
 `ImageFormatTest` +1 (`fromMimeType`), `PollinationsImageProviderTest` +1
 (format depuis content-type), `GenerateImageTaskTest` +1 (sortie normalisée).
 Dogfooding re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576.
+* **CI verte `52455754234`** (commit `4bbf0fe`, `./gradlew check` : 102 unit +
+  3 FT + 6 BDD + ktlint + detekt + validatePlugins).

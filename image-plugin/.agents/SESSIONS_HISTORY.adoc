@@ -133,3 +133,4 @@ normalise vers `request.dimensions`/`request.format` ; Pollinations/HF/Fal
 prennent le format du content-type. 7 nouveaux tests (102 unit). Dogfooding
 re-prouvé : PNG 1200×630 + thumbnail PNG 1024×576. Rapport
 `.agents/sessions/009-img5-normalisation-format-dimensions.adoc`.
+* **CI verte `52455754234`** (commit `4bbf0fe`).

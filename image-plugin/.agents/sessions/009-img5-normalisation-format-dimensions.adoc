@@ -35,6 +35,7 @@ l'extension `.png` sur des octets JPEG et des dimensions déclarées fausses.
 * `ktlintCheck` + `detekt` + `validatePlugins` VERTS.
 * **Dogfooding re-prouvé** : `generateImage` Pollinations → PNG **1200×630**
   (710 923 o), `deriveImage` → PNG **1024×576**.
+* **CI verte `52455754234`** (commit `4bbf0fe`, job `Build & Test` 1m41s).
 
 == Reste IMG-5
 

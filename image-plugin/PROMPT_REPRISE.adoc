@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — image-gradle — Session 009 (close) — IMG-5 normalisation
 :session: 10
 :date: 2026-12-29
-:etat: ✅ S-009 — normalisation format/dimensions livrée, dogfooding re-prouvé (PNG 1200×630 + thumbnail 1024×576)
+:etat: ✅ S-009 — normalisation format/dimensions livrée, CI verte `52455754234` (commit `4bbf0fe`)
 :epic_actif: IMG (GBL-015) — IMG-4 ✅ TERMINÉ ; IMG-5 🟡 normalisation ✅
 :epic_suivant: IMG-5 fin — migration 217 cards OG, release 0.0.1 (DAG MEMPHIS) + adoption
 
@@ -17,7 +17,8 @@
   content-type Pollinations, normalisation tâche.
 * **Dogfooding re-prouvé** : Pollinations → PNG 1200×630 (710 923 o) +
   thumbnail PNG 1024×576.
-* Preuves : compile ×3 + ktlint + detekt + validatePlugins VERTS.
+* Preuves : compile ×3 + ktlint + detekt + validatePlugins VERTS ;
+  **CI verte `52455754234`** (commit `4bbf0fe`).
 * Rapport `.agents/sessions/009-img5-normalisation-format-dimensions.adoc`.
 
 == Sessions précédentes (résumé)
