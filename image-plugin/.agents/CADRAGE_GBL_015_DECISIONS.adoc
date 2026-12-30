@@ -1,0 +1,452 @@
+= Cadrage consolidé — GBL-015 (image-gradle) : décisions, alternatives et questions ouvertes
+:session: 018
+:date: 2026-12-30
+:statut: 🟢 DÉCISIONS CONSOLIDÉES (D1→D16, B1→B6, U1→U7) — ⏳ Q1→Q7 en attente pilote
+:toc: left
+:toclevels: 3
+:icons: font
+
+== 1. Objet et contexte
+
+Ce document consolide **toutes** les décisions de cadrage de l'EPIC `GBL-015`
+(borough **Dakar** — `foundry/public/image-gradle/`, plugin `education.cccp.image`,
+DAG N2, Apache 2.0) dans un **registre unique** : périmètre des providers, banques
+d'images libres, licences/attribution, consommateurs (`bakery`, `slider`,
+`capsule`, `document`), boundary, tests et publication.
+
+*Constat d'ouverture* : la session `003` locale existe déjà
+(`.agents/sessions/003-img2-domaine-pur.adoc`) et a acté D1→D9 + livré IMG-2 ;
+les sessions suivantes ont livré D10→D16 (fal.ai), IMG-7 (B1→B6) et IMG-8
+(U1→U7). Le `BACKLOG.adoc` racine du workspace mentionnait encore « décisions de
+cadrage à trancher (session 003) » — **entrée périmée**. Aucune décision n'est
+manquante : ce document est le **registre consolidé** demandé par la mission,
+complété des **écarts constatés** et des **questions ouvertes** qui exigent une
+décision pilote.
+
+== 2. État vérifié (2026-12-30, S-017)
+
+[cols="2,3", options="header"]
+|===
+| Élément | État observé
+
+| Version plugin (`image-plugin/build.gradle.kts`) | `0.0.2`
+| Publication | `image-plugin 0.0.2` Central + Portal, tag `v0.0.2` (S-011) ; MEMPHIS `0.0.269` (S-012)
+| EPICs | IMG-0→IMG-8 ✅ TERMINÉS ; CNV-21-4 ✅ TERMINÉ
+| Tâches Gradle | `generateImage`, `deriveImage`, `sourceImage`
+| Providers de génération | **6** : `pollinations`, `huggingface`, `qwen-image`, `cloudflare-flux`, `gemini`, `fal`
+| Banques d'images | **5** : `openverse`, `wikimedia`, `unsplash`, `pexels`, `pixabay`
+| Tests (documentés) | ~146 unit (zéro réseau), 3 FT TestKit, 10 scénarios BDD (3 features)
+| Gates | compile ×3, `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi` ; `api/image-plugin.api` + lockfiles
+| CI de référence | `52469913735` **SUCCESS** (commit `7292690`, S-017)
+| Surface consommateur depuis 0.0.2 | **modifiée** (banques libres + Unsplash) → release `0.0.3` **candidate**, non publiée
+| Consommateurs code | **bakery** seul consommateur (`GenerateArticleImagesTask`) ; `slider`/`capsule`/`document` : aucun chemin de génération d'image
+|===
+
+== 3. Décisions consolidées par thème
+
+=== 3.1 Périmètre et boundary (D1, D2, D3, B1)
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| D1
+| **Domaine générique clean-room** portant les capacités de `bakery.image.*`,
+  pas un déplacement verbatim. Traitement lourd (matting, upscale, édition)
+  **hors scope**.
+
+| D2
+| **Boundary générer vs planifier** : `image` = générique (requête → asset →
+  dérivés) ; `bakery` garde le scan/planner article-spécifique et délègue la
+  génération. Un seul propriétaire par verbe.
+
+| D3
+| **Contrat** : `ImageRequest(prompt, dimensions, format, purpose, seed?)`,
+  `ImageAsset(format, dimensions, bytes, provider, prompt)` (égalité par contenu),
+  `ImagePurpose` = `ARTICLE`/`OG_CARD`/`THUMBNAIL`. ✅ IMG-2.
+
+| B1
+| **Deux ports distincts** : `ImageProvider` (génération IA) vs `ImageBank`
+  (sourcing d'images existantes, zéro LLM, zéro coût IA). `ImageNormalizer`
+  (dimensions/format) partagé entre les deux chemins.
+|===
+
+=== 3.2 Providers, budget, retry, cache (D4, D6, D10→D16)
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| D4
+| **Pool free-first** : ordre par défaut Pollinations → HuggingFace →
+  Qwen-Image → Cloudflare FLUX → Gemini (puis fal en dernier, D10) ; pool de
+  clés `_1.._9`, budget `dailyImageBudget` (défaut 100), fallback ordonné,
+  cache par hash de requête. Dans le code : `DEFAULT_IMAGE_PROVIDER_ORDER`.
+
+| D6
+| **Prompt déterministe seul par défaut** ; enrichissement LLM via `codebase`
+  N1 **en option** (IMG-4), jamais requis.
+
+| D10
+| **fal.ai = 6ᵉ provider, opt-in payant** (`FAL_KEY`, pool `_1.._9`), ajouté
+  en **fin** d'ordre free-first (jamais auto-sélectionné sans clé), modèle
+  configurable (défaut `fal-ai/flux/schnell`), endpoint synchrone
+  `https://fal.run/{model}` ; API queue hors v1.
+
+| D11
+| **Adapter N2, pas de tâche monolithique** : `FalImageProvider : ImageProvider`,
+  seam HTTP injectable (`ImageHttp`), JSON typé `kotlinx.serialization`,
+  JDK `HttpClient` ; interdiction `groovy.json`, Ktor hors v1 ; la tâche ne
+  porte aucun HTTP/JSON.
+
+| D12
+| **Mapping domaine complet** : prompt + dimensions + format + seed jamais
+  perdus ; réponse `images[].url` → GET binaire → `ImageAsset` ;
+  content-type non-image ou `images` vide → `ImageGenerationException`.
+
+| D13
+| **Retry sûr (facturation)** : POST génération **non retentable** (aucun
+  retry après envoi/timeout) ; GET téléchargement **retry borné** (3 tentatives,
+  backoff borné) sur `IOException`/429/5xx, aucun retry autres 4xx ; toute
+  tentative consomme le budget.
+
+| D14
+| **Cache key = provider réel résolu + modèle** (corrige `provider="auto"` qui
+  sous-évaluait la clé) ; clé jamais exposée dans un input de cache
+  (`@Internal`).
+
+| D15
+| **Tests zéro réseau** sur seam HTTP fake : succès POST→GET, POST non retenté,
+  GET retry plafonné, réponse invalide rejetée, clé lue par env.
+
+| D16
+| **Découpage IMG-3 en 4 US** : 3a port + seam, 3b 5 providers bakery, 3c fal,
+  3d pool/budget/fallback/cache.
+|===
+
+=== 3.3 Sorties, formats, dérivés (D5, D9)
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| D5
+| `OG_CARD` = 1200×630 (standard), `OG_CARD_WIDE` = 1024×576 (16:9),
+  `ARTICLE` = 1024×1024 ; dérivés **non destructifs** via
+  `ImageDimensions.centerCropTo` ; migration des 217 cards Pillow = **no-op**
+  (217/217 déjà 1200×630).
+
+| D9
+| **ComfyUI enterré** (non intégré, hors scope) ; réévaluable sur demande
+  pilote explicite.
+|===
+
+=== 3.4 Banques d'images libres (B2→B6, U1→U7)
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| B2
+| **Domaine pur `image.bank`** : `ImageSourceQuery`, `StockImageCandidate`,
+  `ImageLicense` (`CC0`, `PUBLIC_DOMAIN`, `ROYALTY_FREE`, `CC_BY`, `CC_BY_SA`,
+  `CC_BY_NC`, `CC_BY_ND`, `OTHER`) + `LicensePolicy` (commercial/attribution,
+  refus NC/`OTHER` par défaut) + `ImageAttribution`.
+
+| B3
+| **Banques ciblées (adapters N2, seam HTTP fakeable)** : Openverse,
+  Wikimedia Commons (sans clé), Unsplash, Pexels, Pixabay (clés env
+  `UNSPLASH_ACCESS_KEY`, `PEXELS_API_KEY`, `PIXABAY_API_KEY`) ; ordre par défaut
+  `openverse → wikimedia → unsplash → pexels → pixabay` ; option NASA/ESA non
+  implémentée.
+
+| B4
+| **Tâche `sourceImage`** (DSL + CLI, symétrique de `generateImage`) :
+  requête → résolution des banques (sans clé → skip) → premier candidat
+  compatible `LicensePolicy` → téléchargement → normalisation → `ImageAsset`
+  + **sidecar d'attribution** `<nom>.attribution.json` ; sortie
+  `source-<hash>.png` (défaut `build/images`).
+
+| B5
+| **Conformité licence** : refus par défaut NC/ND ; attribution obligatoire →
+  sidecar obligatoire (auteur + URL source + licence) ; aucune image sans
+  licence vérifiable.
+
+| B6
+| **Tests zéro réseau** (recherche, filtre licence, téléchargement,
+  normalisation, sidecar, cache, fallback multi-banques) ; BDD
+  `@image @bank` ; FT TestKit ; dogfooding réel sur banque gratuite.
+
+| U1
+| **Unsplash auth** : `UNSPLASH_ACCESS_KEY` par env uniquement, header
+  `Authorization: Client-ID <clé>` ; absente → banque ignorée par le résolveur.
+
+| U2
+| **Recherche Unsplash conforme** : `query`, `per_page`, `page`,
+  `orientation` mappée du purpose (`landscape` OG_CARD/THUMBNAIL, `squarish`
+  ARTICLE), `content_filter=high`, `order_by`, `lang`.
+
+| U3
+| **Téléchargement tracking** : `GET /photos/:id/download` (ou
+  `links.download_location`) **avant** l'image ; image via `urls.raw` paramétré
+  imgix (`w`/`h`/`fit=crop`) puis normalisée.
+
+| U4
+| **Attribution Unsplash** : photographe, profil `user.links.html`, page
+  Unsplash avec UTM (`utm_source=<app>&utm_medium=referral`),
+  `license=ROYALTY_FREE`, URL licence ; sidecar enrichi
+  (`authorProfileUrl`, `downloadLocationUrl`) ; fabrique
+  `LicensePolicy.unsplash()` (attribution obligatoire).
+
+| U5
+| **Quotas/erreurs** : `ImageHttpResponse.headers` ; 401 immédiat sans retry et
+  sans fuite de clé ; 403 immédiat avec métadonnées `X-Ratelimit-*` ; 429/5xx
+  retry borné (3 tentatives, `Retry-After` ou backoff) ; 404/autres non retentés.
+
+| U6
+| **Config Unsplash** : `ImageBanksConfig` (+ DSL/CLI `image.source.unsplash.*`)
+  — `utmSource=cccp-education`, `orderBy=relevant`, `contentFilter=high`,
+  `lang=en`, retry 3/500 ms.
+
+| U7
+| **Tests zéro réseau** (mapping, tracking avant image, UTM, sidecar, 401 sans
+  retry, 429 retry borné, clé absente → skip) ; BDD `@unsplash` ; doc ;
+  dogfooding avec clé pilote.
+
+| IMG-7d
+| Documentation française `doc/SOURCING_IMAGES.adoc` + dogfooding réel
+  Openverse (PNG 1200×630 + sidecar attribution).
+|===
+
+=== 3.5 Consommateurs (D8, IMG-6)
+
+[cols="2,4", options="header"]
+|===
+| Consommateur | Décision / état
+
+| `bakery`
+| **1er consommateur** (IMG-6) : `GenerateArticleImagesTask` délègue à
+  `image.provider.ImageProviderResolver` + `image.ImageGenerator` +
+  `ImageRequest.forPurpose(OG_CARD)` + `ImageNormalizer` (1200×630) ; doublons
+  `bakery.image.provider.*` supprimés ; adoption `c83644ad`, MEMPHIS `0.0.269`.
+
+| `slider`
+| Consommateur catalogue (`ws.versions.image-plugin`) ; **aucun chemin de
+  génération d'image** dans le code au cadrage IMG-6 → adoption = disponibilité
+  catalogue, sans code.
+
+| `capsule`
+| Idem : `capsule.viral.ViralThumbnailBuilder` produit une **cover HTML**
+  capturée par Playwright (non IA) ; pas de génération d'image IA → adoption
+  catalogue, sans code.
+
+| `document`
+| Idem : `BookImageResolver`/`BookImageRewriter` embarquent les **scans** du
+  livre ; pas de génération d'image IA → adoption catalogue, sans code.
+
+| Banques (`sourceImage`)
+| **Aucun consommateur ne consomme encore `sourceImage` ni les sidecars
+  d'attribution** (état S-017) — adoption à décider (Q2/Q4).
+|===
+
+=== 3.6 Tests et publication (D7, D8, IMG-6)
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| D7
+| **Tests** : unit domaine, FT TestKit, BDD `@image`, fake HTTP, **zéro réseau**.
+
+| D8
+| **Publication** : Central + Portal, DAG MEMPHIS (`workspace-bom`/`catalogue`),
+  adoption `bakery`/`slider`/`capsule`/`document`. Exécutée pour `0.0.2`
+  (IMG-6) ; **aucune republication, aucun bump** sans changement de surface.
+
+| IMG-6
+| Release `0.0.2` publiée (Central bundle `96ef0bdd`, Portal, tag `v0.0.2`) +
+  MEMPHIS `0.0.269` ; `0.0.1` refusé par le Portal (préexistant squelette
+  2026-12-11) → bump `0.0.2`.
+|===
+
+== 4. Alternatives écartées
+
+[cols="2,4", options="header"]
+|===
+| Alternative | Motif du rejet
+
+| Extraction verbatim de `bakery.image.*` | D1 — le domaine doit être générique
+  (clean-room), pas un déplacement de code article-spécifique.
+| Tâche monolithique HTTP+JSON pour fal.ai | D11 — viole le port `ImageProvider` et
+  le seam HTTP fakeable ; adapter N2 obligatoire.
+| `groovy.json` / Ktor pour fal.ai | D11 — JSON typé `kotlinx.serialization`,
+  JDK `HttpClient` ; Ktor réservé à une vraie lib multi-providers (hors v1).
+| fal.ai auto-sélectionné dans l'ordre free-first | D10 — payant, opt-in
+  seulement, en fin d'ordre, jamais sans clé.
+| Retry du POST de génération fal | D13 — facturation possible après timeout.
+| API queue `fal.subscribe` | D10 — hors v1 (endpoint synchrone `fal.run`).
+| Banques passant par un LLM ou `ImageProvider` | B1 — sourcing ≠ génération,
+  zéro coût IA, port `ImageBank` distinct.
+| Régénération des 217 cards Pillow | D5 / IMG-5b — déjà 1200×630 conformes,
+  migration no-op (Économie d'encre).
+| ComfyUI local intégré | D9 — enterré, hors scope, réévaluable sur demande.
+| Rév. 1 Gemini-first ; Rév. 2 renderer Java2D + DA LLM ; « SVG par LLM » |
+  Explorations abandonnées (cadrage §2.3) ; Gemini reste un provider du pool.
+| Migration vers un seul chemin OG (Pillow vs IA) | Résolue par le no-op
+  d'alignement `OG_CARD` 1200×630 et l'adoption bakery.
+|===
+
+== 5. Découpage US et statut
+
+[cols="1,4,1", options="header"]
+|===
+| US | Périmètre | Statut
+
+| IMG-0 | Gouvernance + licence Apache 2.0 + README | ✅ S-000
+| IMG-1 | Architecture 0124 + squelette Gradle autonome | ✅ S-001
+| IMG-1b | Topo de l'existant + décisions D1→D9 | ✅ S-003
+| IMG-2 | Domaine pur `image` (17 unit) | ✅ S-003
+| IMG-3a→3d | Port `ImageProvider`, 6 providers, pool/budget/cache/fal | ✅ S-007
+| IMG-4 | Tâche `generateImage` + dérivés (`deriveImage`), DSL/CLI | ✅ S-008
+| IMG-5 | BDD + FT + normalisation + migration 217 cards no-op | ✅ S-008→S-010
+| IMG-6 | Release 0.0.2 + MEMPHIS 0.0.269 + adoption bakery | ✅ S-011→S-013
+| IMG-7a→7d | Banques libres (domaine, 5 adapters, `sourceImage`, BDD/doc/dogfooding) | ✅ S-014 + S-016
+| IMG-8a→8c | Unsplash conforme (headers/retry/config, adapter, BDD/doc) | ✅ S-016
+| CNV-21-4 | Convention `quality` (explicit API, ABI, locking) | ✅ S-017
+|===
+
+*Aucune US ouverte* dans le périmètre IMG-0→IMG-8. Les seuls travaux restants
+sont des décisions/actions pilote (Q1→Q7).
+
+== 6. Critères d'acceptation (vérifiés)
+
+* Compilation des 3 source sets (`compileKotlin`/`compileTestKotlin`/
+  `compileFunctionalTestKotlin`) **VERTE** (Local = Build, aucun test local).
+* Gates statiques : `ktlintCheck`, `detekt`, `validatePlugins`,
+  `checkKotlinAbi` **VERTS** ; `api/image-plugin.api`, `gradle.lockfile` et
+  `settings-gradle.lockfile` commités.
+* Zéro réseau dans les tests (seam HTTP fake) ; zéro secret ; clés providers et
+  banques lues uniquement par variable d'environnement (`@Internal` côté tâche).
+* Zéro dépendance N2 frère ; réseau confiné aux adapters N2 ; domaine pur
+  testable sans Gradle/réseau.
+* Preuve CI manuelle `test.yml` : run `52469913735` **SUCCESS** (commit `7292690`).
+* Gouvernance synchronisée (BACKLOG, INDEX, PROMPT_REPRISE, SESSIONS_HISTORY,
+  archive, cadrages).
+
+== 7. Risques et écarts constatés (à arbitrer)
+
+[cols="1,4", options="header"]
+|===
+| # | Constat / risque
+
+| R1
+| **`LiscencePolicy` par défaut et CC_BY_ND** : `ImageLicense.CC_BY_ND` a
+  `commercialAllowed = true`, donc `LicensePolicy()` par défaut **autorise ND**
+  (avec attribution). La décision B5 dit « refuse NC/ND par défaut » ; la doc
+  `SOURCING_IMAGES.adoc` dit « NC/OTHER refusées ». → écart décision ↔ code à
+  trancher (Q3).
+
+| R2
+| **`LicensePolicy.unsplash()` non branché dans `SourceImageTask`** : la tâche
+  construit `LicensePolicy()` (défaut), pas la policy Unsplash (attribution
+  obligatoire). La fabrique existe et est testée, mais l'exigence d'attribution
+  Unsplash n'est pas imposée par la tâche. → Q3.
+
+| R3
+| **Attribution non propagée rendue** : le sidecar `.attribution.json` est
+  écrit à côté de l'image mais aucun consommateur ne le lit pour afficher les
+  crédits (HTML, PDF, EPUB, slides). Risque de non-conformité CC BY/SA ou
+  Unsplash si les images sourcées sont publiées. → Q4.
+
+| R4
+| **Dogfooding Unsplash non exécuté** : clé `UNSPLASH_ACCESS_KEY` absente ;
+  seul le skip propre est vérifié. → Q6.
+
+| R5
+| **Quotas providers/banques** : Pollinations gratuit rate-limited, Gemini
+  free tier quota 0, fal payant opt-in, banques soumises à quotas/ToS
+  (Unsplash, Pexels, Pixabay), Openverse/Wikimedia rate-limited. Dépendance
+  externe et évolution des APIs. → Q5/Q6.
+
+| R6
+| **`dailyImageBudget` est en mémoire par exécution de tâche** (`ImageBudget`
+  `AtomicInteger`) : il ne persiste pas entre runs ; un build multi-images
+  réinitialise le compteur. Comportement à confirmer ou persister (Q7).
+
+| R7
+| **Release `0.0.3` non publiée** : la surface banques/`sourceImage`/Unsplash
+  a changé depuis `0.0.2` ; seul un train publie (GBL-017 D12 / GBL-022 D22.7).
+  → Q1.
+
+| R8
+| **Consommateurs limités** : seule `bakery` consomme la génération ; les
+  banques ne sont consommées par personne ; `slider`/`capsule`/`document` n'ont
+  pas de chemin image IA (état vérifié). → Q2.
+|===
+
+== 8. Questions ouvertes — ⏳ EN ATTENTE PILOTE
+
+Aucune de ces décisions n'est tranchable sans instruction explicite du pilote.
+
+[cols="1,4,2", options="header"]
+|===
+| # | Question | Statut
+
+| Q1
+| **Release `image-plugin 0.0.3`** : déclencher le bump (surface consommateur
+  modifiée depuis `0.0.2` : banques + Unsplash), publication Central+Portal,
+  tag `v0.0.3`, DAG MEMPHIS (catalogue/BOM + `sources.yml`), propagation. |
+  ⏳ EN ATTENTE — candidat train (GBL-022 D22.7)
+
+| Q2
+| **Adoption `sourceImage` par les consommateurs** : qui consomme les banques
+  en premier (`bakery` illustrations d'articles ? `slider` visuels ? `capsule`
+  miniatures ? `document` illustrations de livre ?) et selon quel usage
+  (OG_CARD / ARTICLE / THUMBNAIL). |
+  ⏳ EN ATTENTE
+
+| Q3
+| **Politique de licence** : aligner code ↔ décisions B5/U4 — refuser `CC_BY_ND`
+  par défaut ? brancher `LicensePolicy.unsplash()` dans `SourceImageTask` ?
+  exposer la policy (ou un mode `strict`) dans le DSL/CLI ? |
+  ⏳ EN ATTENTE (correction code candidate, non exécutée)
+
+| Q4
+| **Propagation de l'attribution** : les consommateurs doivent-ils lire le
+  sidecar `.attribution.json` et rendre les crédits (HTML/OG/PDF/EPUB/slides) ?
+  Quel format de rendu ? |
+  ⏳ EN ATTENTE
+
+| Q5
+| **Périmètre providers/banques** : conserver 6 providers et 5 banques, ou
+  ajouter NASA/ESA (domaine public) / d'autres banques / providers ? Modifier
+  l'ordre free-first par défaut ? |
+  ⏳ EN ATTENTE
+
+| Q6
+| **Dogfooding Unsplash réel** : fournir `UNSPLASH_ACCESS_KEY` (jamais commitée)
+  pour exécuter un sourcing réel conforme (tracking + sidecar UTM). |
+  ⏳ EN ATTENTE (clé pilote)
+
+| Q7
+| **Portée du `dailyImageBudget`** : budget par exécution de tâche (état
+  actuel, en mémoire) vs persistant par jour (fichier/état) ? |
+  ⏳ EN ATTENTE
+|===
+
+== 9. Références
+
+* `.agents/CADRAGE_EPIC_IMG.adoc` — topo (S-002), questions, décisions D1→D9
+  (§4bis) et D10→D16 (§4ter).
+* `.agents/CADRAGE_EPIC_IMG_BANKS.adoc` — décisions B1→B6 (IMG-7).
+* `.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc` — décisions U1→U7 (IMG-8).
+* `.agents/CADRAGE_RELEASE_IMG_5C.adoc` — release 0.0.1/IMG-6 + migration no-op.
+* `doc/SOURCING_IMAGES.adoc` — guide pratique `sourceImage`.
+* `BACKLOG.adoc`, `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`.
+* Rapports de sessions : `003-img2-domaine-pur.adoc`, `006-cadrage-fal-provider.adoc`,
+  `007-img3-provider-port-adapters.adoc`, `008-img4-task-derivatives-img5-bdd.adoc`,
+  `010-img5b-migration-cadrage-release.adoc`, `011-img6-publication-0.0.2.adoc`,
+  `012-img6-memphis-0.0.269.adoc`, `013-img6-adoption-bakery-img7-banks.adoc`,
+  `014-img7-banques-images-libres.adoc`, `015-cadrage-img8-unsplash.adoc`,
+  `016-img7d-img8-unsplash.adoc`, `017-cnv-21-4-quality-adoption.adoc`.

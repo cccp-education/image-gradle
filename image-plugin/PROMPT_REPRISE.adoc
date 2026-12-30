@@ -1,53 +1,55 @@
-= PROMPT_REPRISE — image-gradle — Session 017 (close) — CNV-21-4 quality ✅
-:session: 18
-:date: 2026-12-29
-:etat: ✅ S-017 — CNV-21-4 convention `quality` adoptée (explicit API, ABI, locking) ; IMG-0→IMG-8 TERMINÉS
+= PROMPT_REPRISE — image-gradle — Session 018 (close) — GBL-015 décisions consolidées ✅
+:session: 19
+:date: 2026-12-30
+:etat: ✅ S-018 — cadrage consolidé GBL-015 (D1→D16, B1→B6, U1→U7) + questions ouvertes Q1→Q7 ; IMG-0→IMG-8 TERMINÉS
 :epic_actif: aucun
-:epic_suivant: instruction pilote — release image-plugin 0.0.3 (Central+Portal, DAG MEMPHIS) ou nouvelle demande
+:epic_suivant: instruction pilote — réponse Q1→Q7 (release image-plugin 0.0.3, adoption sourceImage/attribution) ou nouvelle demande
 
-== Session 017 terminée
+== Session 018 terminée
 
-* **CNV-21-4** — convention `education.cccp.build.quality` (0.0.57) adoptée :
-  `allWarningsAsErrors`, API explicite stricte, `abiValidation()`,
-  `dependencyLocking.lockAllConfigurations()`. `public` ajouté sur 38 fichiers
-  `src/main/kotlin/image/**` (~243 modificateurs), `api/image-plugin.api` +
-  `gradle.lockfile` + `settings-gradle.lockfile` générés. Gates statiques
-  VERTS (`compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin`,
-  `ktlintCheck`, `validatePlugins`, `checkKotlinAbi`). Aucun bump/publication.
-  Surface consommateur modifiée ? **non**. Rapport
-  `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
+* **Cadrage consolidé GBL-015** — `.agents/CADRAGE_GBL_015_DECISIONS.adoc` :
+  registre unique des décisions (D1→D16 providers/sorties/tests/publication,
+  B1→B6 banques libres, U1→U7 Unsplash conforme), alternatives écartées,
+  US IMG-0→IMG-8 + CNV-21-4 (toutes ✅), critères vérifiés, risques R1→R8 et
+  **questions ouvertes Q1→Q7** (⏳ EN ATTENTE PILOTE).
+* Mission « session 003 » d'origine : S-003 déjà livrée (D1→D9 + IMG-2) ; la
+  session 018 numérote le livrable manquant (registre consolidé) sans dupliquer
+  l'historique `003`.
+* Écarts constatés (à arbitrer, aucun code modifié) :
+  `LicensePolicy()` par défaut autorise `CC_BY_ND` (vs B5 « refuse NC/ND ») ;
+  `LicensePolicy.unsplash()` non branché dans `SourceImageTask` ; sidecar
+  d'attribution non propagé rendu ; `dailyImageBudget` en mémoire par tâche.
+* Rapport `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`. Aucun code,
+  aucun test, aucun bump/publication/tag. Surface consommateur **non**.
 
-== Sessions 014→016 terminées
+== Sessions 014→017 terminées
 
-* **S-014** — IMG-7a/7b/7c : domaine `image.bank`, 5 banques (Openverse,
-  Wikimedia, Unsplash, Pexels, Pixabay), tâche `sourceImage` + sidecar
-  d'attribution ; CI `52463386438` puis `52463745999` (BDD 2 scénarios).
-* **S-015** — cadrage IMG-8 Unsplash conforme (`.agents/CADRAGE_EPIC_IMG_UNSPLASH.adoc`).
-* **S-016** — **IMG-7d** doc française `doc/SOURCING_IMAGES.adoc` + READMEs +
-  dogfooding réel Openverse (PNG 1200×630 + sidecar `.attribution.json`) ;
-  **IMG-8** : `ImageHttpResponse.headers`, `ImageBankHttp` (retry borné 429/5xx,
-  401/403 sans retry, `Retry-After`/`X-Ratelimit-*`), `ImageBanksConfig`
-  Unsplash (`utmSource`, `orderBy`, `contentFilter`, `lang`, retry),
-  `UnsplashImageBank` conforme (orientation du purpose, `content_filter=high`,
-  tracking `/photos/:id/download` avant l'image, imgix `w/h/fit=crop`,
-  attribution profil + UTM, `LicensePolicy.unsplash()`, sidecar enrichi),
-  BDD `@unsplash` (2 scénarios), 23 nouveaux tests ; dogfooding Unsplash non
-  exécuté (clé `UNSPLASH_ACCESS_KEY` absente → skip propre vérifié) ;
-  CI `52468078320`. Rapport `.agents/sessions/016-img7d-img8-unsplash.adoc`.
+* **S-014/S-016** — IMG-7 banques libres (domaine `image.bank`, 5 banques,
+  `sourceImage`, sidecar, BDD, doc `doc/SOURCING_IMAGES.adoc`, dogfooding
+  Openverse) + **IMG-8** Unsplash conforme (headers/retry borné, tracking,
+  imgix, UTM, sidecar enrichi, BDD `@unsplash`). CI `52468078320`.
+* **S-017** — CNV-21-4 convention `quality` (0.0.57) : explicit API, ABI
+  (`api/image-plugin.api`), lockfiles ; gates statiques VERTS ; CI
+  `52469913735` SUCCESS.
 
-== Prochaine mission (session 018)
+== Prochaine mission (session 019)
 
-Tous les EPICs IMG-0→IMG-8 sont TERMINÉS. En attente d'instruction pilote :
-1. **Release `image-plugin 0.0.3`** (surface consommateur modifiée : banques
-   `sourceImage` + Unsplash conforme, non publiées depuis 0.0.2) — DAG
-   Central+Portal, tag `v0.0.3`, puis MEMPHIS catalogue/BOM, puis adoption
-   éventuelle des consommateurs.
-2. Ou nouvelle demande pilote.
+Tous les EPICs IMG-0→IMG-8 et CNV-21-4 sont **TERMINÉS**. En attente pilote :
+1. **Q1 — Release `image-plugin 0.0.3`** (surface consommateur modifiée :
+   banques `sourceImage` + Unsplash, non publiées depuis 0.0.2) — bump +
+   Central+Portal + tag `v0.0.3` + DAG MEMPHIS, puis adoption.
+2. **Q2/Q4 — adoption `sourceImage` + propagation de l'attribution** par les
+   consommateurs (`bakery`/`slider`/`capsule`/`document`).
+3. **Q3 — alignement politique de licence** (`CC_BY_ND`, `LicensePolicy.unsplash()`
+   dans `SourceImageTask`, exposition DSL/CLI).
+4. **Q5/Q6/Q7** — périmètre providers/banques, dogfooding Unsplash (clé pilote),
+   persistance du budget quotidien.
+5. Ou nouvelle demande pilote.
 
 == Rappels
 
 - Architecture 0124 ; Apache 2.0 ; English only dans le code/tests/Gherkin.
 - Local = Build, Tests = CI ; zéro secret (clés providers/banques par env).
-- IMG-7/8 : sourcing CC/royalty-free **sans génération IA**, port `ImageBank`.
-- Surface consommateur modifiée en S-014/S-016 : **oui** → candidat train
-  (release 0.0.3, non exécutée sans instruction explicite — GBL-022 D22.7).
+- GBL-022 D22.7 : aucune publication/bump sans instruction explicite du pilote.
+- Surface consommateur modifiée depuis 0.0.2 (S-014/S-016) : **oui** → candidat
+  train release `0.0.3`, non exécuté.

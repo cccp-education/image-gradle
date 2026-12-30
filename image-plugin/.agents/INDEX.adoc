@@ -1,5 +1,6 @@
 = INDEX — image-gradle
 _Session 017 (2026-12-29)_ : CNV-21-4 convention `quality` (0.0.57) adoptée — explicit API, ABI (`api/image-plugin.api`), lockfiles ; gates statiques VERTS ; CI `52469913735` ; rapport `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
+_Session 018 (2026-12-30)_ : cadrage consolidé GBL-015 (`CADRAGE_GBL_015_DECISIONS.adoc`) — décisions D1→D16, B1→B6, U1→U7, alternatives écartées, US, critères, risques R1→R8, questions ouvertes Q1→Q7 (⏳ EN ATTENTE PILOTE) ; rapport `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`.
 :toc: left
 :toclevels: 3
 :icons: font
@@ -14,7 +15,7 @@ _Session 017 (2026-12-29)_ : CNV-21-4 convention `quality` (0.0.57) adoptée —
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | ✅ S-017 — CNV-21-4 convention `quality` adoptée ; IMG-0→IMG-8 TERMINÉS ; release 0.0.3 candidate (instruction pilote requise) |
+| Statut | ✅ S-018 — GBL-015 décisions consolidées (Q1→Q7 en attente pilote) ; IMG-0→IMG-8 TERMINÉS ; release 0.0.3 candidate (instruction pilote requise) |
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -49,10 +50,14 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-7 | Banques d'images libres (CC / royalty-free) — zéro génération | 5 | ✅ TERMINÉ (S-014 + S-016 — 7a/7b/7c + BDD + doc + dogfooding Openverse) |
 | IMG-8 | Support Unsplash complet (API officielle, tracking, attribution UTM, quotas) | 5 | ✅ TERMINÉ (S-016 — 8a/8b/8c : headers/retry, adapter conforme, BDD/doc, dogfooding skip sans clé) |
 | CNV-21-4 | Convention `education.cccp.build.quality` (explicit API, ABI, locking) | 2 | ✅ TERMINÉ (S-017 — 38 fichiers, `api/image-plugin.api`, lockfiles, gates statiques VERTS) |
+| GBL-015 (consolidation) | Registre unique des décisions de cadrage (providers, banques, licences/attribution, consommateurs), alternatives, US, critères, risques et questions ouvertes | 1 | ✅ TERMINÉ (S-018 — `CADRAGE_GBL_015_DECISIONS.adoc` ; Q1→Q7 ⏳ EN ATTENTE PILOTE) |
 |===
 
 == Cadrage
 
+* `.agents/CADRAGE_GBL_015_DECISIONS.adoc` — **registre consolidé GBL-015**
+  (S-018) : décisions D1→D16, B1→B6, U1→U7, alternatives écartées, US,
+  critères, risques R1→R8, questions ouvertes Q1→Q7.
 * `.agents/CADRAGE_EPIC_IMG.adoc` — topo de l'existant (S-002), écarts, questions.
 * Travail existant : bakery `BKY-ARTICLE-IMAGES` (5 providers, tests, dogfooding) ;
   cheroliv.com 217 cards Pillow 1200×630 (script hors dépôt, même chemin) ;
@@ -127,3 +132,8 @@ image-gradle/                  ← racine consommateur (dogfood)
   adoptée — `public` sur 38 fichiers main, `api/image-plugin.api`,
   `gradle.lockfile` + `settings-gradle.lockfile`, gates statiques VERTS
   (`.agents/sessions/017-cnv-21-4-quality-adoption.adoc`).
+* **S-018** — GBL-015 : cadrage consolidé (registre unique des décisions +
+  alternatives écartées + US + critères + risques R1→R8 + questions ouvertes
+  Q1→Q7 ⏳ EN ATTENTE PILOTE) — documentaire pur, aucun code/bump/publication
+  (`.agents/CADRAGE_GBL_015_DECISIONS.adoc`,
+  `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`).

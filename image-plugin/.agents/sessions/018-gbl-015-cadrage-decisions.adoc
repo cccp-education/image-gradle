@@ -1,0 +1,78 @@
+= Session 018 — GBL-015 : consolidation des décisions de cadrage
+:session: 018
+:date: 2026-12-30
+:statut: ✅ TERMINÉ — 🔧 documentaire pur (aucun code, aucun bump, aucune publication)
+:epic: GBL-015 (Dakar — image-gradle)
+:type: cadrage / registre de décisions
+
+== Objet
+
+Mission reçue : « session 003 de `image-gradle` — décisions de cadrage
+(GBL-015) », avec production du document de cadrage/décisions manquant
+(providers, banques d'images, licences/attribution, consommateurs
+`bakery`/`slider`/`capsule`/`document`).
+
+== Constat d'ouverture
+
+* `git status --short --branch` : **propre** (`## main...origin/main`).
+* La session locale `003` **existe déjà**
+  (`.agents/sessions/003-img2-domaine-pur.adoc`) : elle a acté D1→D9 et livré
+  IMG-2. Les sessions 006→017 ont acté D10→D16 (fal.ai), B1→B6 (IMG-7) et
+  U1→U7 (IMG-8), publié `0.0.2` et livré IMG-0→IMG-8 + CNV-21-4.
+* Le `BACKLOG.adoc` **racine du workspace** indiquait encore « décisions de
+  cadrage à trancher (session 003) » (entrée du 2026-12-10, S-002) —
+  **périmée**. Le `BACKLOG.adoc` local est à S-017 et liste tout ✅ TERMINÉ.
+* Conclusion : il ne manquait pas de décisions à trancher, mais un **registre
+  unique consolidé** de toutes les décisions GBL-015, avec alternatives
+  écartées, US, critères, risques et questions ouvertes. La mission est donc
+  exécutée comme **session 018** (numéro suivant la convention du borough,
+  `PROMPT_REPRISE` annonçait déjà `:session: 18`) afin de ne pas dupliquer
+  l'historique `003`.
+
+== Livré — documentaire uniquement
+
+* **Créé** `.agents/CADRAGE_GBL_015_DECISIONS.adoc` : registre consolidé
+  * §3 décisions par thème — boundary (D1/D2/D3/B1), providers/budget/retry/
+    cache (D4/D6/D10→D16), sorties/dérivés (D5/D9), banques (B2→B6/U1→U7),
+    consommateurs (D8/IMG-6), tests/publication (D7/D8/IMG-6) ;
+  * §4 **alternatives écartées** (extraction verbatim, tâche monolithique fal,
+    `groovy.json`/Ktor, fal auto-sélectionné, retry POST, API queue,
+    banques via LLM, régénération 217 cards, ComfyUI, Gemini-first, Java2D,
+    SVG LLM) ;
+  * §5 **US découpées et statut** (IMG-0→IMG-8, CNV-21-4) — aucune US ouverte ;
+  * §6 **critères d'acceptation** vérifiés (compile ×3, ktlint, detekt,
+    validatePlugins, checkKotlinAbi, ABI/lockfiles, zéro réseau/secret, CI
+    `52469913735`) ;
+  * §7 **risques et écarts constatés** (R1→R8) : `CC_BY_ND` autorisé par
+    `LicensePolicy()` par défaut vs B5 « refuse NC/ND » ; `LicensePolicy.unsplash()`
+    non branché dans `SourceImageTask` ; sidecar d'attribution non propagé
+    rendu ; dogfooding Unsplash non exécuté (clé absente) ; quotas providers ;
+    `dailyImageBudget` en mémoire par tâche ; release `0.0.3` non publiée ;
+    consommateurs limités ;
+  * §8 **questions ouvertes Q1→Q7** marquées `⏳ EN ATTENTE PILOTE` (release
+    0.0.3, adoption `sourceImage` par les consommateurs, alignement politique
+    de licence, propagation de l'attribution, périmètre providers/banques,
+    dogfooding Unsplash avec clé pilote, persistance du budget quotidien).
+* **Mis à jour** : `PROMPT_REPRISE.adoc` (S-019), `.agents/INDEX.adoc`
+  (statut, roadmap, cadrage, sessions), `.agents/SESSIONS_HISTORY.adoc`
+  (entrée S-018), `BACKLOG.adoc` (section S-018 + row GBL-015 consolidation +
+  prochaine session), `.agents/archives/COMPLETED_TASKS_ARCHIVE_2026-12.adoc`.
+
+== Vérifications
+
+* **Aucun code de production, aucun test, aucun build modifié** : delta
+  strictement documentaire (`.adoc`).
+* Local = Build : aucun `test`/`check` lancé. Revue statique des décisions vs
+  code (`ImagePlugin`, `ImageExtension`, `ImageProvidersConfig`,
+  `ImageProviderResolver`, `ImageBanksConfig`, `ImageLicense`, `ImageSourcer`,
+  `SourceImageTask`, `GenerateImageTask`) — écarts R1/R2/R6 consignés.
+* Zéro secret, zéro Python, aucun fichier gitignoré lu.
+* Surface consommateur modifiée ? **non** (documentaire seul) → pas de candidat
+  train nouveau ; `0.0.3` reste candidat issu de S-014/S-016 (Q1).
+* Commit : `docs(image): frame GBL-015 consolidated decisions (session 018)`.
+
+== Prochaine session (019)
+
+En attente d'instruction pilote : réponse à Q1→Q7 (notamment release
+`image-plugin 0.0.3` et adoption `sourceImage`/attribution par les
+consommateurs). Aucune action de release/bump/publication sans ordre explicite.

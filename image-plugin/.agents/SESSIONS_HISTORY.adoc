@@ -255,3 +255,20 @@ Local = Build : `compileKotlin`/`compileTestKotlin`/`compileFunctionalTestKotlin
 Aucun bump/publication/tag ; surface consommateur modifiée ? **non**.
 Preuve CI : run `52469913735` **SUCCESS**. Rapport
 `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
+
+'''
+
+== Session 018 — GBL-015 : consolidation des décisions de cadrage (2026-12-30)
+
+Mission « session 003 — décisions de cadrage (GBL-015) » : constat que S-003
+locale existe déjà (D1→D9 + IMG-2) et que D10→D16, B1→B6, U1→U7 et IMG-0→IMG-8
+sont livrés (entrée `BACKLOG.adoc` racine périmée). Production du **registre
+consolidé manquant** `.agents/CADRAGE_GBL_015_DECISIONS.adoc` : décisions par
+thème (boundary, providers/budget/retry/cache, sorties/dérivés, banques,
+licences/attribution, consommateurs, tests/publication), alternatives
+écartées, US IMG-0→IMG-8 + CNV-21-4 (toutes ✅), critères vérifiés, risques
+R1→R8 (écarts `CC_BY_ND`/`LicensePolicy.unsplash()` non branché, attribution non
+propagée rendue, budget en mémoire, release 0.0.3 non publiée, consommateurs
+limités) et questions ouvertes **Q1→Q7 ⏳ EN ATTENTE PILOTE**. Documentaire pur :
+aucun code/test/bump/publication/tag, surface consommateur **non**. Rapport
+`.agents/sessions/018-gbl-015-cadrage-decisions.adoc`.

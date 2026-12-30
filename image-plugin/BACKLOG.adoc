@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-29 (S-017 — CNV-21-4 ✅ : convention `quality` adoptée — explicit API, ABI, locking)
+:last_update: 2026-12-30 (S-018 — GBL-015 décisions consolidées ✅ : registre unique + questions ouvertes Q1→Q7 ⏳)
 
 == EPICs
 
@@ -92,6 +92,15 @@
 | 2
 | ✅ TERMINÉ (S-017) — convention appliquée, explicit API + warnings corrigés,
   ABI + lockfiles générés, gates statiques VERTS, CI verte
+
+| GBL-015
+| Consolidation des décisions de cadrage (registre unique : providers D1→D16,
+  banques B1→B6, Unsplash U1→U7, licences/attribution, consommateurs,
+  alternatives écartées, US, critères, risques R1→R8) + questions ouvertes
+  Q1→Q7
+| 1
+| ✅ TERMINÉ (S-018) — `.agents/CADRAGE_GBL_015_DECISIONS.adoc` ;
+  documentaire pur ; Q1→Q7 ⏳ EN ATTENTE PILOTE
 |===
 
 == Constat d'ouverture (S-000)
@@ -267,9 +276,29 @@
 * Gates statiques VERTS ; CI `52469913735` **SUCCESS** (commit `7292690`) ;
   aucun bump/publication/tag ; surface consommateur **non**.
 
-== Prochaine session (018)
+== Session 018 — GBL-015 décisions consolidées (2026-12-30)
 
-Tous les EPICs IMG-0→IMG-8 et CNV-21-4 sont **TERMINÉS**. Candidat train
-(instruction pilote explicite requise) : release `image-plugin 0.0.3` (surface
-consommateur modifiée : banques libres `sourceImage` + Unsplash conforme, non
-publiées depuis 0.0.2), puis MEMPHIS catalogue/BOM et adoption consommateurs.
+* Mission « session 003 — décisions de cadrage (GBL-015) » : la session locale
+  `003` existe déjà (D1→D9 + IMG-2) et D10→D16 / B1→B6 / U1→U7 / IMG-0→IMG-8
+  sont livrés (entrée `BACKLOG.adoc` racine périmée).
+* Livré : `.agents/CADRAGE_GBL_015_DECISIONS.adoc` — registre unique des
+  décisions par thème (boundary, providers/budget/retry/cache, sorties/dérivés,
+  banques, licences/attribution, consommateurs, tests/publication),
+  alternatives écartées, US IMG-0→IMG-8 + CNV-21-4 (toutes ✅), critères
+  vérifiés, **risques R1→R8** et **questions ouvertes Q1→Q7** (⏳ EN ATTENTE
+  PILOTE : release `0.0.3`, adoption `sourceImage`/attribution, alignement
+  `LicensePolicy`, périmètre providers/banques, dogfooding Unsplash, budget
+  quotidien).
+* Documentaire pur : aucun code/test/bump/publication/tag ; surface
+  consommateur **non**. Rapport
+  `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`.
+
+== Prochaine session (019)
+
+Tous les EPICs IMG-0→IMG-8 et CNV-21-4 sont **TERMINÉS**. En attente
+d'instruction pilote explicite :
+1. **Q1** — release `image-plugin 0.0.3` (surface consommateur modifiée :
+   banques libres `sourceImage` + Unsplash conforme, non publiées depuis 0.0.2),
+   puis MEMPHIS catalogue/BOM et adoption consommateurs.
+2. **Q2→Q7** — adoption `sourceImage`/attribution, alignement politique de
+   licence, périmètre providers/banques, dogfooding Unsplash, budget quotidien.

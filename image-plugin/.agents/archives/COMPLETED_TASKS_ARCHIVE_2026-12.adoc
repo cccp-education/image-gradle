@@ -82,3 +82,13 @@
   `api/image-plugin.api` + `gradle.lockfile` + `settings-gradle.lockfile` générés.
 * Gates statiques VERTS ; CI `52469913735` SUCCESS ; aucun bump/publication ;
   surface consommateur **non**. Rapport `.agents/sessions/017-cnv-21-4-quality-adoption.adoc`.
+
+== Session 018 — 2026-12-30 — GBL-015 décisions consolidées
+
+* Registre unique `.agents/CADRAGE_GBL_015_DECISIONS.adoc` : décisions D1→D16,
+  B1→B6, U1→U7 par thème (providers, banques, licences/attribution,
+  consommateurs, boundary, tests, publication), alternatives écartées, US
+  IMG-0→IMG-8 + CNV-21-4 (✅), critères, risques R1→R8, questions ouvertes
+  Q1→Q7 (⏳ EN ATTENTE PILOTE).
+* Documentaire pur : aucun code/test/bump/publication/tag, surface consommateur
+  **non**. Rapport `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`.
