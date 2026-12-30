@@ -92,3 +92,11 @@
   Q1→Q7 (⏳ EN ATTENTE PILOTE).
 * Documentaire pur : aucun code/test/bump/publication/tag, surface consommateur
   **non**. Rapport `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`.
+
+== Session 019 — 2026-12-30 — CNV-25 : Central Portal / nmcp centralisé
+
+* `settings.gradle.kts` : retrait plugin nmcp/`globalProps`/`nmcpSettings`, bump
+  `build.workspace` `0.0.57 → 0.0.61` ; `workspaceConventions` conservé.
+* `gradle.lockfile` (BOM `0.0.278`) ; gates statiques +
+  `verifyCentralPortalCentralized` VERTS ; surface consommateur **non**.
+  Rapport `.agents/sessions/019-nmcp-centralized-rollout.adoc`.

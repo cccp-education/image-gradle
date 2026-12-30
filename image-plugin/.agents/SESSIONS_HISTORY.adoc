@@ -272,3 +272,14 @@ propagée rendue, budget en mémoire, release 0.0.3 non publiée, consommateurs
 limités) et questions ouvertes **Q1→Q7 ⏳ EN ATTENTE PILOTE**. Documentaire pur :
 aucun code/test/bump/publication/tag, surface consommateur **non**. Rapport
 `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`.
+
+== Session 019 — CNV-25 : Central Portal / nmcp centralisé (2026-12-30)
+
+`settings.gradle.kts` : retrait plugin `com.gradleup.nmcp.settings`, `globalProps`,
+`nmcpSettings` ; bump `education.cccp.build.workspace` `0.0.57 → 0.0.61` ;
+`workspaceConventions` conservé (catalogue `0.0.268`, JitPack inchangé).
+`gradle.lockfile` réaligné (BOM `0.0.278` sur `functionalTest*`/`test*`).
+Gates locales : compiles ×3 + ktlint + validatePlugins + checkKotlinAbi +
+`verifyCentralPortalCentralized` (`CENTRAL PORTAL CENTRALIZATION OK: 1 settings
+file(s) analyzed`) VERTS. Aucun bump/publication/tag ; surface consommateur
+**non**. Rapport `.agents/sessions/019-nmcp-centralized-rollout.adoc`.

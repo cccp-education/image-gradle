@@ -1,9 +1,20 @@
-= PROMPT_REPRISE — image-gradle — Session 018 (close) — GBL-015 décisions consolidées ✅
+= PROMPT_REPRISE — image-gradle — Session 019 (close) — CNV-25 nmcp centralisé ✅
 :session: 19
 :date: 2026-12-30
-:etat: ✅ S-018 — cadrage consolidé GBL-015 (D1→D16, B1→B6, U1→U7) + questions ouvertes Q1→Q7 ; IMG-0→IMG-8 TERMINÉS
+:etat: ✅ S-019 — CNV-25 : Central Portal / nmcp centralisé (conventions 0.0.61) ; IMG-0→IMG-8 TERMINÉS
 :epic_actif: aucun
 :epic_suivant: instruction pilote — réponse Q1→Q7 (release image-plugin 0.0.3, adoption sourceImage/attribution) ou nouvelle demande
+
+== Session 019 terminée — CNV-25
+
+* `settings.gradle.kts` : retrait plugin `com.gradleup.nmcp.settings`, `globalProps`,
+  `nmcpSettings` ; bump `education.cccp.build.workspace` `0.0.57 → 0.0.61` ;
+  `workspaceConventions` conservé (catalogue `0.0.268`, JitPack inchangé).
+* `gradle.lockfile` réaligné : BOM `workspace-bom:0.0.278` sur les classpaths de test.
+* Gates : compiles ×3 + `ktlintCheck` + `validatePlugins` + `checkKotlinAbi`
+  VERTS ; `verifyCentralPortalCentralized` → `CENTRAL PORTAL CENTRALIZATION OK: 1 settings file(s) analyzed`.
+* Aucun bump, aucune publication, aucun tag. Surface consommateur : **non**.
+* Rapport `.agents/sessions/019-nmcp-centralized-rollout.adoc`.
 
 == Session 018 terminée
 

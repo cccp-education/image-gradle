@@ -302,3 +302,11 @@ d'instruction pilote explicite :
    puis MEMPHIS catalogue/BOM et adoption consommateurs.
 2. **Q2→Q7** — adoption `sourceImage`/attribution, alignement politique de
    licence, périmètre providers/banques, dogfooding Unsplash, budget quotidien.
+
+== ✅ S-019 — CNV-25 : Central Portal / nmcp centralisé (2026-12-30)
+
+* `settings.gradle.kts` sans plugin nmcp/`globalProps`/`nmcpSettings` ;
+  `build.workspace` `0.0.57 → 0.0.61` ; `workspaceConventions` conservé ;
+  `gradle.lockfile` (BOM `0.0.278`) ; gates statiques +
+  `verifyCentralPortalCentralized` VERTS ; surface consommateur **non**.
+  Rapport `.agents/sessions/019-nmcp-centralized-rollout.adoc`.
