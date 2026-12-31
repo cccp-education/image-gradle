@@ -4,6 +4,10 @@
 |===
 | Session | Date | Sujet
 
+| 021
+| 2026-12-31
+| **CNV-HYG-3 rollout** — `education.cccp.build.hygiene` par substitution source (`includeBuild` conditionnel, `hygieneConventions`, `CHANGELOG.md` racine, action `checkout-conventions-source`, `test.yml` SHA-pinned) ; gates locales VERTES ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`.
+
 | 000
 | 2026-12-10
 | Bootstrap gouvernance du plugin **image-gradle** (image) — public OSS **Apache 2.0**,

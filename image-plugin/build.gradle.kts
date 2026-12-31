@@ -9,6 +9,25 @@ plugins {
     id("education.cccp.build.functional-test")
     id("education.cccp.build.cucumber")
     id("education.cccp.build.quality")
+    // CNV-HYG-3 — engineering hygiene convention resolved from the conventions
+    // source tree (see `settings.gradle.kts` source substitution).
+    id("education.cccp.build.hygiene")
+}
+
+// CNV-HYG-3 — `image-plugin/` is the Gradle build directory while the git
+// repository root holds `.github/` and `CHANGELOG.md`.
+hygieneConventions {
+    actionsPinned {
+        enabled = true
+        rootDir = rootProject.projectDir.parentFile
+    }
+    changelog {
+        enabled = true
+        file = "../CHANGELOG.md"
+    }
+    evals {
+        enabled = true
+    }
 }
 
 group = "education.cccp"
@@ -18,7 +37,8 @@ version = "0.0.2"
 val workspaceBomPlatform: String =
     WorkspaceCatalogCoordinates.workspaceBomNotation(
         providers.gradleProperty("channel").getOrElse("central"),
-        ws.versions.workspace.bom.get(),
+        ws.versions.workspace.bom
+            .get(),
     )
 
 dependencies {
