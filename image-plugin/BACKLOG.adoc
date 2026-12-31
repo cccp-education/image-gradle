@@ -321,3 +321,8 @@ d'instruction pilote explicite :
 
 * `includeBuild` conditionnel ; `hygiene` (`actionsPinned`/`changelog`/`evals`) + fix ktlint ; `CHANGELOG.md` racine ; action `checkout-conventions-source` ; `test.yml` SHA-pinned + checkout conventions ; `.gitignore` `.deps`.
 * **CI `52878830849` verte** ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`.
+
+== ✅ Rollout catalogue/BOM `0.0.281` + settings plugin `0.0.62` (TERMINÉ session 022 — 2026-12-31)
+
+* `settings.gradle.kts` : settings plugin `education.cccp.build.workspace` `0.0.61 → 0.0.62`, `catalogVersion` `0.0.279 → 0.0.281` ; `gradle.lockfile` + `settings-gradle.lockfile` rafraîchis (`workspace-bom` `0.0.281`) ; `CHANGELOG.md` mis à jour.
+* Gardes `verifyWorkspaceBomPin` (`expected '0.0.281'`), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; `compileKotlin compileTestKotlin` VERTS ; CI `test.yml` verte ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/022-rollout-bom-0.0.281.adoc`.

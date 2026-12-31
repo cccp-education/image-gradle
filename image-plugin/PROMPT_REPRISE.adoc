@@ -1,67 +1,49 @@
-
-
-== Session 020 — PINS-BOM-5 : adoption verifyWorkspaceBomPin + re-pin 0.0.279 (2026-12-30)
-
-* `catalogVersion` → `0.0.279` ; plateforme BOM via `WorkspaceCatalogCoordinates.workspaceBomNotation(...)` ; locks rafraîchis ; Plateforme ajoutée `compileOnly`/`testImplementation` (aucune plateforme auparavant).
-* `verifyWorkspaceBomPin` (`-PverifyWorkspaceBomPin.enabled=true`) → `WORKSPACE BOM PIN OK: expected '0.0.279'` ; `compileKotlin compileTestKotlin` VERTS. Aucun bump/publication/tag, aucun test local.
-* Rapport `.agents/sessions/020-pins-bom-5-rollout.adoc`.
-:session: 19
-:date: 2026-12-30
-:etat: ✅ S-019 — CNV-25 : Central Portal / nmcp centralisé (conventions 0.0.61) ; IMG-0→IMG-8 TERMINÉS
+= PROMPT_REPRISE — image-gradle — Session 022 (close) → 023
+:session: 022
+:date: 2026-12-31
+:etat: ✅ S-022 — Rollout catalogue/BOM workspace 0.0.281 + settings plugin 0.0.62 ; locks rafraîchis ; gardes `verifyWorkspaceBomPin` (expected 0.281), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; compiles VERTS ; CI verte
 :epic_actif: aucun
 :epic_suivant: instruction pilote — réponse Q1→Q7 (release image-plugin 0.0.3, adoption sourceImage/attribution) ou nouvelle demande
 
-== Session 019 terminée — CNV-25
+== Session 022 — Rollout BOM 0.0.281 + settings plugin 0.0.62 (2026-12-31)
 
-* `settings.gradle.kts` : retrait plugin `com.gradleup.nmcp.settings`, `globalProps`,
-  `nmcpSettings` ; bump `education.cccp.build.workspace` `0.0.57 → 0.0.61` ;
-  `workspaceConventions` conservé (catalogue `0.0.268`, JitPack inchangé).
-* `gradle.lockfile` réaligné : BOM `workspace-bom:0.0.278` sur les classpaths de test.
-* Gates : compiles ×3 + `ktlintCheck` + `validatePlugins` + `checkKotlinAbi`
-  VERTS ; `verifyCentralPortalCentralized` → `CENTRAL PORTAL CENTRALIZATION OK: 1 settings file(s) analyzed`.
-* CI `test.yml` run `52786146696` **verte** (commit `a6dc0f3`).
-* Aucun bump, aucune publication, aucun tag. Surface consommateur : **non**.
-* Rapport `.agents/sessions/019-nmcp-centralized-rollout.adoc`.
+* `image-plugin/settings.gradle.kts` : settings plugin `education.cccp.build.workspace` `0.0.61 → 0.0.62`, `catalogVersion` `0.0.279 → 0.0.281`.
+* `image-plugin/gradle.lockfile` + `settings-gradle.lockfile` rafraîchis (`workspace-bom` `0.0.279 → 0.0.281`) ; `CHANGELOG.md` mis à jour.
+* Gardes : `verifyWorkspaceBomPin` (`expected '0.0.281'`), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; `compileKotlin compileTestKotlin` VERTS ; CI `test.yml` verte.
+* Aucun bump/publication/tag/train, aucun test local ; surface consommateur **non**. Rapport `.agents/sessions/022-rollout-bom-0.0.281.adoc`.
+
+== Session 021 terminée — CNV-HYG-3 rollout (2026-12-31)
+
+* `includeBuild` conditionnel ; `hygiene` (`actionsPinned`/`changelog`/`evals`) + fix ktlint préexistant ; `CHANGELOG.md` racine ; action `checkout-conventions-source` ; `test.yml` actions SHA-pinned + checkout conventions ; `.gitignore` `.deps`.
+* Gates locales VERTES (`ACTIONS PIN OK: 2 file(s), 4 uses scanned, 0 warning(s)`, `CHANGELOG OK`, `EVALS OK`) ; CI `52878830849` verte ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`.
+
+== Session 020 terminée — PINS-BOM-5 : adoption verifyWorkspaceBomPin + re-pin 0.0.279 (2026-12-30)
+
+* `catalogVersion` → `0.0.279` ; plateforme BOM via `WorkspaceCatalogCoordinates.workspaceBomNotation(...)` ; locks rafraîchis ; plateforme ajoutée `compileOnly`/`testImplementation`.
+* `verifyWorkspaceBomPin` → `WORKSPACE BOM PIN OK: expected '0.0.279'` ; compiles VERTS ; aucun bump/publication/tag. Rapport `.agents/sessions/020-pins-bom-5-rollout.adoc`.
+
+== Session 019 terminée — CNV-25 (2026-12-30)
+
+* `settings.gradle.kts` sans plugin nmcp/`globalProps`/`nmcpSettings` ; bump `education.cccp.build.workspace` `0.0.57 → 0.0.61` ; `workspaceConventions` conservé.
+* `verifyCentralPortalCentralized` → `CENTRAL PORTAL CENTRALIZATION OK: 1 settings file(s) analyzed` ; CI `52786146696` verte. Rapport `.agents/sessions/019-nmcp-centralized-rollout.adoc`.
 
 == Session 018 terminée
 
-* **Cadrage consolidé GBL-015** — `.agents/CADRAGE_GBL_015_DECISIONS.adoc` :
-  registre unique des décisions (D1→D16 providers/sorties/tests/publication,
-  B1→B6 banques libres, U1→U7 Unsplash conforme), alternatives écartées,
-  US IMG-0→IMG-8 + CNV-21-4 (toutes ✅), critères vérifiés, risques R1→R8 et
-  **questions ouvertes Q1→Q7** (⏳ EN ATTENTE PILOTE).
-* Mission « session 003 » d'origine : S-003 déjà livrée (D1→D9 + IMG-2) ; la
-  session 018 numérote le livrable manquant (registre consolidé) sans dupliquer
-  l'historique `003`.
-* Écarts constatés (à arbitrer, aucun code modifié) :
-  `LicensePolicy()` par défaut autorise `CC_BY_ND` (vs B5 « refuse NC/ND ») ;
-  `LicensePolicy.unsplash()` non branché dans `SourceImageTask` ; sidecar
-  d'attribution non propagé rendu ; `dailyImageBudget` en mémoire par tâche.
-* Rapport `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`. Aucun code,
-  aucun test, aucun bump/publication/tag. Surface consommateur **non**.
+* **Cadrage consolidé GBL-015** — `.agents/CADRAGE_GBL_015_DECISIONS.adoc` : décisions D1→D16, B1→B6, U1→U7, alternatives écartées, US IMG-0→IMG-8 + CNV-21-4 (toutes ✅), critères, risques R1→R8, questions ouvertes Q1→Q7 (⏳ EN ATTENTE PILOTE).
+* Rapport `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`.
 
 == Sessions 014→017 terminées
 
-* **S-014/S-016** — IMG-7 banques libres (domaine `image.bank`, 5 banques,
-  `sourceImage`, sidecar, BDD, doc `doc/SOURCING_IMAGES.adoc`, dogfooding
-  Openverse) + **IMG-8** Unsplash conforme (headers/retry borné, tracking,
-  imgix, UTM, sidecar enrichi, BDD `@unsplash`). CI `52468078320`.
-* **S-017** — CNV-21-4 convention `quality` (0.0.57) : explicit API, ABI
-  (`api/image-plugin.api`), lockfiles ; gates statiques VERTS ; CI
-  `52469913735` SUCCESS.
+* **S-014/S-016** — IMG-7 banques libres (domaine `image.bank`, 5 banques, `sourceImage`, sidecar, BDD, doc `doc/SOURCING_IMAGES.adoc`, dogfooding Openverse) + **IMG-8** Unsplash conforme. CI `52468078320`.
+* **S-017** — CNV-21-4 convention `quality` (0.0.57) : explicit API, ABI (`api/image-plugin.api`), lockfiles ; CI `52469913735` SUCCESS.
 
-== Prochaine mission (session 019)
+== Prochaine mission (session 023)
 
 Tous les EPICs IMG-0→IMG-8 et CNV-21-4 sont **TERMINÉS**. En attente pilote :
-1. **Q1 — Release `image-plugin 0.0.3`** (surface consommateur modifiée :
-   banques `sourceImage` + Unsplash, non publiées depuis 0.0.2) — bump +
-   Central+Portal + tag `v0.0.3` + DAG MEMPHIS, puis adoption.
-2. **Q2/Q4 — adoption `sourceImage` + propagation de l'attribution** par les
-   consommateurs (`bakery`/`slider`/`capsule`/`document`).
-3. **Q3 — alignement politique de licence** (`CC_BY_ND`, `LicensePolicy.unsplash()`
-   dans `SourceImageTask`, exposition DSL/CLI).
-4. **Q5/Q6/Q7** — périmètre providers/banques, dogfooding Unsplash (clé pilote),
-   persistance du budget quotidien.
+1. **Q1 — Release `image-plugin 0.0.3`** (surface consommateur modifiée : banques `sourceImage` + Unsplash, non publiées depuis 0.0.2) — bump + Central+Portal + tag `v0.0.3` + DAG MEMPHIS, puis adoption.
+2. **Q2/Q4 — adoption `sourceImage` + propagation de l'attribution** par les consommateurs (`bakery`/`slider`/`capsule`/`document`).
+3. **Q3 — alignement politique de licence** (`CC_BY_ND`, `LicensePolicy.unsplash()` dans `SourceImageTask`, exposition DSL/CLI).
+4. **Q5/Q6/Q7** — périmètre providers/banques, dogfooding Unsplash (clé pilote), persistance du budget quotidien.
 5. Ou nouvelle demande pilote.
 
 == Rappels
@@ -69,5 +51,4 @@ Tous les EPICs IMG-0→IMG-8 et CNV-21-4 sont **TERMINÉS**. En attente pilote :
 - Architecture 0124 ; Apache 2.0 ; English only dans le code/tests/Gherkin.
 - Local = Build, Tests = CI ; zéro secret (clés providers/banques par env).
 - GBL-022 D22.7 : aucune publication/bump sans instruction explicite du pilote.
-- Surface consommateur modifiée depuis 0.0.2 (S-014/S-016) : **oui** → candidat
-  train release `0.0.3`, non exécuté.
+- Surface consommateur modifiée depuis 0.0.2 (S-014/S-016) : **oui** → candidat train release `0.0.3`, non exécuté.

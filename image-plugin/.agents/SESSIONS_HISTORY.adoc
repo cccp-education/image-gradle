@@ -4,6 +4,10 @@
 |===
 | Session | Date | Sujet
 
+| 022
+| 2026-12-31
+| **Rollout BOM 0.0.281 + settings plugin 0.0.62** — `catalogVersion` `0.0.279 → 0.0.281`, locks rafraîchis, `CHANGELOG.md` mis à jour ; gardes `verifyWorkspaceBomPin` (`expected '0.0.281'`), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; compiles VERTS ; CI verte ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/022-rollout-bom-0.0.281.adoc`.
+
 | 021
 | 2026-12-31
 | **CNV-HYG-3 rollout** — `education.cccp.build.hygiene` par substitution source (`includeBuild` conditionnel, `hygieneConventions`, `CHANGELOG.md` racine, action `checkout-conventions-source`, `test.yml` SHA-pinned) ; gates locales VERTES ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`.
