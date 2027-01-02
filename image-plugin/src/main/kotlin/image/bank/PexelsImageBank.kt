@@ -15,7 +15,7 @@ public class PexelsImageBank(
     private val transport = ImageBankHttp(http, retryMaxAttempts, retryBaseDelayMillis, sleeper)
 
     override fun search(query: ImageSourceQuery): List<StockImageCandidate> {
-        val url = "$baseUrl/v1/search?query=${encodeQuery(query.text)}&per_page=${query.limit}"
+        val url = "$baseUrl/v1/search?query=${encodeQuery(query.text)}&per_page=${query.limit}&page=${query.page}"
         val response = transport.get(url, mapOf("Authorization" to apiKey), id)
         val root = parseBankJson(response.body, id)
         return root.array("photos").mapNotNull { element ->

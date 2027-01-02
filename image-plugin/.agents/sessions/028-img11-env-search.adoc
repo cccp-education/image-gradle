@@ -1,0 +1,65 @@
+= Session 028 — IMG-11 partiel : env providers/banques + pagination/langue/résolution des banques
+:session: 028
+:date: 2027-01-02
+:statut: ✅ TERMINÉ (code + gouvernance) — aucun test local, aucune publication
+:epic: IMG-11 (partiel)
+
+== Mission
+
+Reprendre le reste IMG-11 (session interrompue du sous-agent `@xp`) :
+noms de variables d'environnement configurables providers/banques et
+pagination/langue/résolution minimale des banques.
+
+== Livré
+
+* `ImageExtension` :
+  - `providerEnv` (`MapProperty<String, String>`), CLI `-Pimage.provider.env.<providerId>=<ENV>` ;
+  - `bankEnv`, CLI `-Pimage.bank.env.<bankId>=<ENV>` ;
+  - `sourcePage` (défaut 1, CLI `-Pimage.source.page`),
+    `sourceLanguage` (défaut vide, CLI `-Pimage.source.language`),
+    `sourceMinWidth`/`sourceMinHeight` (défaut 0, CLI `-Pimage.source.min*`).
+* `ImageProvidersConfig.withEnvOverrides` + `ImageBanksConfig.withEnvOverrides`
+  (mapping par ids `huggingface`, `qwen-image`, `cloudflare-flux`,
+  `cloudflare-flux-account`, `gemini`, `fal`, `unsplash`, `pexels`, `pixabay`).
+* `ImageSourceQuery` étendu (`page`, `minWidth`, `minHeight`, validation
+  positive/non négative) ; `ImageSourcer` filtre `candidate.width >= minWidth`
+  et `height >= minHeight` (défaut 0 = rétrocompatible).
+* Banques : `page` propagé (Openverse, Unsplash, Pexels, Pixabay), `language`
+  (Openverse `language`, Pixabay `lang`, Unsplash déjà `lang`), Wikimedia
+  `gsroffset = (page-1)*limit`.
+* `SourceImageTask` : nouvelles entrées `page`/`language`/`minWidth`/`minHeight`
+  + `bankEnv`, validation actionnable, config `.withEnvOverrides(...)`.
+* `GenerateImageTask`/`GenerateImagesTask` : `providerEnv` câblé
+  (`config.withEnvOverrides`).
+* `ImagePlugin` : helpers `prefixedMap` (gradlePropertiesPrefixedBy),
+  `sourceSearchInputs`, clé de hash de sortie source incluant
+  page/langue/minWidth/minHeight.
+* Tests ajoutés : `ImageProviderResolverTest` (env overrides),
+  `ImageBankAdaptersTest` (page/langue), `ImageBankDomainTest` (bornes),
+  `SourceImageTaskTest` (options de recherche/env), `UnsplashImageBankTest`
+  (page), `GenerateImageTaskTest`/`GenerateImagesTaskTest` (providerEnv).
+
+== Gates locales (Local = Build, aucun test local)
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin` VERTES.
+* `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi`,
+  `verifyNoDeprecatedBuildScripts`, `verifyWorkspaceBomPin`,
+  `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTS ;
+  ABI régénérée.
+* Aucun `test`/`check`/`assemble`/`publish*` local ; aucun commit/push ; CI non
+  déclenchée.
+
+== Reste IMG-11
+
+DSL imbriqué typé, API/BuildService réutilisable. Reste roadmap : IMG-10
+(propagation/matrice ToS), IMG-12 (renderer/gabarits), IMG-13 (split DAG),
+soldes IMG-14/15, Q1→Q7.
+
+== Bilan
+
+* Surface consommateur modifiée ? **OUI** (ABI : `ImageExtension` props,
+  `ImageSourceQuery`, `SourceImageTask`, helpers config) → candidat train
+  `0.0.3` (non exécuté, GBL-022 D22.7).
+* Zéro secret, aucun fichier gitignoré lu, English only dans le code/tests.
+* Rapport : ce fichier ; gouvernance synchronisée (PROMPT_REPRISE S-028 → 029,
+  INDEX, SESSIONS_HISTORY, BACKLOG, TEST_COVERAGE_ANALYSIS, archive).

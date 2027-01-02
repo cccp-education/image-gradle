@@ -18,6 +18,7 @@ public class ImageSourcer(
                         .firstOrNull {
                             effective.allows(it.license) &&
                                 attributionComplete(it, effective) &&
+                                meetsMinimumResolution(it, query) &&
                                 it.downloadUrl.isNotBlank()
                         }
                 if (candidate == null) {
@@ -40,6 +41,11 @@ public class ImageSourcer(
         if (!effective.requiresAttribution(candidate.license)) return true
         return candidate.author.isNotBlank() && candidate.sourcePageUrl.isNotBlank()
     }
+
+    private fun meetsMinimumResolution(
+        candidate: StockImageCandidate,
+        query: ImageSourceQuery,
+    ): Boolean = candidate.width >= query.minWidth && candidate.height >= query.minHeight
 }
 
 public class ImageBankResolver(

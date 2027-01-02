@@ -24,6 +24,12 @@ image {
     sourcePurpose.set("OG_CARD")   // ARTICLE | OG_CARD | THUMBNAIL (défaut OG_CARD)
     sourceBank.set("auto")         // auto | openverse | wikimedia | unsplash | pexels | pixabay
     sourceBankOrder.set(listOf("openverse", "wikimedia", "unsplash", "pexels", "pixabay"))
+    sourcePage.set(1)              // 1-based page forwarded to banks
+    sourceLanguage.set("")         // optional ISO language code (empty = bank default)
+    sourceMinWidth.set(0)          // skip candidates narrower than this (0 = no minimum)
+    sourceMinHeight.set(0)         // skip candidates shorter than this (0 = no minimum)
+    // Env variable names for bank keys (optional overrides)
+    bankEnv.set(mapOf("unsplash" to "UNSPLASH_ACCESS_KEY", "pexels" to "PEXELS_API_KEY", "pixabay" to "PIXABAY_API_KEY"))
     // Politique de licence (défauts alignés B5 : NC/ND/OTHER refusés)
     sourceCommercialUse.set(true)
     sourceAttributionAllowed.set(true)
@@ -61,6 +67,10 @@ image {
 | `-Pimage.retryMaxAttempts=3` | Plafond de tentatives (retry 429/5xx/`IOException`)
 | `-Pimage.retryBaseDelayMillis=500` | Délai de base entre tentatives
 | `-Pimage.httpTimeoutSeconds=60` | Timeout HTTP des appels
+| `-Pimage.source.page=1` | Page de résultats (défaut `1`)
+| `-Pimage.source.language=<code>` | Langue ISO optionnelle (défaut vide = banque)
+| `-Pimage.source.minWidth=0` / `-Pimage.source.minHeight=0` | Résolution minimale candidate (défaut `0`)
+| `-Pimage.bank.env.<id>=<ENV>` | Surcharge le nom d'env de clé d'une banque (`unsplash`/`pexels`/`pixabay`)
 | `-Pimage.source.unsplash.utmSource=<app>` | `utm_source` d'attribution Unsplash (défaut `cccp-education`)
 | `-Pimage.source.unsplash.orderBy=relevant` | `order_by` Unsplash (`relevant` ou `latest`)
 | `-Pimage.source.unsplash.contentFilter=high` | `content_filter` Unsplash (`high` ou `low`)

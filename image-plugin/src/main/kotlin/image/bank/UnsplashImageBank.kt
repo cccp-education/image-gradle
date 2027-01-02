@@ -19,7 +19,7 @@ public class UnsplashImageBank(
         val language = query.language?.takeIf { it.isNotBlank() } ?: config.unsplashLang
         val url =
             "$baseUrl/search/photos?query=${encodeQuery(query.text)}" +
-                "&per_page=${query.limit}&page=1&orientation=${orientationFor(query.purpose)}" +
+                "&per_page=${query.limit}&page=${query.page}&orientation=${orientationFor(query.purpose)}" +
                 "&content_filter=${encodeQuery(config.unsplashContentFilter)}" +
                 "&order_by=${encodeQuery(config.unsplashOrderBy)}" +
                 "&lang=${encodeQuery(language)}"

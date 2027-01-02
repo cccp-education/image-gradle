@@ -76,6 +76,9 @@ public abstract class GenerateImagesTask : DefaultTask() {
     public abstract val providerBaseUrls: MapProperty<String, String>
 
     @get:Input
+    public abstract val providerEnv: MapProperty<String, String>
+
+    @get:Input
     public abstract val allowPaid: Property<Boolean>
 
     @get:Input
@@ -110,7 +113,7 @@ public abstract class GenerateImagesTask : DefaultTask() {
                 models = providerModels.get(),
                 baseUrls = providerBaseUrls.get(),
                 allowPaid = allowPaid.get(),
-            )
+            ).withEnvOverrides(providerEnv.get())
         val transport = http ?: JavaImageHttp(httpTimeoutSeconds.get().toLong())
         val envLookup = env ?: { key: String -> System.getenv(key) }
         val providers = ImageProviderResolver.resolve(config, envLookup, transport)

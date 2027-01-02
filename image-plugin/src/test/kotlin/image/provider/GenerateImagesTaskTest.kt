@@ -90,6 +90,26 @@ class GenerateImagesTaskTest {
     }
 
     @Test
+    fun `batch generation uses the configured provider environment variable name`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.provider.set("huggingface")
+        extension.providerEnv.set(mapOf("huggingface" to "MY_HF_TOKEN"))
+        val outDir = File(tempDir, "env-out")
+        val plan = planFile("""[{"id":"one","prompt":"a red fox"}]""")
+        val task = task(project, plan, outDir)
+        val http = FakeImageHttp()
+        http.enqueue(imageResponse(pngBytes(), "image/png"))
+        task.http = http
+        task.env = { key -> if (key == "MY_HF_TOKEN") "token-2" else null }
+
+        task.generate()
+
+        assertTrue(File(outDir, "one.png").isFile)
+        assertEquals("Bearer token-2", http.requests.single().headers["Authorization"])
+    }
+
+    @Test
     fun `invalid plan fails`() {
         val project = project()
         val outDir = File(tempDir, "out")

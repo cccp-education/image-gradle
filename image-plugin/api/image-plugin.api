@@ -119,6 +119,7 @@ public final class image/ImageDimensions$Companion {
 public abstract interface class image/ImageExtension {
 	public abstract fun getAllowPaid ()Lorg/gradle/api/provider/Property;
 	public abstract fun getBankBaseUrls ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getBankEnv ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getBudgetFile ()Lorg/gradle/api/provider/Property;
 	public abstract fun getDailyImageBudget ()Lorg/gradle/api/provider/Property;
 	public abstract fun getFormat ()Lorg/gradle/api/provider/Property;
@@ -130,6 +131,7 @@ public abstract interface class image/ImageExtension {
 	public abstract fun getPrompt ()Lorg/gradle/api/provider/Property;
 	public abstract fun getProvider ()Lorg/gradle/api/provider/Property;
 	public abstract fun getProviderBaseUrls ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getProviderEnv ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getProviderModels ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getProviderOrder ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getPurpose ()Lorg/gradle/api/provider/Property;
@@ -142,6 +144,10 @@ public abstract interface class image/ImageExtension {
 	public abstract fun getSourceBank ()Lorg/gradle/api/provider/Property;
 	public abstract fun getSourceBankOrder ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getSourceCommercialUse ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceLanguage ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceMinHeight ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourceMinWidth ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSourcePage ()Lorg/gradle/api/provider/Property;
 	public abstract fun getSourcePurpose ()Lorg/gradle/api/provider/Property;
 	public abstract fun getSourceQuery ()Lorg/gradle/api/provider/Property;
 	public abstract fun getSourceUnsplashContentFilter ()Lorg/gradle/api/provider/Property;
@@ -458,17 +464,23 @@ public final class image/bank/ImageLicense$Companion {
 }
 
 public final class image/bank/ImageSourceQuery {
-	public fun <init> (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;I)V
-	public synthetic fun <init> (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IIII)V
+	public synthetic fun <init> (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IIIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Limage/ImagePurpose;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()I
-	public final fun copy (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;I)Limage/bank/ImageSourceQuery;
-	public static synthetic fun copy$default (Limage/bank/ImageSourceQuery;Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IILjava/lang/Object;)Limage/bank/ImageSourceQuery;
+	public final fun component5 ()I
+	public final fun component6 ()I
+	public final fun component7 ()I
+	public final fun copy (Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IIII)Limage/bank/ImageSourceQuery;
+	public static synthetic fun copy$default (Limage/bank/ImageSourceQuery;Ljava/lang/String;Limage/ImagePurpose;Ljava/lang/String;IIIIILjava/lang/Object;)Limage/bank/ImageSourceQuery;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getLanguage ()Ljava/lang/String;
 	public final fun getLimit ()I
+	public final fun getMinHeight ()I
+	public final fun getMinWidth ()I
+	public final fun getPage ()I
 	public final fun getPurpose ()Limage/ImagePurpose;
 	public final fun getText ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -540,16 +552,21 @@ public abstract class image/bank/SourceImageTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
 	public abstract fun getAttributionFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getBankBaseUrls ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getBankEnv ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getBankName ()Lorg/gradle/api/provider/Property;
 	public abstract fun getBankOrder ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getEnv ()Lkotlin/jvm/functions/Function1;
 	public final fun getHttp ()Limage/provider/ImageHttp;
 	public abstract fun getHttpTimeoutSeconds ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLanguage ()Lorg/gradle/api/provider/Property;
 	public abstract fun getLicenseAllowNoDerivatives ()Lorg/gradle/api/provider/Property;
 	public abstract fun getLicenseAttributionAllowed ()Lorg/gradle/api/provider/Property;
 	public abstract fun getLicenseAttributionRequired ()Lorg/gradle/api/provider/Property;
 	public abstract fun getLicenseCommercialUse ()Lorg/gradle/api/provider/Property;
+	public abstract fun getMinHeight ()Lorg/gradle/api/provider/Property;
+	public abstract fun getMinWidth ()Lorg/gradle/api/provider/Property;
 	public abstract fun getOutput ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPage ()Lorg/gradle/api/provider/Property;
 	public abstract fun getPurpose ()Lorg/gradle/api/provider/Property;
 	public abstract fun getQuery ()Lorg/gradle/api/provider/Property;
 	public abstract fun getRetryBaseDelayMillis ()Lorg/gradle/api/provider/Property;
@@ -693,6 +710,7 @@ public abstract class image/provider/GenerateImageTask : org/gradle/api/DefaultT
 	public abstract fun getPrompt ()Lorg/gradle/api/provider/Property;
 	public abstract fun getProvenanceFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getProviderBaseUrls ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getProviderEnv ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getProviderModels ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getProviderName ()Lorg/gradle/api/provider/Property;
 	public abstract fun getProviderOrder ()Lorg/gradle/api/provider/ListProperty;
@@ -718,6 +736,7 @@ public abstract class image/provider/GenerateImagesTask : org/gradle/api/Default
 	public abstract fun getOutputDir ()Lorg/gradle/api/file/DirectoryProperty;
 	public abstract fun getPlanFile ()Lorg/gradle/api/file/RegularFileProperty;
 	public abstract fun getProviderBaseUrls ()Lorg/gradle/api/provider/MapProperty;
+	public abstract fun getProviderEnv ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getProviderModels ()Lorg/gradle/api/provider/MapProperty;
 	public abstract fun getProviderName ()Lorg/gradle/api/provider/Property;
 	public abstract fun getProviderOrder ()Lorg/gradle/api/provider/ListProperty;

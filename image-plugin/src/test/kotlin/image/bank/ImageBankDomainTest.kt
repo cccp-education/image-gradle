@@ -13,6 +13,8 @@ class ImageBankDomainTest {
         author: String = "Author",
         source: String = "https://example.org/page",
         download: String = "https://example.org/image.png",
+        width: Int = 100,
+        height: Int = 100,
     ): StockImageCandidate =
         StockImageCandidate(
             id = id,
@@ -21,8 +23,8 @@ class ImageBankDomainTest {
             author = author,
             sourcePageUrl = source,
             downloadUrl = download,
-            width = 100,
-            height = 100,
+            width = width,
+            height = height,
             license = license,
             licenseUrl = "https://creativecommons.org/licenses/by/4.0/",
         )
@@ -74,6 +76,50 @@ class ImageBankDomainTest {
     fun `query rejects blank text and non positive limit`() {
         assertFailsWith<IllegalArgumentException> { ImageSourceQuery(" ") }
         assertFailsWith<IllegalArgumentException> { ImageSourceQuery("forest", limit = 0) }
+    }
+
+    @Test
+    fun `query rejects non positive page and negative minimum dimensions`() {
+        assertFailsWith<IllegalArgumentException> { ImageSourceQuery("forest", page = 0) }
+        assertFailsWith<IllegalArgumentException> { ImageSourceQuery("forest", minWidth = -1) }
+        assertFailsWith<IllegalArgumentException> { ImageSourceQuery("forest", minHeight = -1) }
+    }
+
+    @Test
+    fun `query defaults keep page one and no minimum resolution`() {
+        val query = ImageSourceQuery("forest")
+        assertEquals(1, query.page)
+        assertEquals(0, query.minWidth)
+        assertEquals(0, query.minHeight)
+    }
+
+    @Test
+    fun `sourcer skips candidates below the minimum resolution`() {
+        val small = candidate("small", ImageLicense.CC0, width = 640, height = 480)
+        val large = candidate("large", ImageLicense.CC0, width = 1200, height = 630)
+        val bank = StubBank("bank", listOf(small, large))
+
+        val sourced =
+            ImageSourcer(listOf(bank)).source(
+                ImageSourceQuery("forest", minWidth = 800, minHeight = 600),
+            )
+
+        assertEquals("large", sourced.candidate.id)
+    }
+
+    @Test
+    fun `sourcer fails when every candidate is below the minimum resolution`() {
+        val small = candidate("small", ImageLicense.CC0, width = 640, height = 480)
+        val bank = StubBank("bank", listOf(small))
+
+        val error =
+            assertFailsWith<ImageBankException> {
+                ImageSourcer(listOf(bank)).source(
+                    ImageSourceQuery("forest", minWidth = 800, minHeight = 600),
+                )
+            }
+
+        assertTrue(error.message!!.contains("no image found"))
     }
 
     @Test

@@ -44,6 +44,10 @@ class SourceImageTaskTest {
         assertEquals("relevant", extension.sourceUnsplashOrderBy.get())
         assertEquals("high", extension.sourceUnsplashContentFilter.get())
         assertEquals("en", extension.sourceUnsplashLang.get())
+        assertEquals(1, extension.sourcePage.get())
+        assertEquals("", extension.sourceLanguage.get())
+        assertEquals(0, extension.sourceMinWidth.get())
+        assertEquals(0, extension.sourceMinHeight.get())
     }
 
     @Test
@@ -130,6 +134,99 @@ class SourceImageTaskTest {
         assertTrue(json.contains("openverse"))
         assertTrue(json.contains("Alice"))
         assertTrue(json.contains("CC_BY"))
+    }
+
+    @Test
+    fun `sourceImage forwards page language and minimum resolution`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.sourceQuery.set("forest")
+        extension.sourceBank.set("openverse")
+        extension.sourcePage.set(2)
+        extension.sourceLanguage.set("fr")
+        extension.sourceMinWidth.set(800)
+        extension.sourceMinHeight.set(600)
+        val task = project.tasks.getByName("sourceImage") as SourceImageTask
+        val output = File(project.projectDir, "build/images/paged.png")
+        task.output.set(output)
+        val http = FakeImageHttp()
+        http.enqueue(
+            jsonResponse(
+                """
+                {"results":[
+                  {"id":"small","title":"Small forest","creator":"Alice","url":"https://img/small.png",
+                   "foreign_landing_url":"https://page/small","width":640,"height":480,
+                   "license":"cc0","license_url":"https://cc/cc0"},
+                  {"id":"large","title":"Large forest","creator":"Bob","url":"https://img/large.png",
+                   "foreign_landing_url":"https://page/large","width":1200,"height":630,
+                   "license":"by","license_url":"https://cc/by"}
+                ]}
+                """.trimIndent(),
+            ),
+        )
+        http.enqueue(imageResponse(pngBytes(1200, 630), "image/png"))
+        task.http = http
+        task.env = { null }
+
+        task.source()
+
+        assertTrue(output.exists())
+        val searchUrl = http.requests.first().url
+        assertTrue(searchUrl.contains("page=2"))
+        assertTrue(searchUrl.contains("language=fr"))
+        assertEquals(2, http.requests.size)
+        val sidecar = File(output.parentFile, "paged.attribution.json")
+        assertTrue(sidecar.readText().contains("Large forest"))
+    }
+
+    @Test
+    fun `sourceImage resolves the configured bank environment variable name`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.sourceQuery.set("forest")
+        extension.sourceBank.set("unsplash")
+        extension.bankEnv.set(mapOf("unsplash" to "MY_UNSPLASH_KEY"))
+        val task = project.tasks.getByName("sourceImage") as SourceImageTask
+        val output = File(project.projectDir, "build/images/custom-env.png")
+        task.output.set(output)
+        val http = FakeImageHttp()
+        http.enqueue(
+            jsonResponse(
+                """
+                {"results":[{"id":"u1","description":"Trees","width":100,"height":100,
+                  "urls":{"raw":"https://images.unsplash.com/photo-1?ixid=abc"},
+                  "user":{"name":"Carol","links":{"html":"https://unsplash.com/@carol"}},
+                  "links":{"html":"https://unsplash.com/photos/u1",
+                    "download_location":"https://api.unsplash.com/photos/u1/download?ixid=abc"}}]}
+                """.trimIndent(),
+            ),
+        )
+        http.enqueue(jsonResponse("""{"url":"https://images.unsplash.com/photo-1"}"""))
+        http.enqueue(imageResponse(pngBytes(100, 100), "image/png"))
+        task.http = http
+        task.env = { key -> if (key == "MY_UNSPLASH_KEY") "custom-key" else null }
+
+        task.source()
+
+        assertTrue(output.exists())
+        assertEquals(3, http.requests.size)
+        assertEquals("Client-ID custom-key", http.requests.first().headers["Authorization"])
+    }
+
+    @Test
+    fun `an invalid page fails actionably`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.sourceQuery.set("forest")
+        extension.sourcePage.set(0)
+        val task = project.tasks.getByName("sourceImage") as SourceImageTask
+        task.output.set(File(project.projectDir, "build/images/invalid-page.png"))
+        task.http = FakeImageHttp()
+        task.env = { null }
+
+        val error = assertFailsWith<GradleException> { task.source() }
+
+        assertTrue(error.message!!.contains("page must be positive"))
     }
 
     @Test

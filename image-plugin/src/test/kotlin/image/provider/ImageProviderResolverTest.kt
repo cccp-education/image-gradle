@@ -108,6 +108,23 @@ class ImageProviderResolverTest {
     }
 
     @Test
+    fun `cloudflare account and token environment names are configurable`() {
+        val config =
+            ImageProvidersConfig(
+                provider = "cloudflare-flux",
+                cloudflareAccountIdEnv = "MY_CF_ACCOUNT",
+                cloudflareTokenEnv = "MY_CF_TOKEN",
+            )
+        val env =
+            mapOf(
+                "MY_CF_ACCOUNT" to "account",
+                "MY_CF_TOKEN" to "token",
+            )
+        val providers = ImageProviderResolver.resolve(config, { env[it] }, FakeImageHttp())
+        assertEquals(listOf("cloudflare-flux"), providers.map { it.id })
+    }
+
+    @Test
     fun `paid providers are excluded when allow paid is false`() {
         val config = ImageProvidersConfig(allowPaid = false)
         val providers = ImageProviderResolver.resolve(config, { fullEnv[it] }, FakeImageHttp())

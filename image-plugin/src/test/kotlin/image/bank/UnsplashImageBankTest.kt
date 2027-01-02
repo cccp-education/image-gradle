@@ -80,6 +80,18 @@ class UnsplashImageBankTest {
     }
 
     @Test
+    fun `search forwards the requested page`() {
+        val http = FakeImageHttp()
+        http.enqueue(jsonResponse(searchJson()))
+        val bank = UnsplashImageBank("key", http, sleeper = {})
+
+        bank.search(ImageSourceQuery("forest", limit = 5, page = 3))
+
+        val url = http.requests.single().url
+        assertTrue(url.contains("page=3"))
+    }
+
+    @Test
     fun `orientation is landscape for cards and thumbnails and squarish for articles`() {
         assertEquals("landscape", UnsplashImageBank.orientationFor(ImagePurpose.OG_CARD))
         assertEquals("landscape", UnsplashImageBank.orientationFor(ImagePurpose.THUMBNAIL))

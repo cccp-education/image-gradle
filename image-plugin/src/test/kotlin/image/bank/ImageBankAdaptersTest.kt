@@ -39,6 +39,32 @@ class ImageBankAdaptersTest {
         val url = http.requests.single().url
         assertTrue(url.startsWith("https://api.openverse.org/v1/images/?q=forest"))
         assertTrue(url.contains("page_size=2"))
+        assertTrue(url.contains("page=1"))
+    }
+
+    @Test
+    fun `openverse forwards page and language`() {
+        val http = FakeImageHttp()
+        http.enqueue(jsonResponse("""{"results":[]}"""))
+
+        OpenverseImageBank(http).search(ImageSourceQuery("forest", limit = 2, page = 3, language = "fr"))
+
+        val url = http.requests.single().url
+        assertTrue(url.contains("page=3"))
+        assertTrue(url.contains("language=fr"))
+        assertTrue(url.contains("page_size=2"))
+    }
+
+    @Test
+    fun `wikimedia paginates with the generator offset`() {
+        val http = FakeImageHttp()
+        http.enqueue(jsonResponse("""{"query":{"pages":{}}}"""))
+
+        WikimediaCommonsImageBank(http).search(ImageSourceQuery("forest", limit = 5, page = 3))
+
+        val url = http.requests.single().url
+        assertTrue(url.contains("gsrlimit=5"))
+        assertTrue(url.contains("gsroffset=10"))
     }
 
     @Test
@@ -86,6 +112,27 @@ class ImageBankAdaptersTest {
     }
 
     @Test
+    fun `bank environment variable names are configurable`() {
+        val env =
+            mapOf(
+                "MY_UNSPLASH" to "u",
+                "MY_PEXELS" to "p",
+                "MY_PIXABAY" to "x",
+            )
+        val config =
+            ImageBanksConfig(
+                bankOrder = listOf("unsplash", "pexels", "pixabay"),
+                unsplashAccessKeyEnv = "MY_UNSPLASH",
+                pexelsApiKeyEnv = "MY_PEXELS",
+                pixabayApiKeyEnv = "MY_PIXABAY",
+            )
+
+        val resolved = ImageBankResolver(config, { env[it] }, FakeImageHttp()).resolve()
+
+        assertEquals(listOf("unsplash", "pexels", "pixabay"), resolved.map { it.id })
+    }
+
+    @Test
     fun `unsplash searches with client id header`() {
         val http = FakeImageHttp()
         http.enqueue(
@@ -121,6 +168,19 @@ class ImageBankAdaptersTest {
         assertEquals("pexels", candidate.bank)
         assertEquals("Dan", candidate.author)
         assertEquals("key", http.requests.single().headers["Authorization"])
+        val url = http.requests.single().url
+        assertTrue(url.contains("page=1"))
+    }
+
+    @Test
+    fun `pexels forwards the requested page`() {
+        val http = FakeImageHttp()
+        http.enqueue(jsonResponse("""{"photos":[]}"""))
+
+        PexelsImageBank("key", http).search(ImageSourceQuery("forest", limit = 2, page = 4))
+
+        val url = http.requests.single().url
+        assertTrue(url.contains("page=4"))
     }
 
     @Test
@@ -140,6 +200,19 @@ class ImageBankAdaptersTest {
         assertEquals("Eve", candidate.author)
         val url = http.requests.single().url
         assertTrue(url.contains("key=secret"))
+        assertTrue(url.contains("page=1"))
+    }
+
+    @Test
+    fun `pixabay forwards page and language`() {
+        val http = FakeImageHttp()
+        http.enqueue(jsonResponse("""{"hits":[]}"""))
+
+        PixabayImageBank("secret", http).search(ImageSourceQuery("forest", limit = 2, page = 2, language = "fr"))
+
+        val url = http.requests.single().url
+        assertTrue(url.contains("page=2"))
+        assertTrue(url.contains("lang=fr"))
     }
 
     @Test

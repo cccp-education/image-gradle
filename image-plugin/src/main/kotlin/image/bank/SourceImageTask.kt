@@ -34,6 +34,18 @@ public abstract class SourceImageTask : DefaultTask() {
     public abstract val bankOrder: ListProperty<String>
 
     @get:Input
+    public abstract val page: Property<Int>
+
+    @get:Input
+    public abstract val language: Property<String>
+
+    @get:Input
+    public abstract val minWidth: Property<Int>
+
+    @get:Input
+    public abstract val minHeight: Property<Int>
+
+    @get:Input
     public abstract val unsplashUtmSource: Property<String>
 
     @get:Input
@@ -47,6 +59,9 @@ public abstract class SourceImageTask : DefaultTask() {
 
     @get:Input
     public abstract val bankBaseUrls: MapProperty<String, String>
+
+    @get:Input
+    public abstract val bankEnv: MapProperty<String, String>
 
     @get:Input
     public abstract val licenseCommercialUse: Property<Boolean>
@@ -92,6 +107,9 @@ public abstract class SourceImageTask : DefaultTask() {
             )
         }
         val imagePurpose = parsePurpose(purpose.get())
+        val queryPage = validatePositive("page", page.get())
+        val minWidthPx = validateNonNegative("minWidth", minWidth.get())
+        val minHeightPx = validateNonNegative("minHeight", minHeight.get())
         val policy =
             LicensePolicy(
                 commercialUse = licenseCommercialUse.get(),
@@ -111,13 +129,27 @@ public abstract class SourceImageTask : DefaultTask() {
                 baseUrls = bankBaseUrls.get(),
                 retryMaxAttempts = retryMaxAttempts.get(),
                 retryBaseDelayMillis = retryBaseDelayMillis.get(),
-            )
+            ).withEnvOverrides(bankEnv.get())
         val transport = http ?: JavaImageHttp(httpTimeoutSeconds.get().toLong())
         val envLookup = env ?: { key: String -> System.getenv(key) }
         val banks = ImageBankResolver(config, envLookup, transport).resolve()
+        val languageCode =
+            this.language.orNull
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
         val sourced =
             ImageSourcer(banks, config.licensePolicy)
-                .source(ImageSourceQuery(rawQuery, imagePurpose, limit = 20))
+                .source(
+                    ImageSourceQuery(
+                        text = rawQuery,
+                        purpose = imagePurpose,
+                        language = languageCode,
+                        limit = 20,
+                        page = queryPage,
+                        minWidth = minWidthPx,
+                        minHeight = minHeightPx,
+                    ),
+                )
         val request = ImageRequest.forPurpose(rawQuery, imagePurpose)
         val normalized = ImageNormalizer.normalize(sourced.bytes, request.dimensions, request.format)
         val target = output.get().asFile
@@ -143,4 +175,24 @@ public abstract class SourceImageTask : DefaultTask() {
             ?: throw GradleException(
                 "unknown image purpose '$raw' (expected one of ${ImagePurpose.entries.joinToString()})",
             )
+
+    private fun validatePositive(
+        name: String,
+        value: Int,
+    ): Int {
+        if (value <= 0) {
+            throw GradleException("image source $name must be positive: $value")
+        }
+        return value
+    }
+
+    private fun validateNonNegative(
+        name: String,
+        value: Int,
+    ): Int {
+        if (value < 0) {
+            throw GradleException("image source $name must not be negative: $value")
+        }
+        return value
+    }
 }

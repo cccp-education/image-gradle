@@ -38,6 +38,17 @@ private data class SourceOptions(
     val retryBaseDelayMillis: Provider<Long>,
 )
 
+private data class SourceSearchInputs(
+    val query: Provider<String>,
+    val purpose: Provider<String>,
+    val bank: Provider<String>,
+    val order: Provider<List<String>>,
+    val page: Provider<Int>,
+    val language: Provider<String>,
+    val minWidth: Provider<Int>,
+    val minHeight: Provider<Int>,
+)
+
 private data class ProviderScalarInputs(
     val purpose: Provider<String>,
     val format: Provider<String>,
@@ -53,6 +64,21 @@ private fun boolOption(
     name: String,
     fallback: Provider<Boolean>,
 ): Provider<Boolean> = props.gradleProperty(name).map { it.toBoolean() }.orElse(fallback)
+
+private fun prefixedMap(
+    props: ProviderFactory,
+    prefix: String,
+    fallback: Provider<Map<String, String>>,
+): Provider<Map<String, String>> =
+    fallback.zip(props.gradlePropertiesPrefixedBy(prefix)) { configured, cli ->
+        configured + cli.mapKeys { (key, _) -> key.removePrefix(prefix) }
+    }
+
+private fun intOption(
+    props: ProviderFactory,
+    name: String,
+    fallback: Provider<Int>,
+): Provider<Int> = props.gradleProperty(name).map { it.toInt() }.orElse(fallback)
 
 private fun resolvePath(
     projectDir: File,
@@ -103,21 +129,50 @@ private fun budgetFileProvider(
     return requestedBudget.orElse(defaultBudget)
 }
 
+private fun sourceSearchInputs(
+    project: Project,
+    extension: ImageExtension,
+): SourceSearchInputs {
+    val props = project.providers
+    return SourceSearchInputs(
+        query = props.gradleProperty("image.source.query").orElse(extension.sourceQuery),
+        purpose = props.gradleProperty("image.source.purpose").orElse(extension.sourcePurpose),
+        bank = props.gradleProperty("image.source.bank").orElse(extension.sourceBank),
+        order =
+            props
+                .gradleProperty("image.source.bankOrder")
+                .map { raw -> raw.split(",").map { it.trim() }.filter { it.isNotEmpty() } }
+                .orElse(extension.sourceBankOrder),
+        page = intOption(props, "image.source.page", extension.sourcePage),
+        language = props.gradleProperty("image.source.language").orElse(extension.sourceLanguage),
+        minWidth = intOption(props, "image.source.minWidth", extension.sourceMinWidth),
+        minHeight = intOption(props, "image.source.minHeight", extension.sourceMinHeight),
+    )
+}
+
 private fun sourceOutputs(
     project: Project,
     extension: ImageExtension,
+    search: SourceSearchInputs,
 ): SourceOutputs {
     val props = project.providers
     val projectDir = project.layout.projectDirectory.asFile
-    val query = props.gradleProperty("image.source.query").orElse(extension.sourceQuery)
-    val purpose = props.gradleProperty("image.source.purpose").orElse(extension.sourcePurpose)
-    val bank = props.gradleProperty("image.source.bank").orElse(extension.sourceBank)
     val outputDir = props.gradleProperty("image.outputDir").orElse(extension.outputDir)
     val defaultOutput =
         project.layout.file(
             project.providers.provider {
                 val dir = resolvePath(projectDir, outputDir.get())
-                val hash = ImageCacheKey.sha256(query.orNull ?: "", purpose.get(), bank.get()).take(HASH_LENGTH)
+                val hash =
+                    ImageCacheKey
+                        .sha256(
+                            search.query.orNull ?: "",
+                            search.purpose.get(),
+                            search.bank.get(),
+                            search.page.get().toString(),
+                            search.language.orNull ?: "",
+                            search.minWidth.get().toString(),
+                            search.minHeight.get().toString(),
+                        ).take(HASH_LENGTH)
                 File(dir, "source-$hash.png")
             },
         )
@@ -200,7 +255,9 @@ public class ImagePlugin : Plugin<Project> {
         extension.planForce.convention(false)
         extension.providerModels.convention(emptyMap())
         extension.providerBaseUrls.convention(emptyMap())
+        extension.providerEnv.convention(emptyMap())
         extension.bankBaseUrls.convention(emptyMap())
+        extension.bankEnv.convention(emptyMap())
         extension.allowPaid.convention(false)
         extension.httpTimeoutSeconds.convention(DEFAULT_HTTP_TIMEOUT_SECONDS)
         extension.retryMaxAttempts.convention(DEFAULT_RETRY_MAX_ATTEMPTS)
@@ -213,6 +270,10 @@ public class ImagePlugin : Plugin<Project> {
         extension.sourcePurpose.convention("OG_CARD")
         extension.sourceBank.convention("auto")
         extension.sourceBankOrder.convention(DEFAULT_IMAGE_BANK_ORDER)
+        extension.sourcePage.convention(1)
+        extension.sourceLanguage.convention("")
+        extension.sourceMinWidth.convention(0)
+        extension.sourceMinHeight.convention(0)
         val bankDefaults = ImageBanksConfig()
         extension.sourceUnsplashUtmSource.convention(bankDefaults.unsplashUtmSource)
         extension.sourceUnsplashOrderBy.convention(bankDefaults.unsplashOrderBy)
@@ -255,6 +316,7 @@ public class ImagePlugin : Plugin<Project> {
             task.dailyImageBudget.set(inputs.dailyBudget)
             task.providerModels.set(extension.providerModels)
             task.providerBaseUrls.set(extension.providerBaseUrls)
+            task.providerEnv.set(prefixedMap(props, "image.provider.env.", extension.providerEnv))
             task.allowPaid.set(inputs.allowPaid)
             task.httpTimeoutSeconds.set(inputs.timeoutSeconds)
             task.output.set(outputFileProvider)
@@ -344,15 +406,8 @@ public class ImagePlugin : Plugin<Project> {
         extension: ImageExtension,
     ) {
         val props = project.providers
-        val query = props.gradleProperty("image.source.query").orElse(extension.sourceQuery)
-        val purpose = props.gradleProperty("image.source.purpose").orElse(extension.sourcePurpose)
-        val bank = props.gradleProperty("image.source.bank").orElse(extension.sourceBank)
-        val order =
-            props
-                .gradleProperty("image.source.bankOrder")
-                .map { raw -> raw.split(",").map { it.trim() }.filter { it.isNotEmpty() } }
-                .orElse(extension.sourceBankOrder)
-        val outputs = sourceOutputs(project, extension)
+        val search = sourceSearchInputs(project, extension)
+        val outputs = sourceOutputs(project, extension, search)
         val options = sourceOptions(project, extension)
         val unsplashUtmSource =
             props.gradleProperty("image.source.unsplash.utmSource").orElse(extension.sourceUnsplashUtmSource)
@@ -365,15 +420,20 @@ public class ImagePlugin : Plugin<Project> {
         project.tasks.register("sourceImage", SourceImageTask::class.java) { task ->
             task.group = "image"
             task.description = "Sources an existing Creative Commons / royalty-free image from an image bank"
-            task.query.set(query)
-            task.purpose.set(purpose)
-            task.bankName.set(bank)
-            task.bankOrder.set(order)
+            task.query.set(search.query)
+            task.purpose.set(search.purpose)
+            task.bankName.set(search.bank)
+            task.bankOrder.set(search.order)
+            task.page.set(search.page)
+            task.language.set(search.language)
+            task.minWidth.set(search.minWidth)
+            task.minHeight.set(search.minHeight)
             task.unsplashUtmSource.set(unsplashUtmSource)
             task.unsplashOrderBy.set(unsplashOrderBy)
             task.unsplashContentFilter.set(unsplashContentFilter)
             task.unsplashLang.set(unsplashLang)
             task.bankBaseUrls.set(extension.bankBaseUrls)
+            task.bankEnv.set(prefixedMap(props, "image.bank.env.", extension.bankEnv))
             task.licenseCommercialUse.set(options.commercialUse)
             task.licenseAttributionAllowed.set(options.attributionAllowed)
             task.licenseAttributionRequired.set(options.attributionRequired)
@@ -449,6 +509,7 @@ public class ImagePlugin : Plugin<Project> {
             task.providerOrder.set(inputs.providerOrder)
             task.providerModels.set(extension.providerModels)
             task.providerBaseUrls.set(extension.providerBaseUrls)
+            task.providerEnv.set(prefixedMap(props, "image.provider.env.", extension.providerEnv))
             task.allowPaid.set(inputs.allowPaid)
             task.httpTimeoutSeconds.set(inputs.timeoutSeconds)
             task.dailyImageBudget.set(inputs.dailyBudget)

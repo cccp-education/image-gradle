@@ -236,3 +236,17 @@ VERTS) ; CI `52468078320`.
 * Gates statiques VERTS : compiles ×3, ktlint, detekt, validatePlugins,
   checkKotlinAbi, verifyNoDeprecatedBuildScripts ; ABI régénérée.
 * Couverture CI attendue après push (aucun commit/publication en S-027).
+
+== Session 028 — IMG-11 partiel (env + pagination/langue/résolution banques)
+
+* Tests ajoutés (aucun test local exécuté, Local = Build) :
+  - `ImageProviderResolverTest` : `providerEnv` overrides.
+  - `ImageBankAdaptersTest` : `page`/`language` propagés.
+  - `ImageBankDomainTest` : validation `page`/`minWidth`/`minHeight` + filtre.
+  - `SourceImageTaskTest` : options de recherche + `bankEnv`.
+  - `UnsplashImageBankTest` : `page`.
+  - `GenerateImageTaskTest`/`GenerateImagesTaskTest` : `providerEnv`.
+* Gates statiques VERTS : compiles ×3, ktlint, detekt, validatePlugins,
+  checkKotlinAbi, verifyNoDeprecatedBuildScripts, verifyWorkspaceBomPin,
+  verifyCentralPortalCentralized, verifyNoGuardDuplication ; ABI régénérée.
+* Couverture CI attendue après push (aucun commit/publication en S-028).

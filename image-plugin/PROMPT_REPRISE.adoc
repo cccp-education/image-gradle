@@ -1,46 +1,45 @@
-= PROMPT_REPRISE — image-gradle — Session 027 (close) → 028
-:session: 027
+= PROMPT_REPRISE — image-gradle — Session 028 (close) → 029
+:session: 028
 :date: 2027-01-02
-:etat: ✅ S-027 — IMG-11 partiel (batch generateImages/plan/manifest) ; gates locales VERTES ; aucun commit/push/publication
+:etat: ✅ S-028 — IMG-11 partiel (env providers/banques + pagination/langue/min dimensions) ; gates locales VERTES ; aucun commit/push/publication
 :epic_actif: aucun
 :epic_suivant: instruction pilote — IMG-10/11/12/13/14/15 (roadmap v2) ou Q1→Q7 (release 0.0.3, adoption `sourceImage`)
 
-== Session 027 — IMG-11 partiel (2027-01-02)
+== Session 028 — IMG-11 partiel (2027-01-02)
 
-* `ImagePlan`/`ImagePlanEntry` (plan JSON validé), `ImageSpecs` (parseurs
-  partagés), `ImageProvenance` (sidecar factorisé).
-* `GenerateImagesTask` (`generateImages`) : plan JSON, outputDir, manifeste,
-  `force`/skip, budget partagé persisté, provenance par entrée, manifeste JSON
-  (`generated`/`skipped`/`entries[]`).
-* `ImageExtension.planFile`/`planForce` + CLI `-Pimage.plan.file/force/manifest`.
-* Tests `ImagePlanTest` (5) + `GenerateImagesTaskTest` (3) ; ABI régénérée ;
-  gates locales VERTES (compiles ×3, ktlint, detekt, validatePlugins,
-  checkKotlinAbi, verifyNoDeprecatedBuildScripts) ; aucun test local, aucun
-  commit/push/publication/bump/tag ; surface **OUI** → candidat train 0.0.3.
-  Rapport `.agents/sessions/027-img11-batch-plan-manifest.adoc`.
+* `ImageExtension` : `providerEnv`, `bankEnv`, `sourcePage`, `sourceLanguage`,
+  `sourceMinWidth`, `sourceMinHeight` (+ CLI) ; `withEnvOverrides` providers/
+  banques ; `ImageSourceQuery` étendu (`page`/`minWidth`/`minHeight`).
+* `ImageSourcer` filtre la résolution ; Openverse/Wikimedia/Unsplash/Pexels/
+  Pixabay propagent page/langue ; `SourceImageTask`/`GenerateImageTask`/
+  `GenerateImagesTask` câblés ; hash source incluant les options.
+* Tests ajoutés ; ABI régénérée ; gates locales VERTES (compiles ×3, ktlint,
+  detekt, validatePlugins, checkKotlinAbi, gardes workspace) ; aucun test local,
+  aucun commit/push/publication/bump/tag ; surface **OUI** → candidat train
+  0.0.3. Rapport `.agents/sessions/028-img11-env-search.adoc`.
 
 == Sessions précédentes
 
+* **S-027** — IMG-11 partiel : batch `generateImages` (plan JSON, manifeste,
+  skip/force, budget partagé, provenance).
 * **S-026** — IMG-10 partiel : `AttributionSidecar`, `verifyImageAttribution`,
   provenance `synthetic=true`.
 * **S-025** — IMG-14 partiel : budget persistant, `ImageCostTier`, provenance
   enrichie (`attempts[]`, `budgetUsed/Remaining`).
 * **S-024** — IMG-11/IMG-15 partiels : config providers/banques, `allowPaid`,
   licence DSL/CLI, schéma http/https, `filetype:bitmap`, FT stubs HTTP.
-* **S-023** — Revue + cadrage v2 (`.agents/CADRAGE_IMG_V2.adoc`) + IMG-9
-  hardening (WebP retiré, alpha, `ImageInspector`, provenance/D14, transport
-  banques, licences ND, sidecars `@OutputFile`).
+* **S-023** — Revue + cadrage v2 (`.agents/CADRAGE_IMG_V2.adoc`) + IMG-9.
 * **S-018** — GBL-015 décisions consolidées.
 * **S-014/S-016** — IMG-7 banques libres + IMG-8 Unsplash conforme.
 * **S-011/S-012** — IMG-6 publication `0.0.2` + MEMPHIS `0.0.269`.
 
-== Prochaine mission (session 028)
+== Prochaine mission (session 029)
 
 Tous les EPICs IMG-0→IMG-9 et CNV-21-4 sont TERMINÉS. En attente pilote :
-1. **IMG-10** — reste : propagation sidecar (bakery/slider/document/capsule),
-   matrice ToS, politique licences images générées, gate cross-borough.
-2. **IMG-11** — reste : DSL imbriqué/env names, API/BuildService,
-   pagination/langue/résolution min.
+1. **IMG-10** — reste : propagation sidecar (bakery pilote fait S-374, à
+   généraliser slider/document/capsule), matrice ToS, politique licences
+   images générées, gate cross-borough.
+2. **IMG-11** — reste : DSL imbriqué, API/BuildService.
 3. **IMG-12** — renderer/gabarits déterministes + marque + presets plateformes.
 4. **IMG-13** — split DAG N0/N1/N2 (décision pilote).
 5. **IMG-14** — reste : rate limit/disjoncteur, rapport dédié multi-builds.
@@ -54,5 +53,5 @@ Tous les EPICs IMG-0→IMG-9 et CNV-21-4 sont TERMINÉS. En attente pilote :
 - Architecture 0124 ; Apache 2.0 ; English only dans le code/tests/Gherkin.
 - Local = Build, Tests = CI ; zéro secret (clés providers/banques par env).
 - GBL-022 D22.7 : aucune publication/bump/tag sans instruction explicite pilote.
-- Surface consommateur modifiée depuis 0.0.2 (S-014/S-016 + S-023→S-027) :
+- Surface consommateur modifiée depuis 0.0.2 (S-014/S-016 + S-023→S-028) :
   **oui** → candidat train `0.0.3`, non exécuté.

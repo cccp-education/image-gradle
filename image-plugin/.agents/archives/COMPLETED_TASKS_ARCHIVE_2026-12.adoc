@@ -153,3 +153,10 @@ rapport `.agents/sessions/026-img10-attribution-compliance.adoc`.
 manifeste, skip/force, budget partagé, provenance), extension/CLI. Gates locales
 VERTES ; candidat train 0.0.3 ; rapport
 `.agents/sessions/027-img11-batch-plan-manifest.adoc`.
+
+== IMG-11 partiel — env providers/banques + pagination/langue/résolution (S-028, 2027-01-02)
+
+`providerEnv`/`bankEnv`, `sourcePage`/`sourceLanguage`/`sourceMinWidth`/
+`sourceMinHeight`, propagation banques, filtre résolution, tests, ABI. Gates
+locales VERTES ; candidat train 0.0.3 ; rapport
+`.agents/sessions/028-img11-env-search.adoc`.

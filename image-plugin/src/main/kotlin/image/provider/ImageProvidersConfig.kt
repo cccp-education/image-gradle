@@ -32,3 +32,23 @@ public data class ImageProvidersConfig(
     public val downloadMaxAttempts: Int = 3,
     public val downloadBackoffMillis: Long = 250L,
 )
+
+internal const val PROVIDER_ENV_HUGGINGFACE: String = "huggingface"
+internal const val PROVIDER_ENV_QWEN: String = "qwen-image"
+internal const val PROVIDER_ENV_CLOUDFLARE_TOKEN: String = "cloudflare-flux"
+internal const val PROVIDER_ENV_CLOUDFLARE_ACCOUNT: String = "cloudflare-flux-account"
+internal const val PROVIDER_ENV_GEMINI: String = "gemini"
+internal const val PROVIDER_ENV_FAL: String = "fal"
+
+internal fun ImageProvidersConfig.withEnvOverrides(overrides: Map<String, String>): ImageProvidersConfig {
+    val normalized = overrides.mapValues { it.value.trim() }.filterValues { it.isNotBlank() }
+    if (normalized.isEmpty()) return this
+    return copy(
+        huggingFaceTokenEnv = normalized[PROVIDER_ENV_HUGGINGFACE] ?: huggingFaceTokenEnv,
+        qwenApiKeyEnv = normalized[PROVIDER_ENV_QWEN] ?: qwenApiKeyEnv,
+        cloudflareTokenEnv = normalized[PROVIDER_ENV_CLOUDFLARE_TOKEN] ?: cloudflareTokenEnv,
+        cloudflareAccountIdEnv = normalized[PROVIDER_ENV_CLOUDFLARE_ACCOUNT] ?: cloudflareAccountIdEnv,
+        geminiApiKeyEnv = normalized[PROVIDER_ENV_GEMINI] ?: geminiApiKeyEnv,
+        falApiKeyEnv = normalized[PROVIDER_ENV_FAL] ?: falApiKeyEnv,
+    )
+}

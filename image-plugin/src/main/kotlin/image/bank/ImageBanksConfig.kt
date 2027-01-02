@@ -28,3 +28,17 @@ public data class ImageBanksConfig(
         require(retryBaseDelayMillis >= 0) { "retryBaseDelayMillis must not be negative: $retryBaseDelayMillis" }
     }
 }
+
+internal const val BANK_ENV_UNSPLASH: String = "unsplash"
+internal const val BANK_ENV_PEXELS: String = "pexels"
+internal const val BANK_ENV_PIXABAY: String = "pixabay"
+
+internal fun ImageBanksConfig.withEnvOverrides(overrides: Map<String, String>): ImageBanksConfig {
+    val normalized = overrides.mapValues { it.value.trim() }.filterValues { it.isNotBlank() }
+    if (normalized.isEmpty()) return this
+    return copy(
+        unsplashAccessKeyEnv = normalized[BANK_ENV_UNSPLASH] ?: unsplashAccessKeyEnv,
+        pexelsApiKeyEnv = normalized[BANK_ENV_PEXELS] ?: pexelsApiKeyEnv,
+        pixabayApiKeyEnv = normalized[BANK_ENV_PIXABAY] ?: pixabayApiKeyEnv,
+    )
+}

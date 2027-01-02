@@ -25,6 +25,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added optional provenance/attribution CLI paths and removed the unused
   `kotlin-gradle-plugin` implementation dependency.
 
+### Added (IMG-11 partial, session 028)
+
+- Provider/bank credential env overrides via `image { providerEnv; bankEnv }`
+  and CLI `-Pimage.provider.env.<id>=<ENV>` / `-Pimage.bank.env.<id>=<ENV>`.
+- Source search options: `sourcePage`, `sourceLanguage`, `sourceMinWidth`,
+  `sourceMinHeight` (+ CLI `-Pimage.source.page/language/minWidth/minHeight`);
+  banks propagate page/language, `ImageSourcer` filters minimum resolution
+  (defaults preserve behavior), source output hash includes the new options.
+
 ### Added (IMG-11 partial, session 027)
 
 - Batch generation task `generateImages` from a JSON plan

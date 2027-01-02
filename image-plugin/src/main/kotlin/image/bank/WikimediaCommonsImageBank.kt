@@ -14,10 +14,11 @@ public class WikimediaCommonsImageBank(
     private val transport = ImageBankHttp(http, retryMaxAttempts, retryBaseDelayMillis, sleeper)
 
     override fun search(query: ImageSourceQuery): List<StockImageCandidate> {
+        val offset = (query.page - 1) * query.limit
         val url =
             "$baseUrl/w/api.php?action=query&format=json&generator=search" +
                 "&gsrsearch=${encodeQuery("${query.text} filetype:bitmap")}&gsrnamespace=6" +
-                "&gsrlimit=${query.limit}&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata"
+                "&gsrlimit=${query.limit}&gsroffset=$offset&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata"
         val response = transport.get(url, mapOf("Accept" to "application/json"), id)
         val root = parseBankJson(response.body, id)
         val pages = root.obj("query")?.obj("pages") ?: return emptyList()

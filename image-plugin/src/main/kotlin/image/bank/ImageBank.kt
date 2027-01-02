@@ -12,10 +12,16 @@ public data class ImageSourceQuery(
     public val purpose: ImagePurpose = ImagePurpose.OG_CARD,
     public val language: String? = null,
     public val limit: Int = 10,
+    public val page: Int = 1,
+    public val minWidth: Int = 0,
+    public val minHeight: Int = 0,
 ) {
     init {
         require(text.isNotBlank()) { "text must not be blank" }
         require(limit > 0) { "limit must be positive: $limit" }
+        require(page > 0) { "page must be positive: $page" }
+        require(minWidth >= 0) { "minWidth must not be negative: $minWidth" }
+        require(minHeight >= 0) { "minHeight must not be negative: $minHeight" }
     }
 }
 

@@ -142,6 +142,27 @@ class GenerateImageTaskTest {
     }
 
     @Test
+    fun `provider environment variable name can be overridden through the DSL`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.prompt.set("a red fox")
+        extension.provider.set("huggingface")
+        extension.providerEnv.set(mapOf("huggingface" to "MY_HF_TOKEN"))
+        val task = project.tasks.getByName("generateImage") as GenerateImageTask
+        val output = File(project.projectDir, "build/images/hf-env.png")
+        task.output.set(output)
+        val http = FakeImageHttp()
+        http.enqueue(imageResponse(pngBytes(1024, 1024), "image/png"))
+        task.http = http
+        task.env = { key -> if (key == "MY_HF_TOKEN") "token-1" else null }
+
+        task.generate()
+
+        assertTrue(output.exists())
+        assertEquals("Bearer token-1", http.requests.single().headers["Authorization"])
+    }
+
+    @Test
     fun `a provider image with a mismatched size and format is normalized`() {
         val project = project()
         val extension = project.extensions.getByType(ImageExtension::class.java)

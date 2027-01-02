@@ -16,8 +16,11 @@ public class PixabayImageBank(
 
     override fun search(query: ImageSourceQuery): List<StockImageCandidate> {
         val url =
-            "$baseUrl/api/?key=${encodeQuery(apiKey)}&q=${encodeQuery(query.text)}" +
-                "&image_type=photo&per_page=${query.limit}"
+            buildString {
+                append("$baseUrl/api/?key=${encodeQuery(apiKey)}&q=${encodeQuery(query.text)}")
+                append("&image_type=photo&per_page=${query.limit}&page=${query.page}")
+                query.language?.takeIf { it.isNotBlank() }?.let { append("&lang=${encodeQuery(it)}") }
+            }
         val response = transport.get(url, mapOf("Accept" to "application/json"), id)
         val root = parseBankJson(response.body, id)
         return root.array("hits").mapNotNull { element ->

@@ -1,7 +1,7 @@
 = Cadrage image-gradle v2 — durcissement, vision et roadmap
-:session: 027
+:session: 028
 :date: 2027-01-02
-:statut: 🟢 DÉCISIONS ACTÉES (S-023) — IMG-9 ✅ ; IMG-10/11/14/15 🟡 partiels S-024→S-027 ; IMG-12/13 planifiés
+:statut: 🟢 DÉCISIONS ACTÉES (S-023) — IMG-9 ✅ ; IMG-10/11/14/15 🟡 partiels S-024→S-028 ; IMG-12/13 planifiés
 :toc: left
 :toclevels: 3
 :icons: font
@@ -199,10 +199,11 @@ U1→U7, Q1→Q7) sans le remplacer.
   baseUrl, env, timeout, retry), tâche batch/plan (`scope`, `maxPerRun`,
   manifeste), API/BuildService réutilisable, `force`/`skip`, pagination/
   langue/résolution min banques.
-| 🟡 PARTIEL (S-024/S-027 : config providers/banques, `allowPaid`, timeout/
-  retry, licence DSL/CLI, FT stubs HTTP, `generateImages` batch plan JSON +
-  manifeste + skip/provenance/budget partagé ✅ ; reste DSL imbriqué/env names,
-  BuildService, pagination/langue/résolution min)
+| 🟡 PARTIEL (S-024/S-027/S-028 : config providers/banques, `allowPaid`,
+  timeout/retry, licence DSL/CLI, FT stubs HTTP, `generateImages` batch plan
+  JSON + manifeste + skip/provenance/budget partagé, `providerEnv`/`bankEnv`,
+  pagination/langue/minWidth/minHeight banques ✅ ; reste DSL imbriqué,
+  BuildService)
 
 | IMG-12
 | **Renderer & marque** — `ImageRenderer`/templates déterministes (titre,
@@ -300,6 +301,17 @@ U1→U7, Q1→Q7) sans le remplacer.
   provenance par entrée, manifeste JSON ; `ImageExtension.planFile`/`planForce`
   + CLI ; tests `ImagePlanTest` (5) + `GenerateImagesTaskTest` (3). ABI
   régénérée ; gates locales VERTES.
+
+== 5sexies. Avancement S-028
+
+* **IMG-11 (partiel)** : `ImageExtension.providerEnv`/`bankEnv` +
+  `sourcePage`/`sourceLanguage`/`sourceMinWidth`/`sourceMinHeight` (+ CLI) ;
+  `withEnvOverrides` providers/banques ; `ImageSourceQuery` étendu
+  (page/minWidth/minHeight) ; propagation `page`/`language` dans Openverse/
+  Wikimedia/Unsplash/Pexels/Pixabay ; filtrage résolution dans `ImageSourcer` ;
+  `SourceImageTask`/`GenerateImageTask`/`GenerateImagesTask` câblés ; hash
+  source incluant les options ; tests ajoutés ; ABI régénérée ; gates locales
+  VERTES.
 
 == 6. Références
 

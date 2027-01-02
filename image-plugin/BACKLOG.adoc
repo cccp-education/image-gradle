@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2027-01-02 (S-027 — IMG-11 partiel batch generateImages/plan/manifeste ; IMG-9 ✅ ; Q1→Q7 ⏳)
+:last_update: 2027-01-02 (S-028 — IMG-11 partiel env providers/banques + pagination/langue/min dimensions ; IMG-9 ✅ ; Q1→Q7 ⏳)
 
 == EPICs
 
@@ -127,10 +127,10 @@
   baseUrl, env, timeout, retry), tâche batch/plan (`scope`, `maxPerRun`,
   manifeste), API/BuildService, `force`/`skip`, pagination/langue/résolution min
 | 8
-| 🟡 PARTIEL (S-024/S-027) — config providers/banques + `allowPaid` +
-  licence DSL/CLI + FT stubs HTTP ✅ ; `generateImages` batch plan JSON +
-  manifeste + skip/provenance/budget partagé ✅ ; reste DSL imbriqué/env names,
-  BuildService, pagination/langue/résolution min
+| 🟡 PARTIEL (S-024/S-027/S-028) — config providers/banques + `allowPaid` +
+  licence DSL/CLI + FT stubs HTTP + `generateImages` batch/plan/manifeste +
+  `providerEnv`/`bankEnv` + pagination/langue/minWidth/minHeight ✅ ; reste DSL
+  imbriqué, BuildService
 
 | IMG-12
 | **Renderer & marque** — gabarits déterministes (titre, typo, brand tokens,
@@ -383,6 +383,20 @@ d'instruction pilote explicite :
 
 * `includeBuild` conditionnel ; `hygiene` (`actionsPinned`/`changelog`/`evals`) + fix ktlint ; `CHANGELOG.md` racine ; action `checkout-conventions-source` ; `test.yml` SHA-pinned + checkout conventions ; `.gitignore` `.deps`.
 * **CI `52878830849` verte** ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`.
+
+== ✅ S-028 — IMG-11 partiel : env providers/banques + pagination/langue/résolution banques (2027-01-02)
+
+* `ImageExtension` : `providerEnv`/`bankEnv` + `sourcePage`/`sourceLanguage`/
+  `sourceMinWidth`/`sourceMinHeight` (CLI `image.provider.env.*`,
+  `image.bank.env.*`, `image.source.page/language/minWidth/minHeight`).
+* `withEnvOverrides` providers/banques ; `ImageSourceQuery` étendu
+  (`page`/`minWidth`/`minHeight`) ; `ImageSourcer` filtre la résolution ;
+  `Openverse/Wikimedia/Unsplash/Pexels/Pixabay` propagent page/langue ;
+  `SourceImageTask`/`GenerateImageTask`/`GenerateImagesTask` câblés ; hash
+  source incluant les options ; tests ajoutés ; ABI régénérée ; gates locales
+  VERTES ; aucun test local, aucun commit/push/publication/bump/tag ; surface
+  consommateur **OUI** → candidat train 0.0.3. Rapport
+  `.agents/sessions/028-img11-env-search.adoc`.
 
 == ✅ S-027 — IMG-11 partiel : batch `generateImages` (plan JSON + manifeste + skip) (2027-01-02)
 

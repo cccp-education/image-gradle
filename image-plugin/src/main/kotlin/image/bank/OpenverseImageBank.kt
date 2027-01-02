@@ -15,8 +15,13 @@ public class OpenverseImageBank(
 
     override fun search(query: ImageSourceQuery): List<StockImageCandidate> {
         val url =
-            "$baseUrl/v1/images/?q=${encodeQuery(query.text)}&page_size=${query.limit}" +
-                "&license_type=commercial"
+            buildString {
+                append("$baseUrl/v1/images/?q=${encodeQuery(query.text)}")
+                append("&page_size=${query.limit}")
+                append("&page=${query.page}")
+                append("&license_type=commercial")
+                query.language?.takeIf { it.isNotBlank() }?.let { append("&language=${encodeQuery(it)}") }
+            }
         val response = transport.get(url, mapOf("Accept" to "application/json"), id)
         val root = parseBankJson(response.body, id)
         return root.array("results").mapNotNull { element ->

@@ -359,3 +359,15 @@ force/skip, budget partagé persisté, provenance par entrée ; `ImageExtension`
 `GenerateImagesTaskTest` (3). ABI régénérée ; gates locales VERTES ; aucun test
 local ; aucun commit/push/publication/bump/tag ; surface consommateur **OUI** →
 candidat train 0.0.3. Rapport `.agents/sessions/027-img11-batch-plan-manifest.adoc`.
+
+== Session 028 — IMG-11 partiel : env providers/banques + pagination/langue/résolution des banques (2027-01-02)
+
+`ImageExtension` (`providerEnv`, `bankEnv`, `sourcePage`, `sourceLanguage`,
+`sourceMinWidth`, `sourceMinHeight` + CLI), `withEnvOverrides` providers/banques,
+`ImageSourceQuery` étendu (`page`/`minWidth`/`minHeight`), `ImageSourcer` filtre
+la résolution, propagation page/langue dans Openverse/Wikimedia/Unsplash/Pexels/
+Pixabay, `SourceImageTask`/`GenerateImageTask`/`GenerateImagesTask` câblés, hash
+source incluant les options. Tests ajoutés ; ABI régénérée ; gates locales
+VERTES ; aucun test local ; aucun commit/push/publication/bump/tag ; surface
+consommateur **OUI** → candidat train 0.0.3. Rapport
+`.agents/sessions/028-img11-env-search.adoc`.
