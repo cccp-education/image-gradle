@@ -1,6 +1,7 @@
 package image
 
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 
 /** Configuration for the Image plugin. */
@@ -14,7 +15,7 @@ public interface ImageExtension {
     /** Purpose name (`ARTICLE`, `OG_CARD`, `THUMBNAIL`). */
     public val purpose: Property<String>
 
-    /** Output format name (`PNG`, `JPEG`, `WEBP`). */
+    /** Output format name (`PNG`, `JPEG`). */
     public val format: Property<String>
 
     /** Provider id or `auto` (free-first order). */
@@ -34,6 +35,48 @@ public interface ImageExtension {
 
     /** Daily generation budget consumed per provider attempt. */
     public val dailyImageBudget: Property<Int>
+
+    /** Optional persistent daily budget state file (default `<outputDir>/image-budget.json`). */
+    public val budgetFile: Property<String>
+
+    /** JSON batch plan file used by `generateImages` (default `build/images/plan.json`). */
+    public val planFile: Property<String>
+
+    /** Whether `generateImages` regenerates outputs that already exist. */
+    public val planForce: Property<Boolean>
+
+    /** Provider model overrides keyed by provider id (e.g. `pollinations` -> `flux`). */
+    public val providerModels: MapProperty<String, String>
+
+    /** Provider base URL overrides keyed by provider id (testing / self-hosted proxies). */
+    public val providerBaseUrls: MapProperty<String, String>
+
+    /** Bank base URL overrides keyed by bank id (testing / mirrors). */
+    public val bankBaseUrls: MapProperty<String, String>
+
+    /** Whether paid providers (fal.ai) may be auto-selected when their key is present. */
+    public val allowPaid: Property<Boolean>
+
+    /** HTTP timeout in seconds for provider and bank calls. */
+    public val httpTimeoutSeconds: Property<Int>
+
+    /** Maximum attempts for bounded retries (downloads and bank requests). */
+    public val retryMaxAttempts: Property<Int>
+
+    /** Base delay in milliseconds between bounded retries. */
+    public val retryBaseDelayMillis: Property<Long>
+
+    /** Sourcing licence policy: allow commercial use. */
+    public val sourceCommercialUse: Property<Boolean>
+
+    /** Sourcing licence policy: allow licences that require attribution. */
+    public val sourceAttributionAllowed: Property<Boolean>
+
+    /** Sourcing licence policy: require attribution even when the licence does not. */
+    public val sourceAttributionRequired: Property<Boolean>
+
+    /** Sourcing licence policy: accept NoDerivatives licences (rejected by default). */
+    public val sourceAllowNoDerivatives: Property<Boolean>
 
     /** Search text used by the `sourceImage` task (Creative Commons / royalty-free banks). */
     public val sourceQuery: Property<String>

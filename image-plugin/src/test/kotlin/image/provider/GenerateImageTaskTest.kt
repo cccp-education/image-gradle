@@ -113,6 +113,35 @@ class GenerateImageTaskTest {
     }
 
     @Test
+    fun `generateImage writes a provenance sidecar with the resolved provider and cache key`() {
+        val project = project()
+        val extension = project.extensions.getByType(ImageExtension::class.java)
+        extension.prompt.set("a red fox")
+        val task = project.tasks.getByName("generateImage") as GenerateImageTask
+        val output = File(project.projectDir, "build/images/prov.png")
+        val provenance = File(project.projectDir, "build/images/prov.provenance.json")
+        task.output.set(output)
+        task.provenanceFile.set(provenance)
+        val http = FakeImageHttp()
+        http.enqueue(imageResponse(pngBytes(1024, 1024), "image/png"))
+        task.http = http
+        task.env = { null }
+
+        task.generate()
+
+        assertTrue(provenance.exists())
+        val json = provenance.readText()
+        assertTrue(json.contains("pollinations"))
+        assertTrue(json.contains("flux"))
+        assertTrue(json.contains("cacheKey"))
+        assertTrue(json.contains("ARTICLE"))
+        assertTrue(json.contains("1024"))
+        assertTrue(json.contains("costTier"))
+        assertTrue(json.contains("attempts"))
+        assertTrue(json.contains("budgetUsed"))
+    }
+
+    @Test
     fun `a provider image with a mismatched size and format is normalized`() {
         val project = project()
         val extension = project.extensions.getByType(ImageExtension::class.java)

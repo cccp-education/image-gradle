@@ -64,7 +64,7 @@ private data class GeminiInline(
 
 public class GeminiImageProvider(
     private val keys: ProviderKeyPool,
-    private val model: String = "gemini-2.5-flash-image",
+    public override val model: String = "gemini-2.5-flash-image",
     private val http: ImageHttp,
     private val baseUrl: String = "https://generativelanguage.googleapis.com/v1beta",
 ) : ImageProvider {
@@ -74,7 +74,7 @@ public class GeminiImageProvider(
         val key = requireKey()
         val response = post(request, key)
         val encoded = requireImage(decode(response))
-        return ImageAsset(request.format, request.dimensions, decodeBase64(encoded), id, request.prompt)
+        return providerAsset(request, decodeBase64(encoded), id)
     }
 
     private fun requireKey(): String = keys.next() ?: throw ImageGenerationException("gemini missing credentials")

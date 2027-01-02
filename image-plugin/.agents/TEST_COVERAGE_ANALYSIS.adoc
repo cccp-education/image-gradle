@@ -172,3 +172,67 @@ VERTS) ; CI `52468078320`.
   `compileFunctionalTestKotlin`, `ktlintCheck`, `validatePlugins`,
   `checkKotlinAbi` VERTS. Preuve = CI manuelle `test.yml` run `52469913735`
   **SUCCESS** (commit `7292690`).
+
+== Session 023 — IMG-9 hardening v2
+
+* Tests mis à jour/ajoutés (aucun test local exécuté, Local = Build) :
+  - `ImageFormatTest` : WEBP retiré (MIME/extension non supportés → `null`).
+  - `ImageRasterDeriverTest` : test « unsupported WEBP » retiré ; **nouveau**
+    test « preserves transparency when deriving a PNG » (ARGB, alpha 0).
+  - `ImageBankDomainTest` : `CC_BY_ND` refusé par défaut +
+    `allowNoDerivatives = true` l'autorise.
+  - `ImageBankHttpTest` : **2 nouveaux** tests retry `IOException` (succès après
+    1 échec, échec après épuisement → `ImageBankException` « network error »).
+  - `GenerateImageTaskTest` : **nouveau** test provenance sidecar (provider,
+    model, cacheKey, purpose, dimensions).
+* ABI régénérée (`api/image-plugin.api`, `updateKotlinAbi`) ; `checkKotlinAbi`,
+  `ktlintCheck`, `detekt`, `validatePlugins`, compiles ×3 VERTS.
+* Couverture CI attendue après push (aucun commit/publication en S-023).
+
+
+== Session 024 — IMG-11/IMG-15 partiels (configuration + FT stubs)
+
+* Tests ajoutés (aucun test local exécuté, Local = Build) :
+  - `ImageProviderResolverTest` : `allowPaid=false` exclut fal (ordre free-first
+    sans fal) ; override de modèle (`providerModels`) appliqué.
+  - `GenerateImageFunctionalTest` : **nouveau** TestKit à stub HTTP local —
+    `generateImage` via `providerBaseUrls` (pollinations local), sortie PNG +
+    sidecar provenance.
+  - `SourceImageFunctionalTest` (**nouveau fichier**) : TestKit à stub HTTP local
+    — `sourceImage` via `bankBaseUrls` (openverse local), sortie PNG 1200×630 +
+    sidecar attribution.
+* Gates statiques VERTS : compiles ×3, ktlint, detekt, validatePlugins,
+  checkKotlinAbi, verifyNoDeprecatedBuildScripts ; ABI régénérée.
+* Couverture CI attendue après push (aucun commit/publication en S-024).
+
+== Session 025 — IMG-14 partiel (budget persistant + rapport)
+
+* Tests ajoutés (aucun test local exécuté, Local = Build) :
+  - `ImageBudgetStoreTest` : persistance même jour (2 instances), reset au
+    changement de date, fichier corrompu → 0.
+  - `GenerateImageTaskTest` : assertions provenance étendues (`costTier`,
+    `attempts`, `budgetUsed`).
+* Gates statiques VERTS : compiles ×3, ktlint, detekt, validatePlugins,
+  checkKotlinAbi, verifyNoDeprecatedBuildScripts ; ABI régénérée.
+* Couverture CI attendue après push (aucun commit/publication en S-025).
+
+== Session 026 — IMG-10 partiel (conformité attribution)
+
+* Tests ajoutés (aucun test local exécuté, Local = Build) :
+  - `VerifyImageAttributionTaskTest` (6) : enregistrement tâche, round-trip
+    `AttributionSidecar`, audit valide, auteur manquant, sidecar orphelin,
+    JSON invalide.
+* Gates statiques VERTS : compiles ×3, ktlint, detekt, validatePlugins,
+  checkKotlinAbi, verifyNoDeprecatedBuildScripts ; ABI régénérée.
+* Couverture CI attendue après push (aucun commit/publication en S-026).
+
+== Session 027 — IMG-11 partiel (batch generateImages)
+
+* Tests ajoutés (aucun test local exécuté, Local = Build) :
+  - `ImagePlanTest` (5) : parse valide + défauts, ids dupliqués, ids non sûrs,
+    width sans height / plan vide, JSON invalide.
+  - `GenerateImagesTaskTest` (3) : enregistrement + défauts extension,
+    génération 2 entrées + provenance + skip du 2ᵉ run sans HTTP, plan invalide.
+* Gates statiques VERTS : compiles ×3, ktlint, detekt, validatePlugins,
+  checkKotlinAbi, verifyNoDeprecatedBuildScripts ; ABI régénérée.
+* Couverture CI attendue après push (aucun commit/publication en S-027).

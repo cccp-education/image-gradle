@@ -1,7 +1,6 @@
 package image.bank
 
-import image.provider.HttpStatus
-import image.provider.ImageHttp
+import image.provider.ImageHttpResponse
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -38,17 +37,32 @@ internal fun parseBankJson(
         .getOrNull()
         ?: throw ImageBankException("$bank returned invalid JSON")
 
-internal fun downloadImage(
-    http: ImageHttp,
-    url: String,
+internal fun verifiedImageBytes(
+    response: ImageHttpResponse,
     bank: String,
+    maxBytes: Long = DEFAULT_MAX_DOWNLOAD_BYTES,
 ): ByteArray {
-    val response = http.get(url)
-    if (!HttpStatus.isSuccess(response.status)) {
-        throw ImageBankException("$bank download HTTP ${response.status}")
+    val contentType = response.contentType
+    val isImage =
+        contentType.startsWith("image/", ignoreCase = true) ||
+            contentType.startsWith("application/octet-stream", ignoreCase = true)
+    if (!isImage) throw ImageBankException("$bank download returned a non-image response")
+    if (response.body.size.toLong() > maxBytes) {
+        throw ImageBankException("$bank download exceeds max size ($maxBytes bytes)")
     }
     return response.body
 }
+
+internal fun downloadImage(
+    transport: ImageBankHttp,
+    url: String,
+    bank: String,
+): ByteArray = verifiedImageBytes(transport.get(url, emptyMap(), bank), bank)
+
+internal fun ImageBankHttp.downloadCandidate(
+    candidate: StockImageCandidate,
+    bank: String,
+): ByteArray = downloadImage(this, candidate.downloadUrl, bank)
 
 internal fun stripHtml(value: String): String =
     value

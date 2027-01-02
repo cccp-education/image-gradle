@@ -1,5 +1,5 @@
 = BACKLOG — image-gradle
-:last_update: 2026-12-30 (S-018 — GBL-015 décisions consolidées ✅ : registre unique + questions ouvertes Q1→Q7 ⏳)
+:last_update: 2027-01-02 (S-027 — IMG-11 partiel batch generateImages/plan/manifeste ; IMG-9 ✅ ; Q1→Q7 ⏳)
 
 == EPICs
 
@@ -101,6 +101,68 @@
 | 1
 | ✅ TERMINÉ (S-018) — `.agents/CADRAGE_GBL_015_DECISIONS.adoc` ;
   documentaire pur ; Q1→Q7 ⏳ EN ATTENTE PILOTE
+
+| IMG-9
+| **Hardening v2** (revue S-023, D-V2-001→008) : WebP retiré, alpha préservé,
+  inspection réelle (`ImageInspector`), provenance + cacheKey D14, Content-Type
+  fal unique, transport banques uniforme (retry 429/5xx + `IOException`,
+  content-type, plafond 25 Mo), licences ND refusées + policy par banque,
+  sidecars `provenanceFile`/`attributionFile` `@OutputFile`, dépendance
+  `kotlin-gradle-plugin` retirée, docs/ABI/tests alignés
+| 5
+| ✅ TERMINÉ (S-023) — gates locales VERTES ; aucun commit/push/publication ;
+  rapport `.agents/sessions/023-img-v2-hardening.adoc`
+
+| IMG-10
+| **Conformité publication** — gate « aucune image publiée sans attribution »
+  (propagation sidecar bakery/slider/document/capsule), matrice licences/ToS
+  par banque, licence des images générées, marquage contenu synthétique
+| 5
+| 🟡 PARTIEL (S-026) — `AttributionSidecar` + `verifyImageAttribution` +
+  `synthetic=true` ✅ ; reste propagation consommateurs, matrice ToS,
+  politique licences générées, gate cross-borough
+
+| IMG-11
+| **Expérience consommateur** — DSL typé/imbriqué + config providers (modèle,
+  baseUrl, env, timeout, retry), tâche batch/plan (`scope`, `maxPerRun`,
+  manifeste), API/BuildService, `force`/`skip`, pagination/langue/résolution min
+| 8
+| 🟡 PARTIEL (S-024/S-027) — config providers/banques + `allowPaid` +
+  licence DSL/CLI + FT stubs HTTP ✅ ; `generateImages` batch plan JSON +
+  manifeste + skip/provenance/budget partagé ✅ ; reste DSL imbriqué/env names,
+  BuildService, pagination/langue/résolution min
+
+| IMG-12
+| **Renderer & marque** — gabarits déterministes (titre, typo, brand tokens,
+  overlays, RTL, offline), convergence Pillow cheroliv.com +
+  `ViralThumbnailBuilder`, presets plateformes (`SLIDE`, `SOCIAL_POST`,
+  `FAVICON`, `BANNER`, `VIDEO_COVER`)
+| 8
+| 🟡 À PLANIFIER
+
+| IMG-13
+| **Split DAG N0/N1/N2** — contrats/domaine purs (`image-contracts`/`image-kernel`)
+  + adaptateurs/tâches N2, suppression du N2→N2 bakery→image, politique semver/ABI
+| 5
+| 🟡 À PLANIFIER (décision pilote)
+
+| IMG-14
+| **Coût, quotas, observabilité** — budget persistant, comptabilité par
+  provider, `allowPaid`, rate limit/disjoncteur, rapport JSON de run
+| 5
+| 🟡 PARTIEL (S-024/S-025) — `allowPaid` ✅, `ImageCostTier`/`costTier` ✅,
+  `ImageBudgetStore`/`FileImageBudgetStore` + `budgetFile` ✅,
+  `GenerationOutcome`/`attempts[]` + provenance enrichie ✅ ; reste rate
+  limit/disjoncteur par provider, rapport dédié multi-builds
+
+| IMG-15
+| **Readiness & sécurité** — matrice dogfooding providers/banques, FT stub HTTP
+  génération + `sourceImage`, allowlist/plafond/timeout réseau, `filetype:bitmap`
+  Wikimedia, politique clés (BYOK/rotation), nettoyage detekt/docs/surface
+| 5
+| 🟡 PARTIEL (S-024) — FT stubs HTTP génération + `sourceImage` ✅, validation
+  schéma http/https ✅, `filetype:bitmap` ✅, plafond 25 Mo ✅ (S-023) ; reste
+  dogfooding réel par provider/banque, allowlist d'hôtes, BYOK/rotation
 |===
 
 == Constat d'ouverture (S-000)
@@ -321,6 +383,87 @@ d'instruction pilote explicite :
 
 * `includeBuild` conditionnel ; `hygiene` (`actionsPinned`/`changelog`/`evals`) + fix ktlint ; `CHANGELOG.md` racine ; action `checkout-conventions-source` ; `test.yml` SHA-pinned + checkout conventions ; `.gitignore` `.deps`.
 * **CI `52878830849` verte** ; aucun bump/publication/tag/train ; surface consommateur **non**. Rapport `.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`.
+
+== ✅ S-027 — IMG-11 partiel : batch `generateImages` (plan JSON + manifeste + skip) (2027-01-02)
+
+* `ImagePlan`/`ImagePlanEntry` (plan JSON validé : ids uniques/sûrs, prompt,
+  width/height, purpose/format/seed), `ImageSpecs` (parseurs partagés),
+  `ImageProvenance` (sidecar factorisé).
+* `GenerateImagesTask` (`generateImages`) : `planFile`/`outputDir`/
+  `manifestFile`/`force`, config providers/budget partagé persisté, skip des
+  sorties existantes, écriture `<id>.<ext>` + `<id>.provenance.json`, manifeste
+  JSON (`generated`/`skipped`/`entries[]`).
+* `ImageExtension.planFile`/`planForce` + CLI `-Pimage.plan.file/force/manifest`.
+* Tests `ImagePlanTest` (5) + `GenerateImagesTaskTest` (3) ; ABI régénérée ;
+  gates locales VERTES ; aucun test local, aucun commit/push/publication/bump/
+  tag ; surface consommateur **OUI** → candidat train 0.0.3. Rapport
+  `.agents/sessions/027-img11-batch-plan-manifest.adoc`.
+
+== ✅ S-026 — IMG-10 partiel : conformité attribution (sidecar + audit + marquage synthétique) (2027-01-02)
+
+* `AttributionSidecar` (`serialize`/`parse`/`validate`), `SourceImageTask`
+  délègue la sérialisation, `VerifyImageAttributionTask` + tâche
+  `verifyImageAttribution` (scan récursif, champs requis + image associée,
+  `-Pimage.verify.dir`, défaut `outputDir`), provenance générée
+  `synthetic=true`. Tests `VerifyImageAttributionTaskTest` (6). ABI régénérée ;
+  gates locales VERTES ; aucun test local, aucun commit/push/publication/bump/
+  tag ; surface consommateur **OUI** → candidat train 0.0.3. Rapport
+  `.agents/sessions/026-img10-attribution-compliance.adoc`.
+
+== ✅ S-025 — IMG-14 partiel : budget persistant, coût/observabilité, rapport de run (2027-01-02)
+
+* `ImageCostTier` (`FREE`/`PAID`) + `ImageProvider.costTier` (fal = `PAID`,
+  défaut `FREE`).
+* `ImageBudgetStore` + `FileImageBudgetStore` (`yyyy-MM-dd=used`, reset au
+  changement de date, corrompu → 0) ; `ImageBudget` accepte store + horloge
+  (API `ImageBudget(limit)` rétrocompatible) ; `GenerateImageTask.budgetFile`
+  (`@OutputFile` optionnel, CLI/DSL, défaut `<outputDir>/image-budget.json`).
+* `ImageGenerator.generateWithOutcome` (`GenerationAttempt` ordonné, fallback
+  budget) ; provenance enrichie (`costTier`, `budgetUsed`, `budgetRemaining`,
+  `attempts[]`) ; `ImageExtension.budgetFile` + câblage plugin.
+* Tests : `ImageBudgetStoreTest` (3), assertions provenance ; ABI régénérée ;
+  gates locales VERTES ; aucun test local, aucun commit/push/publication/bump/tag.
+  Surface consommateur **OUI** → candidat train 0.0.3. Rapport
+  `.agents/sessions/025-img14-budget-report.adoc`.
+
+== ✅ S-024 — IMG-11/IMG-15 partiels : config providers/banques, allowPaid, licence DSL, FT stubs HTTP (2027-01-02)
+
+* `ImageExtension` : `providerModels`, `providerBaseUrls`, `bankBaseUrls`,
+  `allowPaid` (défaut false côté plugin), `httpTimeoutSeconds`,
+  `retryMaxAttempts`, `retryBaseDelayMillis`, `sourceCommercialUse`,
+  `sourceAttributionAllowed`, `sourceAttributionRequired`,
+  `sourceAllowNoDerivatives` ; CLI `-Pimage.allowPaid`,
+  `-Pimage.httpTimeoutSeconds`, `-Pimage.retryMaxAttempts`,
+  `-Pimage.retryBaseDelayMillis`, `-Pimage.source.license.*`.
+* `ImageProvidersConfig` (`models`, `baseUrls`, `allowPaid` défaut `true` API) ;
+  `ImageProviderResolver` exclut fal si `allowPaid=false`, applique modèles et
+  baseUrls ; `ImageBanksConfig.baseUrls` + resolver ; `SourceImageTask`
+  construit la `LicensePolicy` depuis le DSL/CLI.
+* `JavaImageHttp` valide le schéma http/https ; Wikimedia ajoute
+  `filetype:bitmap` ; FT TestKit à stub HTTP local pour `generateImage` et
+  `sourceImage` ; tests resolver (allowPaid, override modèle).
+* Gates locales VERTES (compiles ×3, ktlint, detekt, validatePlugins,
+  checkKotlinAbi, verifyNoDeprecatedBuildScripts) ; ABI régénérée ; aucun test
+  local ; aucun commit/push/publication/bump/tag ; surface consommateur **OUI**
+  (candidat train 0.0.3). Rapport `.agents/sessions/024-img11-img15-config-ft.adoc`.
+
+== ✅ S-023 — Revue de code + cadrage v2 + IMG-9 hardening (2027-01-02)
+
+* Revue complète : F1→F12 (bugs/écarts) et V1→V10 (angles morts cadrage/vision)
+  persistés dans `.agents/CADRAGE_IMG_V2.adoc` ; décisions D-V2-001→010 ;
+  roadmap IMG-10→IMG-15 ; réponse DAG « pas de fusion dans codex » (split
+  N0/N1/N2, IMG-13).
+* **IMG-9 livré** : WebP retiré ; alpha préservé ; `ImageInspector` +
+  `providerAsset` (métadonnées réelles) ; provenance sidecar + `cacheKey` D14 ;
+  Content-Type fal unique ; `ImageBankHttp` unifié (retry 429/5xx + `IOException`,
+  content-type + plafond 25 Mo) pour les 5 banques ; licences ND refusées +
+  policy par banque ; sidecars `@OutputFile` optionnels ; dépendance inutile
+  retirée + lock rafraîchi ; docs/ABI/tests mis à jour.
+* Gates locales (Local = Build) : compiles ×3, `ktlintCheck`, `detekt`,
+  `validatePlugins`, `checkKotlinAbi`, gardes workspace VERTES ; aucun test local.
+* Aucun commit/push/publication/bump/tag ; surface consommateur **OUI** →
+  candidat train `0.0.3` (GBL-022 D22.7). Rapport
+  `.agents/sessions/023-img-v2-hardening.adoc`.
 
 == ✅ Rollout catalogue/BOM `0.0.281` + settings plugin `0.0.62` (TERMINÉ session 022 — 2026-12-31)
 

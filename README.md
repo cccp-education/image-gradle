@@ -2,11 +2,13 @@
 
 Image generation plugin for the CCCP workspace — image generation and derivatives
 (article illustrations, Open Graph cards, thumbnails) behind a provider pool
-(Cloudflare FLUX, HuggingFace, Gemini, Qwen-Image, Pollinations).
+(Cloudflare FLUX, HuggingFace, Gemini, Qwen-Image, Pollinations, fal.ai opt-in).
 
-- **Status:** image generation (`generateImage`), derivatives (`deriveImage`) and
-  free image sourcing (`sourceImage`: Openverse, Wikimedia, Unsplash, Pexels,
-  Pixabay) — published as `0.0.2`, consumed by `bakery`.
+- **Status:** image generation (`generateImage` + provenance sidecar), batch
+  generation (`generateImages` from a JSON plan + manifest), derivatives
+  (`deriveImage`) and free image sourcing (`sourceImage`: Openverse, Wikimedia,
+  Unsplash, Pexels, Pixabay + attribution sidecar) — published as `0.0.2`,
+  consumed by `bakery`; hardening v2 (IMG-9→IMG-11) landed after `0.0.2`.
 - **License:** Apache 2.0
 - **DAG:** N2 — consumed by `bakery`, `slider`, `capsule`, `document`.
 - **Origin:** extraction of `bakery.image.*` (EPIC `BKY-ARTICLE-IMAGES`).

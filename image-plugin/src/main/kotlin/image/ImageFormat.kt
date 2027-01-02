@@ -12,7 +12,6 @@ public enum class ImageFormat(
 ) {
     PNG("image/png", "png"),
     JPEG("image/jpeg", "jpg"),
-    WEBP("image/webp", "webp"),
     ;
 
     public companion object {
@@ -21,7 +20,6 @@ public enum class ImageFormat(
             when (extension.removePrefix(".").lowercase()) {
                 "png" -> PNG
                 "jpg", "jpeg" -> JPEG
-                "webp" -> WEBP
                 else -> null
             }
 
@@ -30,7 +28,6 @@ public enum class ImageFormat(
             when (mimeType.substringBefore(";").trim().lowercase()) {
                 "image/png" -> PNG
                 "image/jpeg", "image/jpg" -> JPEG
-                "image/webp" -> WEBP
                 else -> null
             }
     }

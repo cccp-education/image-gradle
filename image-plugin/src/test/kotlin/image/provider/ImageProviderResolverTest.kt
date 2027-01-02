@@ -106,4 +106,21 @@ class ImageProviderResolverTest {
             )
         assertEquals(listOf("fal"), providers.map { it.id })
     }
+
+    @Test
+    fun `paid providers are excluded when allow paid is false`() {
+        val config = ImageProvidersConfig(allowPaid = false)
+        val providers = ImageProviderResolver.resolve(config, { fullEnv[it] }, FakeImageHttp())
+        assertEquals(
+            listOf("pollinations", "huggingface", "qwen-image", "cloudflare-flux", "gemini"),
+            providers.map { it.id },
+        )
+    }
+
+    @Test
+    fun `provider model overrides are applied`() {
+        val config = ImageProvidersConfig(provider = "pollinations", models = mapOf("pollinations" to "turbo"))
+        val providers = ImageProviderResolver.resolve(config, { null }, FakeImageHttp())
+        assertEquals("turbo", providers.single().model)
+    }
 }

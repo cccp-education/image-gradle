@@ -1,7 +1,7 @@
 package image.provider
 
 import image.ImageAsset
-import image.ImageFormat
+import image.ImageCostTier
 import image.ImageGenerationException
 import image.ImageProvider
 import image.ImageRequest
@@ -45,7 +45,7 @@ private data class DownloadOutcome(
 
 public class FalImageProvider(
     private val keys: ProviderKeyPool,
-    private val model: String = "fal-ai/flux/schnell",
+    public override val model: String = "fal-ai/flux/schnell",
     private val http: ImageHttp,
     private val baseUrl: String = "https://fal.run",
     private val downloadMaxAttempts: Int = 3,
@@ -53,6 +53,7 @@ public class FalImageProvider(
     private val sleeper: (Long) -> Unit = { Thread.sleep(it) },
 ) : ImageProvider {
     override val id: String = "fal"
+    override val costTier: ImageCostTier = ImageCostTier.PAID
 
     init {
         require(downloadMaxAttempts >= 1) { "downloadMaxAttempts must be >= 1" }
@@ -65,8 +66,7 @@ public class FalImageProvider(
         val url = requireUrl(parse(generation))
         val download = downloadWithRetry(url)
         requireImageContent(download)
-        val format = ImageFormat.fromMimeType(download.contentType) ?: request.format
-        return ImageAsset(format, request.dimensions, download.body, id, request.prompt)
+        return providerAsset(request, download.body, id, download.contentType)
     }
 
     private fun requireKey(): String = keys.next() ?: throw ImageGenerationException("fal missing credentials")
@@ -85,7 +85,7 @@ public class FalImageProvider(
             try {
                 http.postJson(
                     "$baseUrl/$model",
-                    mapOf("Authorization" to "Key $apiKey", "Content-Type" to "application/json"),
+                    mapOf("Authorization" to "Key $apiKey"),
                     providerJson.encodeToString(payload),
                 )
             } catch (e: IOException) {

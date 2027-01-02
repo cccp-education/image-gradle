@@ -297,3 +297,65 @@ file(s) analyzed`) VERTS ; CI `test.yml` run `52786146696` **verte** (commit
 Titre:: adoption `verifyWorkspaceBomPin` + re-pin catalogue/BOM `0.0.279` + locks rafraîchis
 Preuves:: `WORKSPACE BOM PIN OK: expected '0.0.279'` ; `compileKotlin compileTestKotlin` VERTS
 Rapport:: `.agents/sessions/020-pins-bom-5-rollout.adoc`
+
+== Session 023 — Revue de code + cadrage v2 + IMG-9 hardening (2027-01-02)
+
+Revue complète (`F1→F12`, `V1→V10`) persistée dans `.agents/CADRAGE_IMG_V2.adoc`
+(décisions D-V2-001→010, roadmap IMG-10→IMG-15, réponse DAG : pas de fusion
+dans codex, split N0/N1/N2 proposé IMG-13). **IMG-9 livré** : WebP retiré,
+alpha préservé, `ImageInspector`/`providerAsset`, provenance + cacheKey D14,
+Content-Type fal unique, transport `ImageBankHttp` unifié (retry 429/5xx +
+`IOException`, content-type + plafond 25 Mo), licences ND refusées + policy par
+banque, sidecars `@OutputFile` optionnels, dépendance inutile retirée + lock.
+Gates locales VERTES (compiles ×3, ktlint, detekt, validatePlugins,
+checkKotlinAbi, gardes workspace) ; aucun test local ; aucun commit/push/
+publication/bump/tag ; surface consommateur **OUI** → candidat train 0.0.3.
+Rapport `.agents/sessions/023-img-v2-hardening.adoc`.
+
+
+== Session 024 — IMG-11/IMG-15 partiels : config providers/banques, allowPaid, licence DSL, FT stubs HTTP (2027-01-02)
+
+`ImageExtension` étendue (`providerModels`, `providerBaseUrls`, `bankBaseUrls`,
+`allowPaid`, timeout/retry, `source*` licence), CLI associés, `ImageProvidersConfig`
+(`models`, `baseUrls`, `allowPaid`), resolver fal exclu si `allowPaid=false`,
+`ImageBanksConfig.baseUrls`, `SourceImageTask` policy depuis DSL/CLI,
+`JavaImageHttp` schéma http/https, Wikimedia `filetype:bitmap`, FT TestKit à
+stub HTTP local (`generateImage` + provenance, `sourceImage` + attribution),
+tests resolver. Gates locales VERTES, ABI régénérée ; aucun test local ;
+aucun commit/push/publication/bump/tag ; surface consommateur **OUI** →
+candidat train 0.0.3. Rapport `.agents/sessions/024-img11-img15-config-ft.adoc`.
+
+== Session 025 — IMG-14 partiel : budget persistant, coût/observabilité, rapport de run (2027-01-02)
+
+`ImageCostTier` (`FREE`/`PAID`) + `ImageProvider.costTier` (fal `PAID`) ;
+`ImageBudgetStore` + `FileImageBudgetStore` (`yyyy-MM-dd=used`, reset jour,
+corrompu → 0) ; `ImageBudget(limit, store?, today?)` rétrocompatible ;
+`GenerateImageTask.budgetFile` (`@OutputFile` optionnel, CLI/DSL, défaut
+`<outputDir>/image-budget.json`) ; `ImageGenerator.generateWithOutcome`
+(`GenerationAttempt` ordonné, fallback budget) ; provenance enrichie
+(`costTier`, `budgetUsed`, `budgetRemaining`, `attempts[]`) ;
+`ImageExtension.budgetFile`. Tests `ImageBudgetStoreTest` (3) + assertions
+provenance ; ABI régénérée ; gates locales VERTES ; aucun test local ; aucun
+commit/push/publication/bump/tag ; surface consommateur **OUI** → candidat
+train 0.0.3. Rapport `.agents/sessions/025-img14-budget-report.adoc`.
+
+== Session 026 — IMG-10 partiel : conformité attribution (sidecar + audit + marquage synthétique) (2027-01-02)
+
+`AttributionSidecar` (`serialize`/`parse`/`validate`), `SourceImageTask` migré
+sur le sérialiseur, `VerifyImageAttributionTask` + tâche `verifyImageAttribution`
+(scan récursif, champs requis + image associée, `-Pimage.verify.dir`, défaut
+`outputDir`), provenance générée `synthetic=true`. Tests
+`VerifyImageAttributionTaskTest` (6). ABI régénérée ; gates locales VERTES ;
+aucun test local ; aucun commit/push/publication/bump/tag ; surface consommateur
+**OUI** → candidat train 0.0.3. Rapport
+`.agents/sessions/026-img10-attribution-compliance.adoc`.
+
+== Session 027 — IMG-11 partiel : batch `generateImages` (plan JSON + manifeste + skip) (2027-01-02)
+
+`ImagePlan`/`ImagePlanEntry` + `ImageSpecs` + `ImageProvenance` factorisé ;
+`GenerateImagesTask` (`generateImages`) : plan JSON, outputDir, manifeste,
+force/skip, budget partagé persisté, provenance par entrée ; `ImageExtension`
+`planFile`/`planForce` + CLI. Tests `ImagePlanTest` (5) +
+`GenerateImagesTaskTest` (3). ABI régénérée ; gates locales VERTES ; aucun test
+local ; aucun commit/push/publication/bump/tag ; surface consommateur **OUI** →
+candidat train 0.0.3. Rapport `.agents/sessions/027-img11-batch-plan-manifest.adoc`.

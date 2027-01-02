@@ -11,7 +11,6 @@ class ImageFormatTest {
         assertEquals("png", ImageFormat.PNG.extension)
         assertEquals("image/jpeg", ImageFormat.JPEG.mimeType)
         assertEquals("jpg", ImageFormat.JPEG.extension)
-        assertEquals("image/webp", ImageFormat.WEBP.mimeType)
     }
 
     @Test
@@ -20,7 +19,6 @@ class ImageFormatTest {
         assertEquals(ImageFormat.PNG, ImageFormat.fromExtension(".png"))
         assertEquals(ImageFormat.JPEG, ImageFormat.fromExtension("JPG"))
         assertEquals(ImageFormat.JPEG, ImageFormat.fromExtension("jpeg"))
-        assertEquals(ImageFormat.WEBP, ImageFormat.fromExtension("webp"))
     }
 
     @Test
@@ -32,7 +30,7 @@ class ImageFormatTest {
     fun `fromMimeType resolves known types and ignores parameters`() {
         assertEquals(ImageFormat.PNG, ImageFormat.fromMimeType("image/png"))
         assertEquals(ImageFormat.JPEG, ImageFormat.fromMimeType("IMAGE/JPEG; charset=binary"))
-        assertEquals(ImageFormat.WEBP, ImageFormat.fromMimeType("image/webp"))
+        assertNull(ImageFormat.fromMimeType("image/webp"))
         assertNull(ImageFormat.fromMimeType("application/json"))
     }
 }

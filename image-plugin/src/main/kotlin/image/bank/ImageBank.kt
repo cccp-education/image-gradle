@@ -37,6 +37,9 @@ public data class StockImageCandidate(
 public interface ImageBank {
     public val id: String
 
+    /** Additional licence policy required by this bank (neutral by default). */
+    public val licensePolicy: LicensePolicy get() = LicensePolicy().neutral()
+
     public fun search(query: ImageSourceQuery): List<StockImageCandidate>
 
     public fun download(candidate: StockImageCandidate): ByteArray

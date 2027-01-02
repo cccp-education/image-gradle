@@ -85,6 +85,33 @@ class ImageBankHttpTest {
     }
 
     @Test
+    fun `get retries a transient network error with bounded attempts`() {
+        val http = FakeImageHttp()
+        http.enqueueFailure(java.io.IOException("connection reset"))
+        http.enqueue(jsonResponse("""{"ok":true}"""))
+        val sleeps = mutableListOf<Long>()
+        val client = ImageBankHttp(http, maxAttempts = 3, baseDelayMillis = 20, sleeper = { sleeps += it })
+
+        val response = client.get("https://example.org/search", emptyMap(), "bank")
+
+        assertEquals(200, response.status)
+        assertEquals(2, http.requests.size)
+        assertEquals(listOf(20L), sleeps)
+    }
+
+    @Test
+    fun `get fails after exhausting transient network errors`() {
+        val http = FakeImageHttp()
+        repeat(3) { http.enqueueFailure(java.io.IOException("connection reset")) }
+        val client = ImageBankHttp(http, maxAttempts = 3, baseDelayMillis = 0, sleeper = {})
+
+        val error = assertFailsWith<ImageBankException> { client.get("https://example.org", emptyMap(), "bank") }
+
+        assertEquals(3, http.requests.size)
+        assertTrue(error.message!!.contains("network error"))
+    }
+
+    @Test
     fun `401 fails explicitly without retrying and never leaks the key`() {
         val http = FakeImageHttp()
         http.enqueue(errorResponse(401))

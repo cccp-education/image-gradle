@@ -1,24 +1,24 @@
 package image.bank
 
-import image.provider.HttpStatus
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
 public class WikimediaCommonsImageBank(
-    private val http: ImageHttp,
+    http: ImageHttp,
     private val baseUrl: String = "https://commons.wikimedia.org",
+    retryMaxAttempts: Int = DEFAULT_RETRY_MAX_ATTEMPTS,
+    retryBaseDelayMillis: Long = DEFAULT_RETRY_BASE_DELAY_MILLIS,
+    sleeper: (Long) -> Unit = { Thread.sleep(it) },
 ) : ImageBank {
     override val id: String = "wikimedia"
+    private val transport = ImageBankHttp(http, retryMaxAttempts, retryBaseDelayMillis, sleeper)
 
     override fun search(query: ImageSourceQuery): List<StockImageCandidate> {
         val url =
             "$baseUrl/w/api.php?action=query&format=json&generator=search" +
-                "&gsrsearch=${encodeQuery(query.text)}&gsrnamespace=6&gsrlimit=${query.limit}" +
-                "&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata"
-        val response = http.get(url, mapOf("Accept" to "application/json"))
-        if (!HttpStatus.isSuccess(response.status)) {
-            throw ImageBankException("wikimedia HTTP ${response.status}")
-        }
+                "&gsrsearch=${encodeQuery("${query.text} filetype:bitmap")}&gsrnamespace=6" +
+                "&gsrlimit=${query.limit}&prop=imageinfo&iiprop=url%7Csize%7Cextmetadata"
+        val response = transport.get(url, mapOf("Accept" to "application/json"), id)
         val root = parseBankJson(response.body, id)
         val pages = root.obj("query")?.obj("pages") ?: return emptyList()
         return pages.values.mapNotNull { pageElement ->
@@ -45,5 +45,5 @@ public class WikimediaCommonsImageBank(
         }
     }
 
-    override fun download(candidate: StockImageCandidate): ByteArray = downloadImage(http, candidate.downloadUrl, id)
+    override fun download(candidate: StockImageCandidate): ByteArray = transport.downloadCandidate(candidate, id)
 }

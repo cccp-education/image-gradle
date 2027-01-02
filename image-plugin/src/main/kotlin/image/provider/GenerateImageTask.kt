@@ -1,16 +1,20 @@
 package image.provider
 
+import image.FileImageBudgetStore
 import image.ImageBudget
 import image.ImageDimensions
 import image.ImageFormat
+import image.ImageGenerationException
 import image.ImageGenerator
 import image.ImageNormalizer
 import image.ImagePurpose
 import image.ImageRequest
+import image.ImageSpecs
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
@@ -51,8 +55,30 @@ public abstract class GenerateImageTask : DefaultTask() {
     @get:Input
     public abstract val dailyImageBudget: Property<Int>
 
+    @get:Input
+    public abstract val providerModels: MapProperty<String, String>
+
+    @get:Input
+    public abstract val providerBaseUrls: MapProperty<String, String>
+
+    @get:Input
+    public abstract val allowPaid: Property<Boolean>
+
+    @get:Input
+    public abstract val httpTimeoutSeconds: Property<Int>
+
     @get:OutputFile
     public abstract val output: RegularFileProperty
+
+    /** Optional provenance sidecar (provider, model, cache key, actual dimensions). */
+    @get:OutputFile
+    @get:Optional
+    public abstract val provenanceFile: RegularFileProperty
+
+    /** Optional persistent daily budget state file. */
+    @get:OutputFile
+    @get:Optional
+    public abstract val budgetFile: RegularFileProperty
 
     @get:Internal
     public var http: ImageHttp? = null
@@ -74,18 +100,26 @@ public abstract class GenerateImageTask : DefaultTask() {
                 provider = providerName.get(),
                 providerOrder = providerOrder.get(),
                 dailyImageBudget = dailyImageBudget.get(),
+                models = providerModels.get(),
+                baseUrls = providerBaseUrls.get(),
+                allowPaid = allowPaid.get(),
             )
-        val transport = http ?: JavaImageHttp()
+        val transport = http ?: JavaImageHttp(httpTimeoutSeconds.get().toLong())
         val envLookup = env ?: { key: String -> System.getenv(key) }
         val providers = ImageProviderResolver.resolve(config, envLookup, transport)
         if (providers.isEmpty()) {
             throw GradleException("no image provider configured (check the provider ids and credentials)")
         }
-        val asset = ImageGenerator(providers, ImageBudget(config.dailyImageBudget)).generate(request)
+        val budget = ImageBudget(config.dailyImageBudget, budgetFile.orNull?.let { FileImageBudgetStore(it.asFile) })
+        val outcome = ImageGenerator(providers, budget).generateWithOutcome(request)
+        val asset = outcome.asset
         val normalized = ImageNormalizer.normalize(asset.bytes, request.dimensions, request.format)
         val target = output.get().asFile
         target.parentFile?.mkdirs()
         target.writeBytes(normalized)
+        if (provenanceFile.isPresent) {
+            ImageProvenance.write(provenanceFile.get().asFile, request, asset, providers, outcome, budget)
+        }
         logger.lifecycle("Image generated with ${asset.provider} (${normalized.size} bytes): ${target.path}")
     }
 
@@ -100,18 +134,16 @@ public abstract class GenerateImageTask : DefaultTask() {
     }
 
     private fun parseImagePurpose(raw: String): ImagePurpose =
-        ImagePurpose.entries.firstOrNull { it.name.equals(raw.trim(), ignoreCase = true) }
-            ?: throw GradleException(
-                "unknown image purpose '$raw' (expected one of ${ImagePurpose.entries.joinToString()})",
-            )
+        try {
+            ImageSpecs.parsePurpose(raw)
+        } catch (e: ImageGenerationException) {
+            throw GradleException(e.message ?: "unknown image purpose '$raw'", e)
+        }
 
-    private fun parseImageFormat(raw: String): ImageFormat {
-        val value = raw.trim()
-        return ImageFormat.entries.firstOrNull {
-            it.name.equals(value, ignoreCase = true) ||
-                it.extension.equals(value.removePrefix("."), ignoreCase = true)
-        } ?: throw GradleException(
-            "unknown image format '$raw' (expected one of ${ImageFormat.entries.joinToString()})",
-        )
-    }
+    private fun parseImageFormat(raw: String): ImageFormat =
+        try {
+            ImageSpecs.parseFormat(raw)
+        } catch (e: ImageGenerationException) {
+            throw GradleException(e.message ?: "unknown image format '$raw'", e)
+        }
 }

@@ -4,9 +4,11 @@ import image.provider.HttpStatus
 import image.provider.ImageHttp
 import image.provider.ImageHttpResponse
 import image.provider.header
+import java.io.IOException
 
 internal const val DEFAULT_RETRY_MAX_ATTEMPTS = 3
 internal const val DEFAULT_RETRY_BASE_DELAY_MILLIS = 500L
+internal const val DEFAULT_MAX_DOWNLOAD_BYTES = 25_000_000L
 private const val UNAUTHORIZED = 401
 private const val FORBIDDEN = 403
 private const val MILLIS_PER_SECOND = 1000L
@@ -47,7 +49,17 @@ internal class ImageBankHttp(
     ): ImageHttpResponse {
         var attempt = 1
         while (true) {
-            val response = http.get(url, headers)
+            val response =
+                try {
+                    http.get(url, headers)
+                } catch (e: IOException) {
+                    if (attempt < maxAttempts) {
+                        sleeper(backoffMillis(attempt))
+                        attempt++
+                        continue
+                    }
+                    throw ImageBankException("$bank network error: ${e.message ?: "I/O error"}", e)
+                }
             if (HttpStatus.isSuccess(response.status)) return response
             if (isRetryable(response.status) && attempt < maxAttempts) {
                 sleeper(retryDelayMillis(response, attempt))

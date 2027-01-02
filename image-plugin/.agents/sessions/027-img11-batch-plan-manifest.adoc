@@ -1,0 +1,65 @@
+= Session 027 — IMG-11 partiel : batch `generateImages` (plan JSON + manifeste + skip)
+:session: 027
+:date: 2027-01-02
+:statut: ✅ TERMINÉ (code + gouvernance) — aucun test local, aucune publication
+:epic: IMG-11 (partiel)
+
+== Mission
+
+Enchaîner la roadmap v2 : tâche batch `generateImages` depuis un plan JSON,
+manifeste de résultat, provenance par entrée, skip des sorties existantes,
+budget partagé.
+
+== Livré
+
+* `image.ImagePlanEntry` / `ImagePlan` : plan JSON typé (id, prompt, purpose,
+  format, width/height, seed), validation (JSON, ids uniques/sûrs
+  `[A-Za-z0-9._-]+`, prompt non blanc, width/height ensemble, dimensions
+  positives).
+* `image.ImageSpecs` : parseurs partagés purpose/format (utilisés par
+  `GenerateImageTask` et `GenerateImagesTask`).
+* `image.provider.ImageProvenance` : écriture du sidecar de provenance factorisée
+  (`GenerateImageTask` + `GenerateImagesTask`).
+* `image.provider.GenerateImagesTask` (tâche `generateImages`) :
+  - entrées `planFile` (`@InputFile`), `outputDir` (`@OutputDirectory`),
+    `manifestFile` (`@OutputFile`), `force` (`@Input`) + config providers/budget
+    (provider, order, models, baseUrls, allowPaid, timeout, daily budget,
+    budgetFile) ;
+  - par entrée : `ImageRequest` (défauts purpose/format de l'extension), skip si
+    sortie existante et `force=false`, génération avec budget partagé,
+    normalisation, écriture `<id>.<ext>` + `<id>.provenance.json` ;
+  - manifeste JSON `<outputDir>/manifest.json` (`plan`, `generated`, `skipped`,
+    `entries[]` id/output/status/provider/model/costTier) ;
+  - budget persisté (`ImageBudget.persist()`).
+* `ImageExtension` : `planFile` (défaut `build/images/plan.json`), `planForce`
+  (défaut `false`) ; CLI `-Pimage.plan.file`, `-Pimage.plan.force`,
+  `-Pimage.plan.manifest` ; `ImagePlugin.registerBatchTask` + helpers top-level
+  (`providerScalarInputs`, `budgetFileProvider` refactoré).
+* Tests ajoutés : `ImagePlanTest` (5) ; `GenerateImagesTaskTest` (3 : tâche
+  enregistrée + défauts, génération 2 entrées + provenance + skip 2ᵉ run sans
+  HTTP, plan invalide).
+
+== Gates locales (Local = Build, aucun test local)
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin` VERTES.
+* `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi`,
+  `verifyNoDeprecatedBuildScripts` VERTS ; ABI régénérée.
+* Aucun `test`/`check`/`assemble`/`publish*` local ; aucun commit/push ; CI non
+  déclenchée.
+
+== Reste IMG-11
+
+DSL imbriqué + noms d'env, API/BuildService réutilisable, pagination/langue/
+résolution min des banques. Reste roadmap : IMG-10 (propagation/matrice ToS),
+IMG-11, IMG-12 (renderer/gabarits), IMG-13 (split DAG), soldes IMG-14/15,
+Q1→Q7.
+
+== Bilan
+
+* Surface consommateur modifiée ? **OUI** (ABI : `ImagePlan*`, `ImageSpecs`,
+  `GenerateImagesTask`, `ImageExtension.planFile/planForce`, tâche
+  `generateImages`, `ImageBudget.persist`) → candidat train `0.0.3` (non
+  exécuté, GBL-022 D22.7).
+* Zéro secret, aucun fichier gitignoré lu, English only dans le code/tests.
+* Rapport : ce fichier ; gouvernance synchronisée (PROMPT_REPRISE S-027 → 028,
+  INDEX, SESSIONS_HISTORY, BACKLOG, TEST_COVERAGE_ANALYSIS, archive).

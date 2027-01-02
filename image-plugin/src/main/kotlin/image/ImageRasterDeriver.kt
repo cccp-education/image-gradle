@@ -18,7 +18,13 @@ public object ImageRasterDeriver {
                 ?: throw ImageGenerationException("cannot decode source image")
         val crop = ImageDimensions(source.width, source.height).centerCropTo(target)
         val cropped = source.getSubimage(crop.x, crop.y, crop.width, crop.height)
-        val scaled = BufferedImage(target.width, target.height, BufferedImage.TYPE_INT_RGB)
+        val targetType =
+            if (format != ImageFormat.JPEG && source.colorModel.hasAlpha()) {
+                BufferedImage.TYPE_INT_ARGB
+            } else {
+                BufferedImage.TYPE_INT_RGB
+            }
+        val scaled = BufferedImage(target.width, target.height, targetType)
         val graphics = scaled.createGraphics()
         try {
             graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)

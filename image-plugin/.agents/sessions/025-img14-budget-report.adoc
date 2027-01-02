@@ -1,0 +1,58 @@
+= Session 025 — IMG-14 partiel : budget persistant, coût/observabilité, rapport de run
+:session: 025
+:date: 2027-01-02
+:statut: ✅ TERMINÉ (code + gouvernance) — aucun test local, aucune publication
+:epic: IMG-14 (partiel)
+
+== Mission
+
+Enchaîner la roadmap v2 (`CADRAGE_IMG_V2.adoc`) après IMG-11/IMG-15 partiels :
+budget quotidien persistant, métadonnées de coût provider, rapport de run dans le
+sidecar de provenance.
+
+== Livré
+
+=== IMG-14 (partiel) — coût, quotas, observabilité
+
+* `ImageCostTier` (`FREE`/`PAID`) + `ImageProvider.costTier` (défaut `FREE`,
+  `FalImageProvider = PAID`) — exposé dans la provenance.
+* **Budget persistant** : `ImageBudgetStore` (port pur), `FileImageBudgetStore`
+  (`yyyy-MM-dd=used`, reset au changement de date, fichier corrompu → 0) ;
+  `ImageBudget(dailyLimit, store?, today?)` lit/écrit le compteur ; API
+  rétrocompatible (`ImageBudget(limit)` inchangé).
+* `ImageGenerator.generateWithOutcome(request): GenerationOutcome` —
+  `GenerationAttempt(provider, model, outcome, error)` ordonné par tentative,
+  fallback budget ; `generate()` délègue (API/tests existants préservés).
+* `GenerateImageTask` : `budgetFile` (`@OutputFile` optionnel, CLI
+  `-Pimage.budgetFile`, défaut `<outputDir>/image-budget.json`, DSL
+  `image { budgetFile }`) ; budget transmis au générateur ; sidecar provenance
+  enrichi (`costTier`, `budgetUsed`, `budgetRemaining`, `attempts[]`).
+* `ImageExtension.budgetFile` + câblage `ImagePlugin` (`budgetFileProvider`).
+* Test ajouté : `ImageBudgetStoreTest` (persistance, reset nouveau jour, fichier
+  corrompu) ; `GenerateImageTaskTest` vérifie `costTier`/`attempts`/`budgetUsed`.
+
+== Gates locales (Local = Build, aucun test local)
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin` VERTES.
+* `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi`,
+  `verifyNoDeprecatedBuildScripts` VERTS ; ABI régénérée.
+* Aucun `test`/`check`/`assemble`/`publish*` local ; aucun commit/push ; CI non
+  déclenchée.
+
+== Reste IMG-14
+
+Rate limiting/disjoncteur par provider, devis global multi-builds, rapport dédié
+(le rapport est porté par le sidecar de provenance). Reste roadmap : IMG-10,
+IMG-11 (batch/plan/manifest, DSL imbriqué, BuildService, pagination/langue),
+IMG-12 (renderer/gabarits), IMG-13 (split DAG N0/N1/N2), IMG-15 (dogfooding réel,
+allowlist hôtes, BYOK).
+
+== Bilan
+
+* Surface consommateur modifiée ? **OUI** (ABI : `ImageCostTier`,
+  `ImageBudgetStore`, `FileImageBudgetStore`, `GenerationOutcome`,
+  `GenerationAttempt`, `budgetFile`, `ImageGenerator.generateWithOutcome`) →
+  candidat train `0.0.3` (non exécuté, GBL-022 D22.7).
+* Zéro secret, aucun fichier gitignoré lu, English only dans le code/tests.
+* Rapport : ce fichier ; gouvernance synchronisée (PROMPT_REPRISE S-025 → 026,
+  INDEX, SESSIONS_HISTORY, BACKLOG, TEST_COVERAGE_ANALYSIS, archive).

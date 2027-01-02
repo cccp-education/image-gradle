@@ -1,7 +1,6 @@
 package image.provider
 
 import image.ImageAsset
-import image.ImageFormat
 import image.ImageGenerationException
 import image.ImageProvider
 import image.ImageRequest
@@ -25,7 +24,7 @@ private data class HfRequest(
 public open class HfInferenceImageProvider(
     private val providerId: String,
     private val tokens: ProviderKeyPool,
-    private val model: String,
+    public override val model: String,
     private val http: ImageHttp,
     private val baseUrl: String = "https://api-inference.huggingface.co/models",
 ) : ImageProvider {
@@ -36,8 +35,7 @@ public open class HfInferenceImageProvider(
         val response = post(request, token)
         requireSuccess(response)
         requireImageContent(response)
-        val format = ImageFormat.fromMimeType(response.contentType) ?: request.format
-        return ImageAsset(format, request.dimensions, response.body, providerId, request.prompt)
+        return providerAsset(request, response.body, providerId, response.contentType)
     }
 
     private fun requireToken(): String {

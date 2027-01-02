@@ -58,7 +58,9 @@ class ImageBankDomainTest {
         assertTrue(policy.allows(ImageLicense.CC_BY))
         assertTrue(policy.allows(ImageLicense.ROYALTY_FREE))
         assertFalse(policy.allows(ImageLicense.CC_BY_NC))
+        assertFalse(policy.allows(ImageLicense.CC_BY_ND))
         assertFalse(policy.allows(ImageLicense.OTHER))
+        assertTrue(LicensePolicy(allowNoDerivatives = true).allows(ImageLicense.CC_BY_ND))
     }
 
     @Test

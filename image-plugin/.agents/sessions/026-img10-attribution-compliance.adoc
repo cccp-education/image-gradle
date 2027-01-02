@@ -1,0 +1,53 @@
+= Session 026 — IMG-10 partiel : conformité attribution (sidecar + audit + marquage synthétique)
+:session: 026
+:date: 2027-01-02
+:statut: ✅ TERMINÉ (code + gouvernance) — aucun test local, aucune publication
+:epic: IMG-10 (partiel)
+
+== Mission
+
+Enchaîner la roadmap v2 après IMG-14 : conformité publication côté image-gradle
+(validation des sidecars d'attribution, audit vérifiable, marquage des images
+générées).
+
+== Livré
+
+* `image.bank.AttributionSidecar` : `serialize`, `parse` (round-trip,
+  `ImageAttribution`, licence inconnue/JSON invalide → `null`), `validate`
+  (champs requis : `bank`, `candidateId`, `sourcePageUrl`, `downloadUrl` ;
+  si `license.requiresAttribution` : `author` + `licenseUrl`).
+* `SourceImageTask.writeSidecar` délègue à `AttributionSidecar.serialize`
+  (format stable, suppression du JSON ad hoc).
+* `VerifyImageAttributionTask` (groupe `verification`) : scan récursif des
+  `*.attribution.json` sous `imagesDir`, validation compliance + présence de
+  l'image associée (`png`/`jpg`/`jpeg`) ; échec actionnable listant
+  fichier + manques.
+* `ImagePlugin` : tâche `verifyImageAttribution` enregistrée, `imagesDir` par
+  défaut = `outputDir` (`-Pimage.verify.dir` pour surcharger).
+* `GenerateImageTask` : sidecar provenance marqué `synthetic = true`.
+* Tests ajoutés : `VerifyImageAttributionTaskTest` (enregistrement, round-trip
+  sidecar, audit valide, auteur manquant, sidecar orphelin, JSON invalide).
+
+== Gates locales (Local = Build, aucun test local)
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin` VERTES.
+* `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi`,
+  `verifyNoDeprecatedBuildScripts` VERTS ; ABI régénérée.
+* Aucun `test`/`check`/`assemble`/`publish*` local ; aucun commit/push ; CI non
+  déclenchée.
+
+== Reste IMG-10
+
+Propagation du sidecar dans les rendus consommateurs (bakery/slider/document/
+capsule), matrice licences/ToS par banque, politique dédiée de licence des
+images générées (au-delà du marquage `synthetic`), gate de publication
+cross-borough.
+
+== Bilan
+
+* Surface consommateur modifiée ? **OUI** (ABI : `AttributionSidecar`,
+  `VerifyImageAttributionTask`, tâche `verifyImageAttribution`) → candidat train
+  `0.0.3` (non exécuté, GBL-022 D22.7).
+* Zéro secret, aucun fichier gitignoré lu, English only dans le code/tests.
+* Rapport : ce fichier ; gouvernance synchronisée (PROMPT_REPRISE S-026 → 027,
+  INDEX, SESSIONS_HISTORY, BACKLOG, TEST_COVERAGE_ANALYSIS, archive).

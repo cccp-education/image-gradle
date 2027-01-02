@@ -5,15 +5,15 @@ import image.ImagePurpose
 import image.ImageRequest
 import image.provider.ImageHttp
 import image.provider.JavaImageHttp
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
@@ -45,8 +45,37 @@ public abstract class SourceImageTask : DefaultTask() {
     @get:Input
     public abstract val unsplashLang: Property<String>
 
+    @get:Input
+    public abstract val bankBaseUrls: MapProperty<String, String>
+
+    @get:Input
+    public abstract val licenseCommercialUse: Property<Boolean>
+
+    @get:Input
+    public abstract val licenseAttributionAllowed: Property<Boolean>
+
+    @get:Input
+    public abstract val licenseAttributionRequired: Property<Boolean>
+
+    @get:Input
+    public abstract val licenseAllowNoDerivatives: Property<Boolean>
+
+    @get:Input
+    public abstract val httpTimeoutSeconds: Property<Int>
+
+    @get:Input
+    public abstract val retryMaxAttempts: Property<Int>
+
+    @get:Input
+    public abstract val retryBaseDelayMillis: Property<Long>
+
     @get:OutputFile
     public abstract val output: RegularFileProperty
+
+    /** Optional attribution sidecar output. */
+    @get:OutputFile
+    @get:Optional
+    public abstract val attributionFile: RegularFileProperty
 
     @get:Internal
     public var http: ImageHttp? = null
@@ -63,17 +92,27 @@ public abstract class SourceImageTask : DefaultTask() {
             )
         }
         val imagePurpose = parsePurpose(purpose.get())
+        val policy =
+            LicensePolicy(
+                commercialUse = licenseCommercialUse.get(),
+                attributionAllowed = licenseAttributionAllowed.get(),
+                attributionRequired = licenseAttributionRequired.get(),
+                allowNoDerivatives = licenseAllowNoDerivatives.get(),
+            )
         val config =
             ImageBanksConfig(
                 bank = bankName.get(),
                 bankOrder = bankOrder.get(),
-                licensePolicy = LicensePolicy(),
+                licensePolicy = policy,
                 unsplashUtmSource = unsplashUtmSource.get(),
                 unsplashOrderBy = unsplashOrderBy.get(),
                 unsplashContentFilter = unsplashContentFilter.get(),
                 unsplashLang = unsplashLang.get(),
+                baseUrls = bankBaseUrls.get(),
+                retryMaxAttempts = retryMaxAttempts.get(),
+                retryBaseDelayMillis = retryBaseDelayMillis.get(),
             )
-        val transport = http ?: JavaImageHttp()
+        val transport = http ?: JavaImageHttp(httpTimeoutSeconds.get().toLong())
         val envLookup = env ?: { key: String -> System.getenv(key) }
         val banks = ImageBankResolver(config, envLookup, transport).resolve()
         val sourced =
@@ -84,29 +123,19 @@ public abstract class SourceImageTask : DefaultTask() {
         val target = output.get().asFile
         target.parentFile?.mkdirs()
         target.writeBytes(normalized)
-        writeSidecar(target, sourced.attribution())
+        val sidecar =
+            attributionFile.orNull?.asFile
+                ?: File(target.parentFile, "${target.nameWithoutExtension}.attribution.json")
+        writeSidecar(sidecar, sourced.attribution())
         logger.lifecycle("Image sourced from ${sourced.candidate.bank} (${normalized.size} bytes): ${target.path}")
     }
 
     private fun writeSidecar(
-        target: File,
+        sidecar: File,
         attribution: ImageAttribution,
     ) {
-        val sidecar = File(target.parentFile, "${target.nameWithoutExtension}.attribution.json")
-        val json =
-            buildJsonObject {
-                put("bank", attribution.bank)
-                put("candidateId", attribution.candidateId)
-                put("title", attribution.title)
-                put("author", attribution.author)
-                put("license", attribution.license.name)
-                put("licenseUrl", attribution.licenseUrl ?: "")
-                put("sourcePageUrl", attribution.sourcePageUrl)
-                put("downloadUrl", attribution.downloadUrl)
-                put("authorProfileUrl", attribution.authorProfileUrl ?: "")
-                put("downloadLocationUrl", attribution.downloadLocationUrl ?: "")
-            }
-        sidecar.writeText(json.toString())
+        sidecar.parentFile?.mkdirs()
+        sidecar.writeText(AttributionSidecar.serialize(attribution))
     }
 
     private fun parsePurpose(raw: String): ImagePurpose =

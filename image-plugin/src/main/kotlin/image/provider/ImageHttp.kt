@@ -57,7 +57,7 @@ public class JavaImageHttp(
     ): ImageHttpResponse =
         send(
             HttpRequest
-                .newBuilder(URI.create(url))
+                .newBuilder(requireHttpUri(url))
                 .timeout(timeout)
                 .GET(),
             headers,
@@ -70,12 +70,19 @@ public class JavaImageHttp(
     ): ImageHttpResponse =
         send(
             HttpRequest
-                .newBuilder(URI.create(url))
+                .newBuilder(requireHttpUri(url))
                 .timeout(timeout)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, Charsets.UTF_8)),
             headers,
         )
+
+    private fun requireHttpUri(url: String): URI {
+        val uri = URI.create(url)
+        val scheme = uri.scheme?.lowercase()
+        require(scheme == "http" || scheme == "https") { "unsupported URL scheme: $scheme" }
+        return uri
+    }
 
     private fun send(
         builder: HttpRequest.Builder,

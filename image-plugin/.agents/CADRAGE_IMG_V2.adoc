@@ -1,0 +1,309 @@
+= Cadrage image-gradle v2 — durcissement, vision et roadmap
+:session: 027
+:date: 2027-01-02
+:statut: 🟢 DÉCISIONS ACTÉES (S-023) — IMG-9 ✅ ; IMG-10/11/14/15 🟡 partiels S-024→S-027 ; IMG-12/13 planifiés
+:toc: left
+:toclevels: 3
+:icons: font
+
+== 1. Objet
+
+Ce document persiste la revue de code de `image-gradle` (session 023) et fixe
+la trajectoire **v2** : corrections de robustesse/conformité (IMG-9, livrée
+cette session), puis vision produit et dette structurante (IMG-10→IMG-15).
+Il complète le registre `CADRAGE_GBL_015_DECISIONS.adoc` (D1→D16, B1→B6,
+U1→U7, Q1→Q7) sans le remplacer.
+
+== 2. Constats de la revue (S-023)
+
+=== 2.1 Bugs / écarts constatés dans le code
+
+[cols="1,3,2", options="header"]
+|===
+| # | Constat | Statut S-023
+
+| F1 | `ImageFormat.WEBP` exposé (DSL/CLI) mais non supporté par `ImageIO`
+  (ni reader ni writer) → échec systématique ; test « unsupported » figeait
+  la limitation. | ✅ corrigé — WEBP retiré (D-V2-001)
+| F2 | `ImageRasterDeriver` force `TYPE_INT_RGB` → alpha perdu (PNG
+  transparents noircis). | ✅ corrigé — ARGB si source alpha et format non JPEG (D-V2-002)
+| F3 | `ImageAsset.dimensions/format` portent les valeurs *demandées*, pas
+  mesurées ; un consommateur de `ImageGenerator` lit des métadonnées fausses. | ✅ corrigé — inspection réelle avec repli (D-V2-003)
+| F4 | D14 non câblée : `ImageCacheKey.forRequest` (provider+modèle) n'était
+  appelé que par les tests ; la sortie hashait request seul. | ✅ corrigé — provenance sidecar + `cacheKey` D14 (D-V2-004)
+| F5 | Fal dupliquait l'en-tête `Content-Type` (provider + `JavaImageHttp`). | ✅ corrigé (D-V2-005)
+| F6 | Retry/robustesse inégaux : seul Unsplash utilisait `ImageBankHttp` ;
+  4 banques + tous les `downloadImage` en GET nu, pas d'`IOException`, pas de
+  contrôle content-type, pas de plafond taille ; `ImageSourcer` n'attrapait pas
+  `IOException`. | ✅ corrigé — transport commun + garde download (D-V2-006)
+| F7 | B5 contredit : `CC_BY_ND` autorisé par défaut ; `LicensePolicy.unsplash()`
+  jamais branchée dans `SourceImageTask`. | ✅ corrigé — `allowsDerivatives` + policy par banque (D-V2-007)
+| F8 | Sidecars (`attribution.json`) non déclarés en `@OutputFile` → supprimé,
+  la tâche reste UP-TO-DATE. | ✅ corrigé — sortie déclarée optionnelle (D-V2-008)
+| F9 | `implementation(libs.kotlin.gradle.plugin)` inutilisée par `src`. | 🟡 IMG-9 (à vérifier au build)
+| F10 | Config provider inaccessible (modèle, baseUrl, env, timeout, retry) ;
+  budget en mémoire par tâche ; pas de batch/plan/manifeste ; DSL plat en
+  `String` ; erreurs « no provider configured » confuses ; Pollinations
+  `seed=0` par défaut. | 🟡 IMG-11 / IMG-14 (planifié)
+| F11 | Tests/gates faibles : `ImagePluginTest` trivial, pas de FT stub HTTP
+  réel ni de FT `sourceImage`, pas de test alpha/WebP/provenance, seuil kover
+  non visible ; seul Pollinations dogfoodé réellement (5/6 providers, 4/5
+  banques jamais prouvés). | 🟡 IMG-15 (planifié)
+| F12 | Docs/API drift : `AGENT.adoc` (0.0.1, providers sans fal),
+  `README.md` (sans fal), `TEST_COVERAGE_ANALYSIS` (s'arrête S-017),
+  `surface.txt` (sans tâches image), API publique large (~530 lignes). | 🟡 partiellement corrigé S-023 ; reste IMG-13/IMG-15
+|===
+
+=== 2.2 Angles morts du cadrage et de la vision
+
+[cols="1,3", options="header"]
+|===
+| # | Manque constaté
+
+| V1 | **Décision DAG N0/N1/N2 jamais tranchée** : image-gradle est N2 et
+  bakery (N2) le consomme directement (`implementation(ws.image.plugin)`,
+  imports `image.*`) — violation de « jamais de dépendance N2→N2 ». Le cadrage
+  (§3.1 constat 1) posait « N2 partagé vs N1 » ; D1→D9 n'y répondent pas.
+| V2 | **Vision produit incomplète** : l'image n'est pas que « prompt → bytes ».
+  Les vrais cas workspace sont **composés/déterministes** (cartes OG avec
+  titre + bandeau + marque, miniatures hook HTML, illustrations de livre).
+  Trois pipelines image coexistent (image-gradle IA/sourcing, Pillow externe
+  cheroliv.com, `capsule.viral.ViralThumbnailBuilder` HTML/Playwright) sans
+  décision de convergence ni propriétaire du rendu/gabarits.
+| V3 | **Contrat de consommation plugin→plugin absent** : seulement des tâches
+  CLI mono-image ; pas de batch/plan/`scope`/`maxPerRun`, pas de manifeste
+  d'assets générés, pas d'API/BuildService stable, pas de cache partagé
+  (`forRequest` morte avant S-023).
+| V4 | **Licences de bout en bout** : rien sur la licence des images *générées*
+  (ToS providers, droits commerciaux, marquage contenu synthétique), pas de
+  gate de publication refusant une image sans attribution, pas de propagation
+  du sidecar dans HTML/PDF/EPUB/slides, pas de matrice licences/ToS par banque.
+| V5 | **Coût et quotas** : budget « daily » en mémoire par tâche, non persisté,
+  pas de comptabilité monétaire, pas de consentement payant explicite
+  (`allowPaid`), pas de rate limiting/disjoncteur par provider, pas de rapport.
+| V6 | **Qualité et évaluation** : aucun critère (résolution min, netteté,
+  ratio, safety/NSFW, doublons), aucune boucle humaine, pas de matrice de
+  readiness provider (« supporté = dogfoodé réel »), pas de veille de dérive
+  des schémas d'API.
+| V7 | **Prompt et marque orphelins** : image-gradle ne possède ni prompt
+  builder, ni style, ni negative prompt, ni templates versionnés, ni brand
+  tokens, ni langue (D6 renvoie tout au caller/codebase).
+| V8 | **Multi-langue / multi-marché (GBL-006, 22 langues)** : zéro conscience
+  langue dans `ImageRequest`, pas de variantes par langue, pas de RTL/texte
+  dans l'image, seulement 3 `ImagePurpose` (pas de `SLIDE`, `SOCIAL_POST`,
+  `FAVICON`, `BANNER`, `VIDEO_COVER`).
+| V9 | **Sécurité** : `downloadUrl` tiers fetché sans allowlist d'hôte ni
+  contrôle de schéma, sans plafond de taille réel (corps entièrement en
+  mémoire), timeout figé ; Wikimedia sans `filetype:bitmap` peut renvoyer
+  PDF/SVG/TIFF ; Pixabay clé en query.
+| V10 | **Observabilité et cycle de vie** : aucun rapport/métrique de run ;
+  aucun EPIC ouvert après IMG-8/CNV ; pas de définition v1.0, pas de politique
+  semver/ABI ; gouvernance racine désynchronisée (GBL-015 🟡, 3 providers
+  listés sans fal/Cloudflare/banques).
+|===
+
+== 3. Décisions actées (S-023)
+
+[cols="1,4", options="header"]
+|===
+| # | Décision
+
+| D-V2-001
+| **WEBP retiré de l'API publique** : `ImageFormat` = `PNG`, `JPEG` (le JDK
+  n'a pas de codec WebP). Retirer aussi `fromExtension`/`fromMimeType`. API
+  pré-1.0 : changement breaking assumé, surface consommateur modifiée.
+
+| D-V2-002
+| **Alpha préservé** : `ImageRasterDeriver` écrit en `TYPE_INT_ARGB` quand la
+  source porte un alpha et que la cible n'est pas JPEG ; `TYPE_INT_RGB`
+  sinon. JPEG reste opaque.
+
+| D-V2-003
+| **`ImageAsset` porte les métadonnées réelles** : nouveau domaine
+  `ImageInspector`/`ImageInspection` ; les providers inspectent les octets et
+  retombent sur `contentType`/`request` si les octets sont indécodables
+  (compat tests fake). `ImageNormalizer` réutilise l'inspecteur.
+
+| D-V2-004
+| **Provenance générée + D14 câblée** : `ImageProvider.model` exposé (défaut
+  `id` pour les fakes) ; `GenerateImageTask` écrit un sidecar
+  `<sortie>.provenance.json` (`provider`, `model`, `cacheKey`
+  `ImageCacheKey.forRequest`, `prompt`, `purpose`, `format`, dimensions
+  réelles, `seed`, taille). Sortie Gradle déclarée optionnelle.
+
+| D-V2-005
+| **`Content-Type` unique** : le provider fal ne réinjecte plus l'en-tête
+  (déjà posé par `JavaImageHttp.postJson`).
+
+| D-V2-006
+| **Transport banque uniforme** : Openverse, Wikimedia, Pexels, Pixabay et
+  Unsplash passent par `ImageBankHttp` (retry borné 429/5xx **et**
+  `IOException`, `Retry-After`, backoff). `ImageBankHttp.get` traduit une
+  `IOException` épuisée en `ImageBankException` (sans fuite de clé). Le
+  téléchargement vérifie content-type image/`octet-stream` et un plafond de
+  taille (25 Mo par défaut). `ImageSourcer` peut ainsi basculer de banque.
+
+| D-V2-007
+| **Conformité licence alignée B5/U4** : `ImageLicense.allowsDerivatives`
+  (`CC_BY_ND` = `false`) ; `LicensePolicy.derivativesAllowed = false` par
+  défaut (ND refusé) ; `ImageBank.licensePolicy` par défaut neutre,
+  `UnsplashImageBank` expose `LicensePolicy.unsplash()` (attribution
+  obligatoire) ; `ImageSourcer` fusionne policy globale × policy banque.
+
+| D-V2-008
+| **Sidecars déclarés** : `SourceImageTask.attributionFile` (`@OutputFile`
+  optionnel) et `GenerateImageTask.provenanceFile` (`@OutputFile` optionnel),
+  câblés par le plugin aux chemins par défaut ; repli local conservé pour les
+  appels unitaires directs.
+
+| D-V2-009
+| **Position DAG — pas de fusion dans codex** : codex = N2 READ (corpus, OCR,
+  vision image→texte) ; image-gradle = N2 WRITE (génération/sourcing). La
+  cible architecturale est un **split de couche** : contrats/domaine purs en
+  N0/N1 (`image-contracts`/`image-kernel` : Request/Asset/Dimensions/Format/
+  LicensePolicy/ports) + adaptateurs/tâches en N2, pour supprimer le N2→N2
+  bakery→image. Décision d'exécution (nom du module, repo, release) confiée au
+  pilote — tracée IMG-13.
+
+| D-V2-010
+| **Roadmap v2** : IMG-9 (hardening S-023, oui) → IMG-10 (conformité
+  attribution publiée) → IMG-11 (config DSL + batch/plan/manifest) → IMG-12
+  (renderer/gabarits + marque, convergence Pillow/HTML) → IMG-13 (split
+  N0/N1/N2) → IMG-14 (coût/quotas/observabilité) → IMG-15 (readiness
+  providers + sécurité + tests/gates). L'ordre reste à réviser par le pilote.
+|===
+
+== 4. EPICs / US v2 (backlog)
+
+[cols="1,3,1", options="header"]
+|===
+| EPIC | Périmètre | Statut
+
+| IMG-9
+| **Hardening v2** — F1→F8 : WebP retiré, alpha, inspection réelle,
+  provenance/D14, Content-Type fal, transport banques uniforme, licences
+  ND/policy banque, sidecars `@OutputFile`, doc/API alignés.
+| ✅ TERMINÉ (S-023) — 8 US livrées
+
+| IMG-10
+| **Conformité publication** — gate « aucune image publiée sans attribution »
+  (propagation sidecar dans bakery/slider/document/capsule), matrice
+  licences/ToS par banque, licence des images générées, marquage synthétique.
+| 🟡 PARTIEL (S-026 : `AttributionSidecar` serialize/parse/validate,
+  `VerifyImageAttributionTask` + tâche `verifyImageAttribution`, provenance
+  `synthetic=true` ✅ ; reste propagation consommateurs, matrice ToS, politique
+  licences images générées, gate cross-borough)
+
+| IMG-11
+| **Expérience consommateur** — DSL typé/imbriqué + config providers (modèle,
+  baseUrl, env, timeout, retry), tâche batch/plan (`scope`, `maxPerRun`,
+  manifeste), API/BuildService réutilisable, `force`/`skip`, pagination/
+  langue/résolution min banques.
+| 🟡 PARTIEL (S-024/S-027 : config providers/banques, `allowPaid`, timeout/
+  retry, licence DSL/CLI, FT stubs HTTP, `generateImages` batch plan JSON +
+  manifeste + skip/provenance/budget partagé ✅ ; reste DSL imbriqué/env names,
+  BuildService, pagination/langue/résolution min)
+
+| IMG-12
+| **Renderer & marque** — `ImageRenderer`/templates déterministes (titre,
+  typo, brand tokens, overlays, RTL, offline), convergence Pillow cheroliv.com
+  + `ViralThumbnailBuilder` ; presets par plateforme (`SLIDE`, `SOCIAL_POST`,
+  `FAVICON`, `BANNER`, `VIDEO_COVER`).
+| 🟡 À PLANIFIER
+
+| IMG-13
+| **Split DAG N0/N1/N2** — extraction contrats/domaine purs, suppression du
+  N2→N2 bakery→image, politique semver/ABI (D-V2-009).
+| 🟡 À PLANIFIER (décision pilote)
+
+| IMG-14
+| **Coût, quotas, observabilité** — budget persistant, comptabilité par
+  provider, `allowPaid`, rate limit/disjoncteur, rapport JSON de run.
+| 🟡 PARTIEL (S-024/S-025 : `allowPaid` ✅, `ImageCostTier`/`costTier` ✅,
+  budget persistant `ImageBudgetStore`/`FileImageBudgetStore` ✅,
+  `GenerateImageTask.budgetFile` ✅, `GenerationOutcome`/`attempts[]` +
+  provenance enrichie `costTier`/`budgetUsed`/`budgetRemaining` ✅ ; reste
+  rate limit/disjoncteur par provider, rapport dédié multi-builds)
+
+| IMG-15
+| **Readiness & sécurité** — dogfooding réel par provider/banque (matrice),
+  tests FT stub HTTP génération + `sourceImage`, allowlist/plafond/timeout
+  réseau, `filetype:bitmap` Wikimedia, politique clés (BYOK/rotation),
+  nettoyage detekt/docs/surface.
+| 🟡 PARTIEL (S-024 : FT stubs HTTP génération + `sourceImage`, validation
+  schéma http/https, `filetype:bitmap`, plafond 25 Mo déjà livré S-023 ; reste
+  dogfooding réel, allowlist d'hôtes, BYOK/rotation)
+|===
+
+== 5. Reste hors périmètre S-023 (assumé)
+
+* Capacités provider (Cloudflare/Gemini/HF n'envoient pas dimensions/seed) et
+  payloads : documenté, non modifié (risque de casser les contrats d'API réels
+  et les tests golden JSON) → IMG-11/IMG-15.
+* Budget persistant, `allowPaid`, config modèle/baseUrl/timeout : IMG-11/IMG-14.
+* Renderer/gabarits, convergence Pillow/HTML : IMG-12.
+* Split N0/N1/N2 et publication : IMG-13 ; aucune publication/bump/tag/train
+  en S-023 (GBL-022 D22.7).
+* Q1→Q7 (release 0.0.3, adoption `sourceImage`, dogfooding Unsplash, etc.)
+  restent ⏳ en attente pilote ; S-023 ajoute une surface modifiée (IMG-9) qui
+  alimente le futur candidat train.
+
+== 5bis. Avancement S-024
+
+* **IMG-11 (partiel)** : `ImageExtension` étendue (`providerModels`,
+  `providerBaseUrls`, `bankBaseUrls`, `allowPaid`, `httpTimeoutSeconds`,
+  `retryMaxAttempts`, `retryBaseDelayMillis`, `sourceCommercialUse`,
+  `sourceAttributionAllowed`, `sourceAttributionRequired`,
+  `sourceAllowNoDerivatives`) ; câblage DSL/CLI dans `ImagePlugin` ;
+  `ImageProvidersConfig` (`models`, `baseUrls`, `allowPaid` défaut `true` API,
+  extension défaut `false`) ; `ImageProviderResolver` exclut `fal` si
+  `allowPaid=false` et applique modèles/baseUrls ; `ImageBanksConfig.baseUrls`
+  + resolver surcharges ; `SourceImageTask` construit la `LicensePolicy` depuis
+  le DSL/CLI.
+* **IMG-15 (partiel)** : `JavaImageHttp` refuse tout schéma autre que
+  `http`/`https` ; Wikimedia filtre `filetype:bitmap` ; nouveaux FT TestKit à
+  stub HTTP local (`GenerateImageFunctionalTest` : baseUrl + provenance ;
+  `SourceImageFunctionalTest` : baseUrl + sidecar attribution) ; tests resolver
+  (`allowPaid=false` exclut fal, override modèle).
+* Gates locales S-024 : compiles ×3, `ktlintCheck`, `detekt`, `validatePlugins`,
+  `checkKotlinAbi`, `verifyNoDeprecatedBuildScripts` VERTES ; ABI régénérée ;
+  aucun test local, aucun commit/push/publication/bump/tag.
+
+== 5ter. Avancement S-025
+
+* **IMG-14 (partiel)** : `ImageCostTier` (`FREE`/`PAID`) + `ImageProvider.costTier`
+  (fal = `PAID`) ; `ImageBudgetStore` (port) + `FileImageBudgetStore`
+  (`yyyy-MM-dd=used`, reset nouveau jour, corrompu → 0) ; `ImageBudget` accepte
+  un store + horloge (API `ImageBudget(limit)` inchangée) ;
+  `ImageGenerator.generateWithOutcome` (`GenerationAttempt`, fallback budget) ;
+  `GenerateImageTask.budgetFile` (`@OutputFile` optionnel, CLI/DSL, défaut
+  `<outputDir>/image-budget.json`) ; provenance enrichie (`costTier`,
+  `budgetUsed`, `budgetRemaining`, `attempts[]`) ; `ImageExtension.budgetFile`.
+* Tests : `ImageBudgetStoreTest` (3), assertions provenance étendues ; ABI
+  régénérée ; gates locales VERTES ; aucun test local, aucun commit/push.
+
+== 5quater. Avancement S-026
+
+* **IMG-10 (partiel)** : `AttributionSidecar` (serialize/parse/validate),
+  `SourceImageTask` migré sur ce sérialiseur, `VerifyImageAttributionTask`
+  (audit récursif des sidecars + image associée, échec actionnable) enregistrée
+  comme `verifyImageAttribution` (`-Pimage.verify.dir`, défaut `outputDir`),
+  provenance générée marquée `synthetic=true`. Tests
+  `VerifyImageAttributionTaskTest` (6). ABI régénérée ; gates locales VERTES.
+
+== 5quinquies. Avancement S-027
+
+* **IMG-11 (partiel)** : `ImagePlan`/`ImagePlanEntry` (plan JSON validé),
+  `ImageSpecs` (parseurs partagés), `ImageProvenance` (sidecar factorisé),
+  `GenerateImagesTask` (`generateImages`) avec `planFile`/`outputDir`/
+  `manifestFile`/`force`, budget partagé/persisté, skip des sorties existantes,
+  provenance par entrée, manifeste JSON ; `ImageExtension.planFile`/`planForce`
+  + CLI ; tests `ImagePlanTest` (5) + `GenerateImagesTaskTest` (3). ABI
+  régénérée ; gates locales VERTES.
+
+== 6. Références
+
+* `.agents/CADRAGE_GBL_015_DECISIONS.adoc` — registre D1→D16/B1→B6/U1→U7/Q1→Q7.
+* `.agents/CADRAGE_EPIC_IMG.adoc`, `_BANKS.adoc`, `_UNSPLASH.adoc`.
+* `doc/SOURCING_IMAGES.adoc` — guide `sourceImage`.
+* Rapport de session `.agents/sessions/023-img-v2-hardening.adoc`.

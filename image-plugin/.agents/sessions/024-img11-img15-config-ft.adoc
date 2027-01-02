@@ -1,0 +1,69 @@
+= Session 024 — IMG-11/IMG-15 partiels : config providers/banques, allowPaid, licence DSL, FT stubs HTTP
+:session: 024
+:date: 2027-01-02
+:statut: ✅ TERMINÉ (code + gouvernance) — aucun test local, aucune publication
+:epic: IMG-11 (partiel) + IMG-15 (partiel)
+
+== Mission
+
+Poursuivre l'implémentation de la roadmap v2 (`CADRAGE_IMG_V2.adoc`) après
+IMG-9 : configuration provider/banque accessible, garde payant, politique
+licence exposée, garde réseau, et preuve TestKit à stub HTTP.
+
+== Livré
+
+=== IMG-11 (partiel) — configuration & licence
+
+* `ImageExtension` : `providerModels`, `providerBaseUrls`, `bankBaseUrls`,
+  `allowPaid` (convention plugin `false`), `httpTimeoutSeconds` (60),
+  `retryMaxAttempts` (3), `retryBaseDelayMillis` (500),
+  `sourceCommercialUse` (true), `sourceAttributionAllowed` (true),
+  `sourceAttributionRequired` (false), `sourceAllowNoDerivatives` (false).
+* `ImageProvidersConfig` : `models`, `baseUrls`, `allowPaid` (défaut API `true`
+  pour compatibilité ; le plugin passe `false` par défaut) ;
+  `ImageProviderResolver` applique modèles/baseUrls et **exclut `fal` si
+  `allowPaid=false`** ; helpers par provider (réduction complexité).
+* `ImageBanksConfig.baseUrls` + `ImageBankResolver` surcharges par banque
+  (Openverse, Wikimedia, Unsplash, Pexels, Pixabay).
+* `SourceImageTask` construit la `LicensePolicy` depuis le DSL/CLI.
+* `ImagePlugin` : câblage DSL + CLI `-Pimage.allowPaid`,
+  `-Pimage.httpTimeoutSeconds`, `-Pimage.retryMaxAttempts`,
+  `-Pimage.retryBaseDelayMillis`, `-Pimage.source.license.*` ; extraction
+  `SourceOutputs`/`SourceOptions`/`boolOption` (detekt LongMethod).
+
+=== IMG-15 (partiel) — sécurité & preuves
+
+* `JavaImageHttp` valide le schéma (`http`/`https` uniquement).
+* Wikimedia : filtre `filetype:bitmap` dans la recherche.
+* FT TestKit avec stub HTTP local (`com.sun.net.httpserver`) :
+  - `GenerateImageFunctionalTest` : `generateImage` via `providerBaseUrls`
+    (pollinations local) → image normalisée + sidecar provenance ;
+  - `SourceImageFunctionalTest` (nouveau) : `sourceImage` via `bankBaseUrls`
+    (openverse local) → image normalisée + sidecar attribution.
+* Tests unitaires resolver : `allowPaid=false` exclut fal ; override modèle.
+* ABI régénérée (`updateKotlinAbi`) ; `checkKotlinAbi` VERT.
+
+== Gates locales (Local = Build, aucun test local)
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin` VERTES.
+* `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi`,
+  `verifyNoDeprecatedBuildScripts` VERTS.
+* Aucun `test`/`check`/`assemble`/`publish*` exécuté localement.
+* CI non déclenchée (aucun commit/push) ; preuve attendue après push.
+
+== Reste (tracé BACKLOG / cadrage)
+
+* IMG-10 conformité publication (gate attribution, propagation, licence
+  images générées, matrice ToS) ; IMG-11 (DSL imbriqué/env names, batch/plan/
+  manifeste, BuildService, pagination/langue/résolution min) ; IMG-12 renderer/
+  gabarits/marque ; IMG-13 split DAG N0/N1/N2 ; IMG-14 coût/quotas/observabilité ;
+  IMG-15 (dogfooding réel providers/banques, allowlist d'hôtes, BYOK/rotation).
+* Q1→Q7 (release 0.0.3, adoption `sourceImage`, etc.) ⏳ pilote.
+
+== Bilan
+
+* Surface consommateur modifiée ? **OUI** (nouvelles propriétés d'extension,
+  CLI, champs config, ABI) → candidat train `0.0.3` (non exécuté, GBL-022 D22.7).
+* Zéro secret, aucun fichier gitignoré lu, English only dans le code/tests.
+* Rapport : ce fichier ; gouvernance synchronisée (PROMPT_REPRISE S-024 → 025,
+  INDEX, SESSIONS_HISTORY, BACKLOG, TEST_COVERAGE_ANALYSIS, archive).

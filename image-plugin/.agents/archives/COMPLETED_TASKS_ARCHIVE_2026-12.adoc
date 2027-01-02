@@ -117,3 +117,39 @@
 * `settings.gradle.kts` : settings plugin `0.0.61 → 0.0.62`, `catalogVersion` `0.0.279 → 0.0.281` ; locks rafraîchis (`workspace-bom` `0.0.281`) ; `CHANGELOG.md` mis à jour.
 * Gardes `verifyWorkspaceBomPin` (`expected '0.0.281'`), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; `compileKotlin compileTestKotlin` VERTS ; CI `test.yml` verte.
 * Aucun bump/publication/tag/train, aucun test local ; surface consommateur **non**. Rapport `.agents/sessions/022-rollout-bom-0.0.281.adoc`.
+
+== IMG-9 — Hardening v2 (S-023, 2027-01-02)
+
+Revue de code + cadrage v2 (`.agents/CADRAGE_IMG_V2.adoc`) et durcissement
+livré : WebP retiré, alpha, inspection réelle, provenance/D14, Content-Type
+fal, transport banques uniforme, licences ND/policy banque, sidecars
+`@OutputFile`. Gates locales VERTES ; candidat train 0.0.3 ; rapport
+`.agents/sessions/023-img-v2-hardening.adoc`.
+
+
+== IMG-11 / IMG-15 — partiels S-024 (2027-01-02)
+
+Config providers/banques + `allowPaid` + licence DSL/CLI + timeout/retry +
+garde schéma http/https + Wikimedia `filetype:bitmap` + FT stubs HTTP locaux
+(`generateImage`, `sourceImage`). Gates locales VERTES ; candidat train 0.0.3 ;
+rapport `.agents/sessions/024-img11-img15-config-ft.adoc`.
+
+== IMG-14 partiel — budget persistant, coût/observabilité, rapport de run (S-025, 2027-01-02)
+
+`ImageCostTier`/`costTier`, `ImageBudgetStore`/`FileImageBudgetStore`,
+`GenerateImageTask.budgetFile`, `GenerationOutcome`/`attempts[]`, provenance
+enrichie. Gates locales VERTES ; candidat train 0.0.3 ; rapport
+`.agents/sessions/025-img14-budget-report.adoc`.
+
+== IMG-10 partiel — conformité attribution (S-026, 2027-01-02)
+
+`AttributionSidecar` + `VerifyImageAttributionTask`/`verifyImageAttribution` +
+provenance `synthetic=true`. Gates locales VERTES ; candidat train 0.0.3 ;
+rapport `.agents/sessions/026-img10-attribution-compliance.adoc`.
+
+== IMG-11 partiel — batch generateImages (S-027, 2027-01-02)
+
+`ImagePlan`/`ImageSpecs`/`ImageProvenance`, tâche `generateImages` (plan JSON,
+manifeste, skip/force, budget partagé, provenance), extension/CLI. Gates locales
+VERTES ; candidat train 0.0.3 ; rapport
+`.agents/sessions/027-img11-batch-plan-manifest.adoc`.

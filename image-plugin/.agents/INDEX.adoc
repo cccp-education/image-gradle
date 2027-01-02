@@ -1,6 +1,11 @@
 
 
-_Derniere mise a jour_ : 2026-12-31 — Session 022 — **Rollout catalogue/BOM workspace 0.0.281 + settings plugin 0.0.62** : `catalogVersion` `0.0.279 → 0.0.281`, settings plugin `0.0.61 → 0.0.62`, locks rafraîchis (`workspace-bom` `0.0.281`), `CHANGELOG.md` mis à jour ; gardes `verifyWorkspaceBomPin` (`expected '0.0.281'`), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; `compileKotlin compileTestKotlin` VERTS ; CI `test.yml` verte ; aucun bump/publication/tag/train ; surface consommateur **non** ; rapport `.agents/sessions/022-rollout-bom-0.0.281.adoc`.
+_Derniere mise a jour_ : 2027-01-02 — Session 027 — **IMG-11 partiel** : `ImagePlan`/`ImagePlanEntry`, `ImageSpecs`, `ImageProvenance` factorisé, tâche `generateImages` (plan JSON, manifeste, skip/force, budget partagé, provenance par entrée), `ImageExtension.planFile/planForce` + CLI ; tests `ImagePlanTest` (5) + `GenerateImagesTaskTest` (3) ; compiles ×3 + ktlint + detekt + validatePlugins + checkKotlinAbi + verifyNoDeprecatedBuildScripts VERTES ; ABI régénérée ; aucun commit/push/publication ; surface **OUI** → candidat train 0.0.3 ; rapport `.agents/sessions/027-img11-batch-plan-manifest.adoc`.
+_Derniere mise a jour (anterieure)_ : 2027-01-02 — Session 026 — **IMG-10 partiel** : `AttributionSidecar` (serialize/parse/validate), `VerifyImageAttributionTask` + tâche `verifyImageAttribution` (audit sidecars + image associée), provenance `synthetic=true`, tests `VerifyImageAttributionTaskTest` (6) ; compiles ×3 + ktlint + detekt + validatePlugins + checkKotlinAbi + verifyNoDeprecatedBuildScripts VERTES ; ABI régénérée ; aucun commit/push/publication ; surface **OUI** → candidat train 0.0.3 ; rapport `.agents/sessions/026-img10-attribution-compliance.adoc`.
+_Derniere mise a jour (anterieure)_ : 2027-01-02 — Session 025 — **IMG-14 partiel** : `ImageCostTier`/`costTier` (fal PAID), budget persistant `ImageBudgetStore`/`FileImageBudgetStore` + `GenerateImageTask.budgetFile`, `ImageGenerator.generateWithOutcome`/`attempts[]`, provenance enrichie (`costTier`, `budgetUsed`, `budgetRemaining`, `attempts[]`) ; tests `ImageBudgetStoreTest` + assertions provenance ; compiles ×3 + ktlint + detekt + validatePlugins + checkKotlinAbi + verifyNoDeprecatedBuildScripts VERTES ; ABI régénérée ; aucun commit/push/publication ; surface **OUI** → candidat train 0.0.3 ; rapport `.agents/sessions/025-img14-budget-report.adoc`.
+_Derniere mise a jour (anterieure)_ : 2027-01-02 — Session 024 — **IMG-11/IMG-15 partiels** : config providers/banques (`providerModels`, `providerBaseUrls`, `bankBaseUrls`), `allowPaid` (fal exclu par défaut plugin), timeout/retry, licence DSL/CLI, garde schéma http/https, Wikimedia `filetype:bitmap`, FT stubs HTTP locaux (`generateImage`+provenance, `sourceImage`+attribution) ; gates locales VERTES ; aucun commit/push/publication ; surface **OUI** → candidat train 0.0.3 ; rapport `.agents/sessions/024-img11-img15-config-ft.adoc`.
+_Derniere mise a jour (anterieure)_ : 2027-01-02 — Session 023 — **Revue de code + cadrage v2 + IMG-9 hardening** : `.agents/CADRAGE_IMG_V2.adoc` (F1→F12, V1→V10, D-V2-001→010, roadmap IMG-9→IMG-15) ; IMG-9 livré (WebP retiré, alpha, `ImageInspector`, provenance/D14, Content-Type fal, transport banques retry/IO/content-type/plafond, licences ND + policy par banque, sidecars `@OutputFile` optionnels, dépendance inutile retirée) ; gates locales VERTES (`compile` ×3, `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi`, gardes workspace) ; aucun commit/push/publication/bump/tag ; surface consommateur **OUI** → candidat train 0.0.3 ; rapport `.agents/sessions/023-img-v2-hardening.adoc`.
+_Derniere mise a jour (anterieure)_ : 2026-12-31 — Session 022 — **Rollout catalogue/BOM workspace 0.0.281 + settings plugin 0.0.62** : `catalogVersion` `0.0.279 → 0.0.281`, settings plugin `0.0.61 → 0.0.62`, locks rafraîchis (`workspace-bom` `0.0.281`), `CHANGELOG.md` mis à jour ; gardes `verifyWorkspaceBomPin` (`expected '0.0.281'`), `verifyCentralPortalCentralized`, `verifyNoGuardDuplication` VERTES ; `compileKotlin compileTestKotlin` VERTS ; CI `test.yml` verte ; aucun bump/publication/tag/train ; surface consommateur **non** ; rapport `.agents/sessions/022-rollout-bom-0.0.281.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-31 — Session 021 — **CNV-HYG-3 rollout : `education.cccp.build.hygiene` par substitution source** : `includeBuild` conditionnel ; `hygiene` (`actionsPinned`/`changelog`/`evals`) + fix ktlint préexistant ; `CHANGELOG.md` racine ; action `checkout-conventions-source` ; `test.yml` actions SHA-pinned + checkout conventions ; `.gitignore` `.deps` ; gates locales VERTES (`ACTIONS PIN OK: 2 file(s), 4 uses scanned, 0 warning(s)`, `CHANGELOG OK`, `EVALS OK`) ; aucun bump/publication/tag/train ; surface consommateur **non** ; rapport `.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`.
 _Derniere mise a jour (anterieure)_ : 2026-12-30 — Session 020 — **PINS-BOM-5 : adoption verifyWorkspaceBomPin + re-pin 0.0.279** : plateforme BOM via `WorkspaceCatalogCoordinates.workspaceBomNotation(...)`, `catalogVersion → 0.0.279`, locks rafraîchis, garde `WORKSPACE BOM PIN OK: expected '0.0.279'`, compiles VERTS ; aucun bump/publication/tag, aucun test local. Rapport `.agents/sessions/020-pins-bom-5-rollout.adoc`.
 _Session 019 (2026-12-30)_ : CNV-25 Central Portal / nmcp centralisé (conventions 0.0.61) — `settings.gradle.kts` sans plugin nmcp/`globalProps`/`nmcpSettings`, bump `build.workspace` `0.0.57 → 0.0.61`, `workspaceConventions` conservé ; `gradle.lockfile` (BOM `0.0.278`) ; gates statiques + `verifyCentralPortalCentralized` VERTS ; CI `test.yml` run `52786146696` **verte** (commit `a6dc0f3`) ; surface consommateur **non** ; rapport `.agents/sessions/019-nmcp-centralized-rollout.adoc`.
@@ -20,7 +25,7 @@ _Session 018 (2026-12-30)_ : cadrage consolidé GBL-015 (`CADRAGE_GBL_015_DECISI
 | Licence | **Apache 2.0** (public OSS)
 | Repo | `foundry/public/image-gradle/`
 | Architecture | **Plugin Indépendant + Racine Consommateur** (article 0124)
-| Statut | ✅ S-018 — GBL-015 décisions consolidées (Q1→Q7 en attente pilote) ; IMG-0→IMG-8 TERMINÉS ; release 0.0.3 candidate (instruction pilote requise) |
+| Statut | ✅ S-027 — IMG-9 ✅ ; IMG-10/11/14/15 🟡 partiels ; IMG-0→IMG-9 TERMINÉS ; roadmap v2 restante IMG-12/13 + restes 10/11/14/15 🟡 ; release 0.0.3 candidate |
 | Origine | extraction de `bakery.image.*` (`BKY-ARTICLE-IMAGES`, S-284→S-287)
 |===
 
@@ -56,10 +61,20 @@ image-gradle/                  ← racine consommateur (dogfood)
 | IMG-8 | Support Unsplash complet (API officielle, tracking, attribution UTM, quotas) | 5 | ✅ TERMINÉ (S-016 — 8a/8b/8c : headers/retry, adapter conforme, BDD/doc, dogfooding skip sans clé) |
 | CNV-21-4 | Convention `education.cccp.build.quality` (explicit API, ABI, locking) | 2 | ✅ TERMINÉ (S-017 — 38 fichiers, `api/image-plugin.api`, lockfiles, gates statiques VERTS) |
 | GBL-015 (consolidation) | Registre unique des décisions de cadrage (providers, banques, licences/attribution, consommateurs), alternatives, US, critères, risques et questions ouvertes | 1 | ✅ TERMINÉ (S-018 — `CADRAGE_GBL_015_DECISIONS.adoc` ; Q1→Q7 ⏳ EN ATTENTE PILOTE) |
+| IMG-9 | **Hardening v2** — WebP retiré, alpha, inspection réelle, provenance/D14, Content-Type fal, transport banques uniforme, licences ND/policy banque, sidecars `@OutputFile` | 5 | ✅ TERMINÉ (S-023) |
+| IMG-10 | **Conformité publication** — gate attribution, propagation sidecar, licence images générées, matrice ToS | 5 | 🟡 PARTIEL (S-026) — AttribSidecar/verifyImageAttribution/synthetic ✅ ; reste propagation/matrice/politique |
+| IMG-11 | **Expérience consommateur** — DSL typé/config providers, batch/plan/manifest, API/BuildService | 8 | 🟡 PARTIEL (S-024/S-027) — config/allowPaid/licence/FT + `generateImages` batch/plan/manifest ✅ ; reste DSL imbriqué/BuildService/pagination |
+| IMG-12 | **Renderer & marque** — gabarits déterministes (titre/typo/brand/overlays/RTL), convergence Pillow/HTML, presets plateformes | 8 | 🟡 À PLANIFIER |
+| IMG-13 | **Split DAG N0/N1/N2** — contrats/domaine purs + adaptateurs, fin du N2→N2 | 5 | 🟡 À PLANIFIER (décision pilote) |
+| IMG-14 | **Coût, quotas, observabilité** — budget persistant, `allowPaid`, rate limit/disjoncteur, rapport JSON | 5 | 🟡 PARTIEL (S-024/S-025) — allowPaid/costTier/budget persistant/rapport provenance ✅ ; reste disjoncteur + rapport multi-builds |
+| IMG-15 | **Readiness & sécurité** — dogfooding providers/banques, FT stub HTTP, allowlist/plafond/timeout, `filetype:bitmap`, nettoyage detekt/docs | 5 | 🟡 PARTIEL (S-024) — FT stubs/schema/bitmap ✅ |
 |===
 
 == Cadrage
 
+* `.agents/CADRAGE_IMG_V2.adoc` — **cadrage v2** (S-023) : constats de la revue
+  (F1→F12, V1→V10), décisions D-V2-001→010, EPICs IMG-9→IMG-15, reste hors
+  périmètre, réponse DAG « pas de fusion dans codex ».
 * `.agents/CADRAGE_GBL_015_DECISIONS.adoc` — **registre consolidé GBL-015**
   (S-018) : décisions D1→D16, B1→B6, U1→U7, alternatives écartées, US,
   critères, risques R1→R8, questions ouvertes Q1→Q7.
@@ -142,3 +157,16 @@ image-gradle/                  ← racine consommateur (dogfood)
   Q1→Q7 ⏳ EN ATTENTE PILOTE) — documentaire pur, aucun code/bump/publication
   (`.agents/CADRAGE_GBL_015_DECISIONS.adoc`,
   `.agents/sessions/018-gbl-015-cadrage-decisions.adoc`).
+* **S-019** — CNV-25 Central Portal/nmcp centralisé (`.agents/sessions/019-nmcp-centralized-rollout.adoc`).
+* **S-020** — PINS-BOM-5 : `verifyWorkspaceBomPin` + re-pin 0.0.279 (`.agents/sessions/020-pins-bom-5-rollout.adoc`).
+* **S-021** — CNV-HYG-3 : `hygiene` par substitution source + `CHANGELOG.md` (`.agents/sessions/021-cnv-hyg-3-source-rollout.adoc`).
+* **S-022** — Rollout catalogue/BOM 0.0.281 + settings plugin 0.0.62 (`.agents/sessions/022-rollout-bom-0.0.281.adoc`).
+* **S-023** — Revue de code + cadrage v2 + IMG-9 hardening (`.agents/CADRAGE_IMG_V2.adoc`,
+  `.agents/sessions/023-img-v2-hardening.adoc`).
+* **S-024** — IMG-11/IMG-15 partiels : config providers/banques + allowPaid + licence DSL + FT stubs HTTP
+  (`.agents/sessions/024-img11-img15-config-ft.adoc`).
+* **S-025** — IMG-14 partiel : budget persistant + cost tier + rapport provenance
+  (`.agents/sessions/025-img14-budget-report.adoc`).
+* **S-026** — IMG-10 partiel : conformité attribution (`AttributionSidecar`,
+  `verifyImageAttribution`, `synthetic`) (`.agents/sessions/026-img10-attribution-compliance.adoc`).
+* **S-027** — IMG-11 partiel : batch `generateImages` (`.agents/sessions/027-img11-batch-plan-manifest.adoc`).

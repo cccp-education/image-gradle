@@ -1,14 +1,13 @@
 package image.provider
 
 import image.ImageAsset
-import image.ImageFormat
 import image.ImageGenerationException
 import image.ImageProvider
 import image.ImageRequest
 import java.net.URLEncoder
 
 public class PollinationsImageProvider(
-    private val model: String = "flux",
+    public override val model: String = "flux",
     private val http: ImageHttp,
     private val baseUrl: String = "https://image.pollinations.ai",
 ) : ImageProvider {
@@ -18,8 +17,7 @@ public class PollinationsImageProvider(
         val response = http.get(buildUrl(request))
         requireSuccess(response)
         requireImageContent(response)
-        val format = ImageFormat.fromMimeType(response.contentType) ?: request.format
-        return ImageAsset(format, request.dimensions, response.body, id, request.prompt)
+        return providerAsset(request, response.body, id, response.contentType)
     }
 
     private fun buildUrl(request: ImageRequest): String {

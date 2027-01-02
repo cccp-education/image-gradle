@@ -11,6 +11,7 @@ public class UnsplashImageBank(
     private val sleeper: (Long) -> Unit = { Thread.sleep(it) },
 ) : ImageBank {
     override val id: String = "unsplash"
+    override val licensePolicy: LicensePolicy get() = LicensePolicy.unsplash()
     private val transport = ImageBankHttp(http, config.retryMaxAttempts, config.retryBaseDelayMillis, sleeper)
     private val baseUrl: String = config.unsplashBaseUrl.trimEnd('/')
 
@@ -61,7 +62,7 @@ public class UnsplashImageBank(
     override fun download(candidate: StockImageCandidate): ByteArray {
         trackDownload(candidate)
         val response = transport.get(candidate.downloadUrl, emptyMap(), id)
-        return response.body
+        return verifiedImageBytes(response, id)
     }
 
     private fun trackDownload(candidate: StockImageCandidate) {

@@ -19,6 +19,7 @@ public data class ImageBanksConfig(
     public val pixabayBaseUrl: String = "https://pixabay.com",
     public val openverseBaseUrl: String = "https://api.openverse.org",
     public val wikimediaBaseUrl: String = "https://commons.wikimedia.org",
+    public val baseUrls: Map<String, String> = emptyMap(),
     public val retryMaxAttempts: Int = DEFAULT_RETRY_MAX_ATTEMPTS,
     public val retryBaseDelayMillis: Long = DEFAULT_RETRY_BASE_DELAY_MILLIS,
 ) {

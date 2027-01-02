@@ -24,6 +24,16 @@ image {
     sourcePurpose.set("OG_CARD")   // ARTICLE | OG_CARD | THUMBNAIL (défaut OG_CARD)
     sourceBank.set("auto")         // auto | openverse | wikimedia | unsplash | pexels | pixabay
     sourceBankOrder.set(listOf("openverse", "wikimedia", "unsplash", "pexels", "pixabay"))
+    // Politique de licence (défauts alignés B5 : NC/ND/OTHER refusés)
+    sourceCommercialUse.set(true)
+    sourceAttributionAllowed.set(true)
+    sourceAttributionRequired.set(false)
+    sourceAllowNoDerivatives.set(false)
+    // Surcharges réseau (tests, miroirs)
+    bankBaseUrls.set(mapOf("openverse" to "https://api.openverse.org"))
+    httpTimeoutSeconds.set(60)
+    retryMaxAttempts.set(3)
+    retryBaseDelayMillis.set(500)
     // Configuration Unsplash (voir section dédiée)
     sourceUnsplashUtmSource.set("cccp-education")
     sourceUnsplashOrderBy.set("relevant")
@@ -43,6 +53,14 @@ image {
 | `-Pimage.source.bank=auto` | Banque explicite ou `auto` (ordre `sourceBankOrder`)
 | `-Pimage.source.bankOrder=openverse,unsplash` | Ordre des banques en mode `auto`
 | `-Pimage.source.output=<chemin>` | Sortie explicite (défaut `build/images/source-<hash>.png`)
+| `-Pimage.source.attribution=<chemin>` | Sidecar d'attribution explicite (défaut `<nom>.attribution.json`)
+| `-Pimage.source.license.commercialUse=true` | Autorise l'usage commercial (défaut `true`)
+| `-Pimage.source.license.attributionAllowed=true` | Autorise les licences exigeant attribution (défaut `true`)
+| `-Pimage.source.license.attributionRequired=false` | Exige l'attribution même si la licence ne l'impose pas
+| `-Pimage.source.license.allowNoDerivatives=false` | Accepte les licences ND (refusées par défaut)
+| `-Pimage.retryMaxAttempts=3` | Plafond de tentatives (retry 429/5xx/`IOException`)
+| `-Pimage.retryBaseDelayMillis=500` | Délai de base entre tentatives
+| `-Pimage.httpTimeoutSeconds=60` | Timeout HTTP des appels
 | `-Pimage.source.unsplash.utmSource=<app>` | `utm_source` d'attribution Unsplash (défaut `cccp-education`)
 | `-Pimage.source.unsplash.orderBy=relevant` | `order_by` Unsplash (`relevant` ou `latest`)
 | `-Pimage.source.unsplash.contentFilter=high` | `content_filter` Unsplash (`high` ou `low`)
@@ -76,9 +94,18 @@ message explicite (`no image bank configured`). Ordre free-first par défaut :
 
 `ImageLicense` : `CC0`, `PUBLIC_DOMAIN`, `ROYALTY_FREE`, `CC_BY`, `CC_BY_SA`,
 `CC_BY_NC`, `CC_BY_ND`, `OTHER`. `LicensePolicy` par défaut :
-usage commercial autorisé, licences NC/`OTHER` refusées, attribution acceptée.
-La fabrique `LicensePolicy.unsplash()` rend l'attribution obligatoire
-(auteur + page source non vides), conformément aux guidelines Unsplash.
+usage commercial autorisé, licences NC/ND/`OTHER` refusées (ND via
+`allowsDerivatives = false`, `allowNoDerivatives = false`), attribution
+acceptée. La fabrique `LicensePolicy.unsplash()` rend l'attribution obligatoire
+(auteur + page source non vides), conformément aux guidelines Unsplash ; chaque
+banque expose sa propre `licensePolicy` (neutre par défaut, Unsplash =
+obligatoire) fusionnée avec la policy globale par `ImageSourcer`.
+
+Toutes les banques partagent le transport `ImageBankHttp` : retry borné
+(429/5xx et `IOException`, `Retry-After`/backoff), échec 401/403 immédiat sans
+fuite de clé ; un téléchargement doit être de type image (ou
+`application/octet-stream`) et rester sous le plafond de 25 Mo. Le sidecar
+d'attribution est une sortie Gradle déclarée (`@OutputFile` optionnel).
 
 Chaque sourcing écrit un sidecar `<nom>.attribution.json` à côté de l'image :
 
@@ -127,6 +154,19 @@ vérifiable).
   **429** et **5xx** sont retentés de façon **bornée** (3 tentatives par défaut)
   avec `Retry-After` (secondes) ou backoff croissant ; une fois le plafond
   atteint, l'échec expose les métadonnées de quota.
+
+== Audit d'attribution
+
+[source,shell]
+----
+cd .. && ./gradlew verifyImageAttribution [-Pimage.verify.dir=build/images]
+----
+
+La tâche parcourt récursivement les `*.attribution.json` du répertoire, valide
+les champs requis (`bank`, `candidateId`, `sourcePageUrl`, `downloadUrl`, plus
+`author` et `licenseUrl` pour une licence exigeant l'attribution) et vérifie
+que l'image associée existe (`png`/`jpg`/`jpeg`). Échec actionnable listant
+chaque fichier et ses manques.
 
 == Dogfooding
 

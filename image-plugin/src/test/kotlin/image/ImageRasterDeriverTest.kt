@@ -54,9 +54,15 @@ class ImageRasterDeriverTest {
     }
 
     @Test
-    fun `rejects an unsupported output format`() {
-        assertFailsWith<ImageGenerationException> {
-            ImageRasterDeriver.derive(pngBytes(100, 100), ImageDimensions.ogCard(), ImageFormat.WEBP)
-        }
+    fun `preserves transparency when deriving a PNG`() {
+        val transparent = BufferedImage(20, 20, BufferedImage.TYPE_INT_ARGB)
+        val encoded = ByteArrayOutputStream().also { ImageIO.write(transparent, "png", it) }.toByteArray()
+
+        val derived = ImageRasterDeriver.derive(encoded, ImageDimensions.ogCard(), ImageFormat.PNG)
+
+        val image = ImageIO.read(ByteArrayInputStream(derived))
+        assertNotNull(image)
+        assertTrue(image.colorModel.hasAlpha())
+        assertEquals(0, image.getRGB(0, 0) ushr 24)
     }
 }

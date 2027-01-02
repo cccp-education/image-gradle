@@ -1,0 +1,87 @@
+= Session 023 — image-gradle v2 : revue, cadrage, durcissement IMG-9
+:session: 023
+:date: 2027-01-02
+:statut: ✅ TERMINÉ (code + gouvernance) — aucun test local, aucune publication
+:epic: IMG-9 + cadrage `.agents/CADRAGE_IMG_V2.adoc`
+
+== Mission
+
+Revue de code complète de `image-gradle` (demande pilote), réponse à la
+question « fallait-il fusionner dans codex ? », puis cadrage et implémentation
+des recommandations dans la littérature agentique.
+
+== Réponse codex / fusion
+
+Codex = N2 READ (corpus, OCR, vision image→texte, provenance) ; aucun code de
+génération/sourcing d'image en production. `image-gradle` = N2 WRITE
+(prompt→image + banques + licences), extrait de `bakery.image.*` (GBL-015).
+Décisions D1/D2/B1 : un seul propriétaire par verbe ; pas de fusion dans codex.
+**Trou de cadrage confirmé** : image-gradle est N2 et bakery (N2) le consomme
+directement (`implementation(ws.image.plugin)`, imports `image.*`) → violation
+N2→N2 ; le cadrage posait la question « N2 partagé vs N1 » sans la trancher.
+Proposition actée (D-V2-009, IMG-13) : split contrats/domaine purs N0/N1 +
+adaptateurs/tâches N2.
+
+== Cadrage persisté
+
+* Créé `.agents/CADRAGE_IMG_V2.adoc` : constats F1→F12 (code) et V1→V10
+  (cadrage/vision), décisions D-V2-001→010, EPICs IMG-9→IMG-15, reste hors
+  périmètre S-023, références.
+
+== IMG-9 — hardening v2 implémenté
+
+[cols="2,3", options="header"]
+|===
+| Décision | Livré
+
+| D-V2-001 WebP | `ImageFormat.WEBP` retiré (enum + parsers) ; doc `ImageExtension` alignée ; tests mis à jour.
+| D-V2-002 alpha | `ImageRasterDeriver` écrit en `TYPE_INT_ARGB` si source alpha et cible ≠ JPEG ; test alpha ajouté.
+| D-V2-003 inspection | `ImageInspector`/`ImageInspection` (format/dimensions réels) ; `ImageNormalizer` réutilise ; `providerAsset` unifie les 5 providers avec repli content-type/request ; tests providers préservés.
+| D-V2-004 provenance/D14 | `ImageProvider.model` (défaut `id`) ; `GenerateImageTask.provenanceFile` (`@OutputFile` optionnel) + JSON (`provider`, `model`, `cacheKey` via `ImageCacheKey.forRequest`, `prompt`, `purpose`, `format`, dimensions, `seed`, `sizeBytes`) ; câblage `ImagePlugin` ; test provenance ajouté.
+| D-V2-005 fal | en-tête `Content-Type` dupliqué retiré du provider (reste posé par `JavaImageHttp.postJson`).
+| D-V2-006 banques | `ImageBankHttp.get` retente aussi `IOException` (borné, `ImageBankException` finale) ; Openverse/Wikimedia/Pexels/Pixabay passent par le transport commun ; `verifiedImageBytes` (content-type image/octet-stream + plafond 25 Mo) ; `downloadCandidate` ; resolver propage retry config ; tests retry réseau ajoutés.
+| D-V2-007 licences | `ImageLicense.allowsDerivatives` (`CC_BY_ND` false) ; `LicensePolicy(allowNoDerivatives = false)` par défaut + `neutral()`/`mergedWith()` ; `ImageBank.licensePolicy` (défaut neutre, Unsplash = `LicensePolicy.unsplash()`) ; `ImageSourcer` fusionne policy globale × banque ; test ND/allowNoDerivatives ajouté.
+| D-V2-008 sidecars | `SourceImageTask.attributionFile` (`@OutputFile` optionnel) + `-Pimage.source.attribution` ; câblage plugin ; repli local conservé pour les tests directs.
+| F9 build | `implementation(libs.kotlin.gradle.plugin)` inutilisée retirée ; `gradle.lockfile` rafraîchi (`dependencies --write-locks`).
+| Docs | `README.md` (fal + provenance), `AGENT.adoc` (coordonnées/session/providers/banques), `doc/SOURCING_IMAGES.adoc` (licences ND, transport, plafond, CLI attribution), `CHANGELOG.md` (section Fixed IMG-9).
+|===
+
+Fichiers créés : `ImageInspector.kt`, `provider/ProviderImageAsset.kt`.
+Fichiers modifiés (prod) : `ImageFormat`, `ImageRasterDeriver`, `ImageNormalizer`,
+`ImageExtension`, `ImageProvider`, `ImagePlugin`, `GenerateImageTask`,
+`SourceImageTask`, `BankHttp`, `BankJson`, `ImageBank`, `ImageLicense`,
+`ImageSourcer`, `OpenverseImageBank`, `PexelsImageBank`, `PixabayImageBank`,
+`WikimediaCommonsImageBank`, `UnsplashImageBank`, `CloudflareFluxProvider`,
+`FalImageProvider`, `GeminiImageProvider`, `HfInferenceImageProvider`,
+`PollinationsImageProvider`, `build.gradle.kts`, `gradle.lockfile`.
+Tests modifiés/ajoutés : `ImageFormatTest`, `ImageRasterDeriverTest`,
+`ImageBankDomainTest`, `ImageBankHttpTest`, `GenerateImageTaskTest`.
+ABI régénérée : `api/image-plugin.api` (`updateKotlinAbi`, `checkKotlinAbi` VERT).
+
+== Gates locales (Local = Build, aucun test local)
+
+* `compileKotlin`, `compileTestKotlin`, `compileFunctionalTestKotlin` — **VERTS**.
+* `ktlintCheck`, `detekt`, `validatePlugins`, `checkKotlinAbi` — **VERTS**.
+* `verifyWorkspaceBomPin` (`expected '0.0.281'`), `verifyCentralPortalCentralized`,
+  `verifyNoGuardDuplication`, `verifyNoDeprecatedBuildScripts` — **VERTS**.
+* Aucun `test`/`check`/`assemble`/`publish*` exécuté localement.
+* CI non déclenchée (aucun commit/push effectué) ; preuve CI attendue après push.
+
+== Hors périmètre S-023 (assumé, tracé)
+
+Capacités provider (dimensions/seed non envoyés par Cloudflare/Gemini/HF) et
+payloads ; batch/plan/manifeste + config DSL ; renderer/gabarits + marque ;
+split DAG N0/N1/N2 ; budget persistant/`allowPaid`/coût ; allowlist SSRF,
+`filetype:bitmap` Wikimedia ; Q1→Q7 (release 0.0.3, adoption `sourceImage`,
+dogfooding Unsplash). Voir `CADRAGE_IMG_V2.adoc` §4/§5.
+
+== Bilan
+
+* Surface consommateur modifiée ? **OUI** (retrait breaking `WEBP`, ajout
+  `provenanceFile`/`attributionFile`, `ImageProvider.model`, `ImageInspection`,
+  `LicensePolicy.allowNoDerivatives`, signatures banques) → **candidat train
+  release `0.0.3`** (non exécuté, GBL-022 D22.7 — aucune publication/bump/tag).
+* Zéro secret. Aucun fichier gitignoré lu. English only dans le code/tests.
+* Rapport : ce fichier. Gouvernance : `PROMPT_REPRISE.adoc` (S-023 → 024),
+  `.agents/INDEX.adoc`, `.agents/SESSIONS_HISTORY.adoc`, `BACKLOG.adoc`,
+  `.agents/TEST_COVERAGE_ANALYSIS.adoc`, `.agents/archives/`.

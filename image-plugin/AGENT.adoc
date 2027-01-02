@@ -4,8 +4,8 @@ _Produit_ : Génération et dérivés d'images (illustrations, cartes Open Graph
 _Licence_ : **Apache 2.0** (plugin public OSS)
 _DAG_ : N2 — plugin métier ; consommé par `bakery`, `slider`, `capsule`, `document`
 _Plugin_ : image-gradle — `foundry/public/image-gradle/`
-_Coordonnées_ : `education.cccp:image-plugin:0.0.1` (squelette — publication à venir)
-_Session_ : 001 (architecture « Plugin Indépendant + Racine Consommateur », article 0124)
+_Coordonnées_ : `education.cccp:image-plugin:0.0.2` (publié ; surface IMG-9 non publiée)
+_Session_ : 024 (config providers/banques + `allowPaid` + garde réseau + FT stubs HTTP — cadrage `.agents/CADRAGE_IMG_V2.adoc`)
 
 == Architecture (article 0124)
 
@@ -42,7 +42,9 @@ cd .. && ./gradlew tasks
 `image-gradle` est le **plugin image** du workspace : il possède la
 **génération** d'images (prompt → image) et ses **dérivés** (cartes Open Graph,
 miniatures, redimensionnements), avec un **pool de providers** (Cloudflare FLUX,
-HuggingFace, Gemini, Qwen-Image, Pollinations) et une politique de clés/dégradation.
+HuggingFace, Gemini, Qwen-Image, Pollinations, fal.ai opt-in) et une politique de
+clés/dégradation ; sourcing d'images libres (banques CC/royalty-free) avec
+licences et sidecar d'attribution.
 
 Il **extrait** le moteur aujourd'hui enfoui dans `bakery.image.*`
 (EPIC `BKY-ARTICLE-IMAGES`, S-286/S-287) — bakery devient **consommateur**.

@@ -32,7 +32,7 @@ private data class CloudflareResponse(
 public class CloudflareFluxProvider(
     private val accountId: String,
     private val tokens: ProviderKeyPool,
-    private val model: String = "@cf/black-forest-labs/flux-1-schnell",
+    public override val model: String = "@cf/black-forest-labs/flux-1-schnell",
     private val steps: Int = 4,
     private val http: ImageHttp,
     private val baseUrl: String = "https://api.cloudflare.com/client/v4",
@@ -43,7 +43,7 @@ public class CloudflareFluxProvider(
         val token = requireToken()
         val response = post(request, token)
         val encoded = requireImage(parse(response))
-        return ImageAsset(request.format, request.dimensions, decodeBase64(encoded), id, request.prompt)
+        return providerAsset(request, decodeBase64(encoded), id)
     }
 
     private fun requireToken(): String {

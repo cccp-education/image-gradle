@@ -11,12 +11,13 @@ public class ImageSourcer(
         val failures = mutableListOf<String>()
         for (bank in banks) {
             try {
+                val effective = policy.mergedWith(bank.licensePolicy)
                 val candidate =
                     bank
                         .search(query)
                         .firstOrNull {
-                            policy.allows(it.license) &&
-                                attributionComplete(it) &&
+                            effective.allows(it.license) &&
+                                attributionComplete(it, effective) &&
                                 it.downloadUrl.isNotBlank()
                         }
                 if (candidate == null) {
@@ -32,8 +33,11 @@ public class ImageSourcer(
         throw ImageBankException("no image found: ${failures.joinToString("; ")}")
     }
 
-    private fun attributionComplete(candidate: StockImageCandidate): Boolean {
-        if (!policy.requiresAttribution(candidate.license)) return true
+    private fun attributionComplete(
+        candidate: StockImageCandidate,
+        effective: LicensePolicy,
+    ): Boolean {
+        if (!effective.requiresAttribution(candidate.license)) return true
         return candidate.author.isNotBlank() && candidate.sourcePageUrl.isNotBlank()
     }
 }
@@ -55,20 +59,66 @@ public class ImageBankResolver(
 
     private fun build(id: String): ImageBank? =
         when (id) {
-            "openverse" -> OpenverseImageBank(http, config.openverseBaseUrl)
-            "wikimedia" -> WikimediaCommonsImageBank(http, config.wikimediaBaseUrl)
-            "unsplash" -> {
-                val key = env(config.unsplashAccessKeyEnv).orEmpty()
-                if (key.isBlank()) null else UnsplashImageBank(key, http, config)
-            }
-            "pexels" -> {
-                val key = env(config.pexelsApiKeyEnv).orEmpty()
-                if (key.isBlank()) null else PexelsImageBank(key, http, config.pexelsBaseUrl)
-            }
-            "pixabay" -> {
-                val key = env(config.pixabayApiKeyEnv).orEmpty()
-                if (key.isBlank()) null else PixabayImageBank(key, http, config.pixabayBaseUrl)
-            }
+            "openverse" -> openverse()
+            "wikimedia" -> wikimedia()
+            "unsplash" -> unsplash()
+            "pexels" -> pexels()
+            "pixabay" -> pixabay()
             else -> null
         }
+
+    private fun baseUrl(
+        id: String,
+        default: String,
+    ): String = config.baseUrls[id] ?: default
+
+    private fun openverse(): ImageBank =
+        OpenverseImageBank(
+            http,
+            baseUrl("openverse", config.openverseBaseUrl),
+            config.retryMaxAttempts,
+            config.retryBaseDelayMillis,
+        )
+
+    private fun wikimedia(): ImageBank =
+        WikimediaCommonsImageBank(
+            http,
+            baseUrl("wikimedia", config.wikimediaBaseUrl),
+            config.retryMaxAttempts,
+            config.retryBaseDelayMillis,
+        )
+
+    private fun unsplash(): ImageBank? {
+        val key = env(config.unsplashAccessKeyEnv).orEmpty()
+        if (key.isBlank()) return null
+        return UnsplashImageBank(
+            key,
+            http,
+            config.copy(unsplashBaseUrl = baseUrl("unsplash", config.unsplashBaseUrl)),
+        )
+    }
+
+    private fun pexels(): ImageBank? {
+        val key = env(config.pexelsApiKeyEnv).orEmpty()
+        if (key.isBlank()) return null
+        return PexelsImageBank(
+            key,
+            http,
+            baseUrl("pexels", config.pexelsBaseUrl),
+            config.retryMaxAttempts,
+            config.retryBaseDelayMillis,
+        )
+    }
+
+    private fun pixabay(): ImageBank? {
+        val key = env(config.pixabayApiKeyEnv).orEmpty()
+        if (key.isBlank()) return null
+        return PixabayImageBank(
+            key,
+            http,
+            baseUrl("pixabay", config.pixabayBaseUrl),
+            config.retryMaxAttempts,
+            config.retryBaseDelayMillis,
+        )
+    }
 }

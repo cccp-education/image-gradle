@@ -1,24 +1,24 @@
 package image.bank
 
-import image.provider.HttpStatus
 import image.provider.ImageHttp
 import kotlinx.serialization.json.JsonObject
 
 public class PixabayImageBank(
     private val apiKey: String,
-    private val http: ImageHttp,
+    http: ImageHttp,
     private val baseUrl: String = "https://pixabay.com",
+    retryMaxAttempts: Int = DEFAULT_RETRY_MAX_ATTEMPTS,
+    retryBaseDelayMillis: Long = DEFAULT_RETRY_BASE_DELAY_MILLIS,
+    sleeper: (Long) -> Unit = { Thread.sleep(it) },
 ) : ImageBank {
     override val id: String = "pixabay"
+    private val transport = ImageBankHttp(http, retryMaxAttempts, retryBaseDelayMillis, sleeper)
 
     override fun search(query: ImageSourceQuery): List<StockImageCandidate> {
         val url =
             "$baseUrl/api/?key=${encodeQuery(apiKey)}&q=${encodeQuery(query.text)}" +
                 "&image_type=photo&per_page=${query.limit}"
-        val response = http.get(url, mapOf("Accept" to "application/json"))
-        if (!HttpStatus.isSuccess(response.status)) {
-            throw ImageBankException("pixabay HTTP ${response.status}")
-        }
+        val response = transport.get(url, mapOf("Accept" to "application/json"), id)
         val root = parseBankJson(response.body, id)
         return root.array("hits").mapNotNull { element ->
             val hit = element as? JsonObject ?: return@mapNotNull null
@@ -39,5 +39,5 @@ public class PixabayImageBank(
         }
     }
 
-    override fun download(candidate: StockImageCandidate): ByteArray = downloadImage(http, candidate.downloadUrl, id)
+    override fun download(candidate: StockImageCandidate): ByteArray = transport.downloadCandidate(candidate, id)
 }
