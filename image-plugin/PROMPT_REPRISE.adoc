@@ -1,7 +1,7 @@
 = PROMPT_REPRISE — image-gradle — Session 028 (close) → 029
 :session: 028
 :date: 2027-01-02
-:etat: ✅ S-028 — IMG-11 partiel (env providers/banques + pagination/langue/min dimensions) ; gates locales VERTES ; aucun commit/push/publication
+:etat: ✅ S-028 — IMG-11 partiel (env providers/banques + pagination/langue/min dimensions) ; commits `e190f26` + `ee4d2bc` poussés ; CI `53330555177` VERTE ; aucun bump/publication
 :epic_actif: aucun
 :epic_suivant: instruction pilote — IMG-10/11/12/13/14/15 (roadmap v2) ou Q1→Q7 (release 0.0.3, adoption `sourceImage`)
 
@@ -14,9 +14,10 @@
   Pixabay propagent page/langue ; `SourceImageTask`/`GenerateImageTask`/
   `GenerateImagesTask` câblés ; hash source incluant les options.
 * Tests ajoutés ; ABI régénérée ; gates locales VERTES (compiles ×3, ktlint,
-  detekt, validatePlugins, checkKotlinAbi, gardes workspace) ; aucun test local,
-  aucun commit/push/publication/bump/tag ; surface **OUI** → candidat train
-  0.0.3. Rapport `.agents/sessions/028-img11-env-search.adoc`.
+  detekt, validatePlugins, checkKotlinAbi, gardes workspace) ; CI **verte**
+  (`53330555177`) après correctif sidecar `sourceImage` (`ee4d2bc`) ; surface
+  **OUI** → candidat train 0.0.3. Rapport
+  `.agents/sessions/028-img11-env-search.adoc`.
 
 == Sessions précédentes
 

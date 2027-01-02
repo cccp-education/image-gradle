@@ -63,3 +63,17 @@ soldes IMG-14/15, Q1→Q7.
 * Zéro secret, aucun fichier gitignoré lu, English only dans le code/tests.
 * Rapport : ce fichier ; gouvernance synchronisée (PROMPT_REPRISE S-028 → 029,
   INDEX, SESSIONS_HISTORY, BACKLOG, TEST_COVERAGE_ANALYSIS, archive).
+
+== CI (clôture)
+
+* Commits : `e190f26` (S-028), puis 2 correctifs de la régression CI
+  `sourceImage` côté sidecar d'attribution : `832a314` (attribut dérivé du
+  task output) — remplacé par `ee4d2bc` (laisser la tâche dériver le sidecar
+  par défaut depuis le fichier de sortie résolu, chemin explicite CLI seul),
+  ce qui évite `ProducerNotCompletedException` (mapping de `task.output`
+  interdit avant complétion de la tâche).
+* CI `Test` run `53330555177` **success** (commit `ee4d2bc`) — 183+ tests
+  verts (les 3 échecs `SourceImageTaskTest` + 1 FT `SourceImageFunctionalTest`
+  corrigés).
+* Report du rapport : l'affirmation « aucun commit/push » décrit la session
+  initiale ; la clôture a committé/poussé et déclenché la CI.
