@@ -399,10 +399,7 @@ public class ImagePlugin : Plugin<Project> {
         val projectDir = project.layout.projectDirectory.asFile
         val search = sourceSearchInputs(project, extension)
         val outputs = sourceOutputs(project, extension, search)
-        val requestedAttribution =
-            project.layout.file(
-                outputs.requestedAttributionPath.map { path -> resolvePath(projectDir, path) },
-            )
+        val requestedAttribution = outputs.requestedAttributionPath.orNull
         val options = sourceOptions(project, extension)
         val unsplashUtmSource =
             props.gradleProperty("image.source.unsplash.utmSource").orElse(extension.sourceUnsplashUtmSource)
@@ -437,13 +434,11 @@ public class ImagePlugin : Plugin<Project> {
             task.retryMaxAttempts.set(options.retryMaxAttempts)
             task.retryBaseDelayMillis.set(options.retryBaseDelayMillis)
             task.output.set(outputs.output)
-            val defaultAttribution =
-                project.layout.file(
-                    task.output.map { file ->
-                        File(file.asFile.parentFile, "${file.asFile.nameWithoutExtension}.attribution.json")
-                    },
+            if (!requestedAttribution.isNullOrBlank()) {
+                task.attributionFile.set(
+                    project.layout.file(project.provider { resolvePath(projectDir, requestedAttribution) }),
                 )
-            task.attributionFile.set(requestedAttribution.orElse(defaultAttribution))
+            }
         }
     }
 
