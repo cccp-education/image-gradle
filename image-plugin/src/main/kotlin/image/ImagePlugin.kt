@@ -25,7 +25,7 @@ private const val DEFAULT_RETRY_BASE_DELAY_MILLIS = 500L
 
 private data class SourceOutputs(
     val output: Provider<RegularFile>,
-    val attribution: Provider<RegularFile>,
+    val requestedAttributionPath: Provider<String>,
 )
 
 private data class SourceOptions(
@@ -181,17 +181,7 @@ private fun sourceOutputs(
             props.gradleProperty("image.source.output").map { path -> resolvePath(projectDir, path) },
         )
     val outputProvider = requested.orElse(defaultOutput)
-    val defaultAttribution =
-        project.layout.file(
-            outputProvider.map { file ->
-                File(file.asFile.parentFile, "${file.asFile.nameWithoutExtension}.attribution.json")
-            },
-        )
-    val requestedAttribution =
-        project.layout.file(
-            props.gradleProperty("image.source.attribution").map { path -> resolvePath(projectDir, path) },
-        )
-    return SourceOutputs(outputProvider, requestedAttribution.orElse(defaultAttribution))
+    return SourceOutputs(outputProvider, props.gradleProperty("image.source.attribution"))
 }
 
 private fun sourceOptions(
@@ -406,8 +396,13 @@ public class ImagePlugin : Plugin<Project> {
         extension: ImageExtension,
     ) {
         val props = project.providers
+        val projectDir = project.layout.projectDirectory.asFile
         val search = sourceSearchInputs(project, extension)
         val outputs = sourceOutputs(project, extension, search)
+        val requestedAttribution =
+            project.layout.file(
+                outputs.requestedAttributionPath.map { path -> resolvePath(projectDir, path) },
+            )
         val options = sourceOptions(project, extension)
         val unsplashUtmSource =
             props.gradleProperty("image.source.unsplash.utmSource").orElse(extension.sourceUnsplashUtmSource)
@@ -442,7 +437,13 @@ public class ImagePlugin : Plugin<Project> {
             task.retryMaxAttempts.set(options.retryMaxAttempts)
             task.retryBaseDelayMillis.set(options.retryBaseDelayMillis)
             task.output.set(outputs.output)
-            task.attributionFile.set(outputs.attribution)
+            val defaultAttribution =
+                project.layout.file(
+                    task.output.map { file ->
+                        File(file.asFile.parentFile, "${file.asFile.nameWithoutExtension}.attribution.json")
+                    },
+                )
+            task.attributionFile.set(requestedAttribution.orElse(defaultAttribution))
         }
     }
 
