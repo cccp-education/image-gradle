@@ -27,7 +27,7 @@ hygieneConventions {
 }
 
 group = "education.cccp"
-version = "0.0.2"
+version = "0.0.3"
 
 // PINS-BOM-5 — channel-aware workspace-bom platform derived from the `ws` catalogue.
 val workspaceBomPlatform: String =

@@ -5,7 +5,7 @@ All notable changes to `image-gradle` are documented in this file.
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.0.3] - 2027-01-02
 
 ### Fixed (IMG-9 hardening v2)
 
